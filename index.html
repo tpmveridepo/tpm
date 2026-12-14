@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.14.5">
+    <meta name="tpm-build" content="2026.12.14.6">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1325,6 +1325,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 .pDesc,#rank-preview{max-height:95px;overflow:auto;white-space:pre-wrap}
 .pTag,select.pTag{display:inline-block;font-weight:700;padding:4px 9px;border:none;border-radius:6px;color:white;font-size:.85rem;white-space:nowrap;width:auto}
 .pGrid .faultHeading{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px}
+.lossWait{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px;align-items:end;margin:12px 0}.lossWait input,.lossWait select{width:100%;min-width:0}.lossFlags{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.lossFlags input{width:auto}#modal-durus-kodu .modal-content{max-height:90vh;overflow:auto}#op-ariza-fields .form-group{min-width:0}#op-ariza-fields select{max-width:100%}
 .faultHeading strong{font-size:18px;color:#075985}
 .faultHeading .pTag{font-size:11px;padding:2px 7px;font-weight:600;line-height:1.45;border-radius:5px}
 .faultName{grid-column:1/-1;font-size:16px;line-height:1.32;font-weight:700;color:#142844;white-space:normal;overflow-wrap:anywhere}
@@ -1507,20 +1508,17 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                             </div>
 
                             <div class="form-group">
-                                <label>Duruş Tipi *</label>
-                                <select id="op-durus-tipi" onchange="acikArizaKontrol(false)" required>
-                                    <option value="Plansız Duruş">Plansız Duruş</option>
-                                    <option value="Planlı Bakım">Planlı Bakım</option>
-                                <option>Planlı Duruş</option></select>
+<input type="hidden" id="op-durus-tipi" value="Plansız Duruş">
+<label for="op-symptom">Bildirilen problem</label><select id="op-symptom"></select>
                             </div>
 
                             <div class="form-group">
-                                <label>Duruş Kategorisi *</label>
+                                <label for="op-kategori">Duruş kategorisi *</label>
                                 <select id="op-kategori" onchange="onKategoriChange()" required></select>
                             </div>
 
                             <div class="form-group">
-                                <label>Duruş Nedeni *</label>
+                                <label id="op-loss-label" for="op-neden">Duruş nedeni *</label>
                                 <select id="op-neden" onchange="onNedenChange()" required></select>
                             </div>
 
@@ -1572,7 +1570,9 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                             <div class="form-group">
                                 <label>Tespit / Kök Neden</label>
                                 <input type="text" id="hz-kok">
-                            </div>                            <div class="form-group"><label>İşçilik Maliyeti (TL)</label><input type="number" min="0" step="0.01" id="hz-iscilik"></div>
+                            </div><div class="form-group"><label>Arıza şekli</label><input id="op-mode" placeholder="Örn. Aşınma, kırılma"></div>
+ <div class="form-group"><label>Tekrarını önleyici faaliyet</label><input id="op-prevent" placeholder="Örn. Kontrol periyodu güncellendi"></div>
+ <details class="full-width pPanel" id="op-wait-box"><summary>Bakım, parça ve servis beklemeleri</summary><p class="card-subtext">Tamamlanan bekleme aralıklarını girin. Bu süreler duruşa ikinci kez eklenmez.</p><div id="op-waits"></div><button type="button" class="btn btn-secondary btn-sm" onclick="addWait('op')">＋ Bekleme ekle</button></details>                            <div class="form-group"><label>İşçilik Maliyeti (TL)</label><input type="number" min="0" step="0.01" id="hz-iscilik"></div>
                             <div class="form-group"><label>Parça Maliyeti (TL)</label><input type="number" min="0" step="0.01" id="hz-parca"></div>
                             <div class="form-group"><label>Servis Maliyeti (TL)</label><input type="number" min="0" step="0.01" id="hz-servis"></div><b id="op-total" class="full-width"></b></div></details>
                         </div>
@@ -2252,7 +2252,8 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                         <h4>Duruş Kodu Listesi</h4>
                         <button class="btn btn-primary btn-sm" onclick="openDurusKoduEkleModal()">+ Yeni Duruş Kodu Ekle</button>
                     </div>
-                    <div class="table-container">
+                    <p class="card-subtext">Yeni kod eklerken mevcut kategoriyi seçin veya yeni bir kategori yazın. Geçmiş kayıtlar kendi kodlarını korur.</p>
+<div class="lossFlags"><input type="search" id="loss-search" placeholder="Kod, kategori veya neden ara" oninput="lossAdmin()"><label><input type="checkbox" id="loss-legacy" onchange="lossAdmin()"> Eski kodları göster</label><b id="loss-size"></b></div><div class="table-container">
                         <table>
                             <thead>
                                 <tr>
@@ -2384,10 +2385,10 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                 <div class="card notes-card">
                     
                     <ul>
-                        <li><b>Arıza kaydı:</b> Duruş tipi "Planlı Bakım" olanlar (eski "Planlı Duruş" kayıtları ve yemek-çay, temizlik, kalıp değişimi gibi planlı duruş koduna sahip kayıtlar dahil) hariç tüm kayıtlar; dönem, arıza başlangıç tarihine göre belirlenir. Açık arızalarda süre şu ana kadar geçen süredir.</li>
-                        <li><b>Çalışma süresi:</b> Dönem gün sayısı × günlük net çalışma saati (24 saat − Fabrika/Vardiya Ayarı'ndaki yemek ve çay molaları) × makine sayısı − toplam arıza süresi. Arıza sürelerinden de mola zamanına denk gelen kısım düşülür. Güncel dönemde bitiş tarihi bugünle sınırlanır. Makine filtresi seçiliyse makine sayısı 1'dir.</li>
-                        <li><b>MTTR</b> yalnızca kapatılmış arızalarla; <b>MTBF</b> tüm arızalarla hesaplanır (saat cinsinden); çalışma süresi, seçilen dönemin başından değil <b>sistemdeki ilk kayıt tarihinden</b> itibaren sayılır.</li>
-                        <li><b>İş emri</b> = arıza kaydı. Açılış = arıza başlangıcı, kapanış = kapatma zamanı. Açık iş emri ve backlog anlık durumdur (tarih aralığından bağımsız).</li>
+                        <li><b>Arıza kaydı</b> · Teknik arıza işaretli kayıtlar sayılır. Teşhis bekleyen yeni bildirimler ve üretim beklemeleri kayıp tablosunda ayrı gösterilir.</li>
+                        <li><b>Çalışma süresi</b> · Vardiya takvimine göre hesaplanan net süreden örtüşen makine duruşları bir kez düşülür.</li>
+ <li><b>MTTR</b> · Kapsama alınan kapalı teknik arızalarda bekleme hariç ortalama net duruş (dakika). <b>MTBF</b> · Net çalışma süresi / kapsama alınan teknik arıza sayısı (saat).</li>
+ <li><b>İş emri</b> = arıza kaydı. Açılış = arıza başlangıcı, kapanış = kapatma zamanı. Açık iş emri ve backlog anlık durumdur (tarih aralığından bağımsız).</li>
                         <li><b>Tekrarlayan arıza:</b> Makine bazlı değerlendirilir: aynı makinede, aynı duruş nedeniyle (planlı kayıtlar hariç), önceki arızanın kapanışından en geç 30 gün sonra gelen arıza tekrar sayılır. Duruş nedeni Makine kategorisinde Elektrik / Mekanik gibi geniş başlıklar olduğundan, aynı makinedeki iki elektrik arızası farklı parçadan olsa da tekrar sayılır.</li>
                         <li><b>Makine bazlı okuma:</b> MTBF, MTTR ve arıza sıklığı tüm makineler birlikte seçiliyken filo değeridir; makine bazlı değerler için makine filtresini kullanınız veya 2. tabloya bakınız. Arıza sıklığı = arıza sayısı / (makine × gün) × 30; kayıt süresi bir günden kısaysa sıklık yanıltıcı olabilir.</li>
                         <li><b>PM (Planlı Bakım):</b> L-Plan kayıtlarıdır; planlanan tarih aralıkta olanlar sayılır. "Zamanında" = tamamlanma tarihi ≤ planlanan tarih. "Geciken" = geç tamamlanan veya tarihi geçtiği halde tamamlanmamış. L-Plan ekranındaki <i>Tamamla</i> butonu ile tamamlanma tarihi girilir.</li>
@@ -2415,6 +2416,10 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                 </table></div>
                   </div>
                 </details>
+<details class="pPanel"><summary>Üretim kayıpları ve bekleme süreleri</summary>
+<p class="card-subtext">Dönemde başlayan kayıtlar ve döneme düşen net duruşlar. OEE sınıfı kayıp türünü gösterir. Hız ve kalite kayıpları için üretim adedinden hesaplama yapılmaz.</p>
+<div class="table-container"><table><thead><tr><th>Kayıp grubu</th><th>Adet</th><th>Duruş (dk)</th></tr></thead><tbody id="loss-report"></tbody></table></div>
+<b id="wait-report"></b><p class="card-subtext">Beklemeler ilgili duruşun içindedir. Ayrı faaliyet süreleri arızalarla çakışabilir.</p></details>
 
             </div>
 
@@ -2563,7 +2568,14 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
     </div>
 
     <!-- Bakım Müdahale Modalı -->
-    <div id="modal-bakim-mudahale" class="modal">
+    <div id="loss-review" class="modal"><div class="modal-content"><div class="modal-header"><h3>Kapatılmış kayıt · Teşhis ekle</h3><button type="button" class="btn btn-secondary" onclick="closeModal('loss-review')">Vazgeç</button></div>
+<form class="modal-body" id="review-form" onsubmit="saveReview(event)">
+<p id="review-info"></p><label>Teknik kategori<select id="review-cat" required onchange="reviewReasons()"></select></label>
+<label>Neden<select id="review-cause" required></select></label>
+<label>Arıza şekli<input id="review-mode"></label><label>Kök neden<input id="review-root"></label><label>Önleyici faaliyet<input id="review-prevent"></label>
+<p class="card-subtext">Kapanış saati, kapatan kişi ve ilk bildirim korunur.</p>
+<button class="btn btn-primary" type="submit">Teşhisi Kaydet</button></form></div></div>
+<div id="modal-bakim-mudahale" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Arıza Kapat / Müdahale Gir</h3>
@@ -2650,7 +2662,9 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                     <div class="form-group">
                         <label>Tespit / Kök Neden</label>
                         <input type="text" id="b-kok-neden">
-                    </div>
+                    </div><div class="form-group"><label>Arıza şekli</label><input id="b-mode" placeholder="Örn. Aşınma, kırılma"></div>
+ <div class="form-group"><label>Tekrarını önleyici faaliyet</label><input id="b-prevent" placeholder="Örn. Kontrol periyodu güncellendi"></div>
+ <details class="full-width pPanel" id="b-wait-box"><summary>Bakım, parça ve servis beklemeleri</summary><p class="card-subtext">Tamamlanan bekleme aralıklarını girin. Bu süreler duruşa ikinci kez eklenmez.</p><div id="b-waits"></div><button type="button" class="btn btn-secondary btn-sm" onclick="addWait('b')">＋ Bekleme ekle</button></details>
 
                     <div class="acc-head">
                         <span class="acc-title">💰 Maliyetler <span id="b-maliyet-ozet" style="font-weight:400;color:var(--text-muted);"></span></span>
@@ -2708,7 +2722,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                     </div>
                     <div class="form-group">
                         <label>Kategori *</label>
-                        <input type="text" id="dk-kategori" required>
+                        <input type="text" list="dk-categories" onchange="setLossDefaults()" id="dk-kategori" required><datalist id="dk-categories"></datalist>
                     </div>
                     <div class="form-group">
                         <label>Neden *</label>
@@ -2728,7 +2742,12 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                             <option value="Hayır">Pasif</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Kaydet</button>
+                    <div class="form-grid">
+<label>Kayıp grubu<select id="dk-grup"></select></label><label>OEE kaybı<select id="dk-oee"></select></label>
+<label>Bölüm<select id="dk-bolum"></select></label><label>Makine<select id="dk-makine"></select></label></div>
+<div class="lossFlags"><label><input type="checkbox" id="dk-teknik" onchange="lossChecks()"> Teknik arıza</label>
+<label><input type="checkbox" id="dk-mtbf"> MTBF</label><label><input type="checkbox" id="dk-mttr"> MTTR</label>
+<label><input type="checkbox" id="dk-op"> Operatör listesinde göster</label></div><button type="submit" class="btn btn-primary" style="width: 100%;">Kaydet</button>
                 </form>
             </div>
         </div>
@@ -3123,47 +3142,299 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
         const DATA_VER = '3.3';
         const PLANLI_TIPLER = ['Planlı Bakım', 'Planlı Duruş'];
 // Sürümle gelen tanımlar bellekte tamamlanır. Açılışta paylaşılan katalog yeniden yazılmaz.
-const v8Groups=[
- ['Elektrik','Motor|Kontaktör / röle|Güç kaynağı|Kablo / bağlantı|Sigorta / koruma|Pano bileşeni'],
- ['Elektronik / Otomasyon','Sensör hatası|PLC|HMI|Haberleşme|Yazılım|Giriş / çıkış modülü|Görüntü işleme|Enkoder'],
- ['Sürücü / Servo','Frekans sürücüsü|Servo sürücü|Servo motor|Eksen hatası|Geri besleme'],
- ['Mekanik','Rulman|Redüktör|Kayış|Zincir|Kaplin|Mil / yatak|Konveyör|Mekanik sıkışma'],
- ['Pnömatik','Silindir|Valf|Hortum|Hava kaçağı|Basınç regülatörü'],
- ['Hidrolik','Pompa|Valf bloğu|Yağ kaçağı|Basınç düşmesi|Hidrolik silindir'],
- ['Vakum','Vakum pompası|Vantuz|Vakum filtresi|Vakum kaybı|Ejektör'],
- ['Isıtma / Soğutma','Rezistans|Termokupl|Sıcaklık kontrolü|Isı eşanjörü|Soğutma fanı'],
- ['Kalıp / Aparat','Kalıp hasarı|Kalıp gözü|Aparat arızası|İtici mekanizma|Kalıp soğutma'],
- ['Proses','Ürün sıkışması|Besleme problemi|Proses kararsızlığı|Hatalı pozisyon|Baskı ayarı'],
- ['Ayar / Değişim','Kalıp değişimi|Format değişimi|Seri değişimi|Ürün değişimi|Film / kâğıt değişimi|Sarf değişimi|Hat ayarı',1],
- ['Kalite','Kalite onayı bekleme|Ürün uygunsuzluğu|Ölçü sapması|Yüzey hatası|Kontrol bekleme'],
- ['Hammadde / Malzeme','Malzeme eksikliği|Uygunsuz hammadde|Yarı mamul eksikliği|Ambalaj eksikliği'],
- ['Enerji / Yardımcı Tesisler','Elektrik kesintisi|Merkezi hava kesintisi|Su kesintisi|Chiller|Merkezi besleme'],
- ['Planlı Bakım','Periyodik bakım|Revizyon|Kalibrasyon|Planlı kontrol',1],
- ['Otonom Bakım','Günlük makine kontrolü|Yağlama|Görsel kontrol|Sensör kontrolü|Bağlantı ve gevşeklik kontrolü|Kaçak kontrolü|Küçük ayar|Sarf malzemesi değişimi|Diğer',1],
- ['Temizlik','Vardiya başlangıç temizliği|Vardiya sonu temizliği|Ürün değişim temizliği|Kalıp temizliği|Makine genel temizliği|Kontaminasyon temizliği|Arıza sonrası temizlik|Diğer',1],
- ['Üretim Planlama','Sipariş yokluğu|Stok fazlası|Planlı üretim duruşu|Hat değişikliği',1],
- ['Personel / Organizasyon','Personel eksikliği|Vardiya değişimi|Eğitim|Toplantı'],
- ['İSG Kaynaklı Duruş','Güvensiz koşul|İSG incelemesi|Güvenlik nedeniyle duruş'],
- ['Mola','Yemek|Çay',1],
- ['Diğer','Arıza nedeni bilinmiyor|Diğer']
-];
 const field=id=>document.getElementById(id), valueOfField=id=>field(id).value.trim();
+// Sabit kimlikler geçmiş kayıtlar için korunur. V8 kataloğu yalnızca bellekte tamamlanır.
+const lossCatalog=`A01 Elektrik|Motor|Kontaktör|Sigorta|Röle|Güç kaynağı|Kablo / bağlantı|Pano|Elektrik beslemesi
+A02 Elektronik|Sensör hatası|Enkoder|Elektronik kart|Ölçüm cihazı|Elektronik bileşen
+A03 Otomasyon|PLC|HMI|Yazılım|Haberleşme|Giriş / çıkış modülü|Parametre
+A04 Sürücü ve Servo|Frekans sürücüsü|Servo sürücü|Servo motor|Eksen hatası|Pozisyon hatası|Geri besleme
+A05 Mekanik|Rulman|Redüktör|Mil|Yatak|Kayış|Zincir|Dişli|Kaplin|Kırılma|Aşınma|Mekanik sıkışma
+A06 Pnömatik|Silindir|Valf|Hortum|Bağlantı|Hava kaçağı|Basınç problemi|Regülatör
+A07 Hidrolik|Pompa|Valf bloğu|Piston|Yağ kaçağı|Filtre|Basınç düşmesi
+A08 Vakum|Vakum pompası|Ejektör|Vantuz|Vakum filtresi|Vakum kaybı
+A09 Isıtma / Soğutma|Rezistans|Termokupl|Sıcaklık kontrolü|Fan|Soğutma sistemi|Isı eşanjörü
+A10 Robot ve Manipülatör|Pozisyon|Tutucu|Hareket|Eksen|Referans problemi
+A11 Kamera ve Görüntü İşleme|Kamera|Aydınlatma|Okuma|Algılama|Görüntü değerlendirme
+A12 Kalıp / Aparat|Kalıp hasarı|İtici|Kılavuz|Bağlantı|Aparat arızası|Kalıp soğutma|Kalıp gözü
+A13 Emniyet Sistemi|Emniyet sistemi arızası|Emniyet kaynaklı duruş
+A14 Yardımcı Ekipman|Konveyör|Vibrasyon besleyici|Etiketleme|Yazıcı|Dozajlama
+A15 Nedeni Belirlenemeyen|Makine çalışmıyor|Makine alarm veriyor|Teknik inceleme gerekli
+B01 Ürün Besleme|Ürün gelmiyor|Ürün ters geliyor|Çift ürün geliyor|Eksik ürün geliyor
+B02 Ürün Sıkışması|Kanalda sıkışma|Konveyörde sıkışma|Kalıpta sıkışma|Transferde sıkışma
+B03 Transfer Problemi|Ürün almıyor|Ürün bırakmıyor|Ürün düşüyor|Pozisyon tutmuyor
+B04 Proses Problemi|Sıcaklık|Basınç|Zamanlama|Proses kararsızlığı
+B05 Ayar Problemi|Mekanik ayar|Sensör ayarı|Reçete ayarı|Ürün ayarı|Baskı ayarı
+B06 Mikro Duruş|Tekrarlayan kısa duruş|Anlık takılma
+B07 Hız Kaybı|Düşük hız|Uzayan çevrim süresi|Kapasite kaybı
+B08 İlk Çalıştırma|Devreye alma|İlk ürün ayarı|Başlangıç firesi
+C01 Boyutsal Hata|Ölçü|Tolerans|Geometrik uygunsuzluk
+C02 Görsel Hata|Çizik|Leke|Deformasyon|Renk|Baskı hatası
+C03 Fonksiyonel Hata|Sızdırmazlık|Montaj|Dayanım|Çalışma problemi
+C04 Kalite Bekleme|İlk ürün onayı|Laboratuvar sonucu|Kontrol bekleme
+C05 Kontaminasyon|Yabancı madde|Kirlenme|Uygunsuz ortam
+C06 Hatalı Üretim|Fire|Yeniden işleme|Ayıklama|Düzeltme
+D01 Planlı Bakım|Periyodik bakım|Önleyici bakım|Planlı parça değişimi|Planlı kontrol
+D02 Kestirimci Bakım|Termal kontrol|Titreşim ölçümü|Ölçüm|Durum analizi
+D03 Revizyon|Modernizasyon|İyileştirme|Büyük bakım
+D04 Kalıp Değişimi|Kalıp değişimi|Kalıp sökme|Kalıp takma|Kalıp hazırlığı
+D05 Ürün Değişimi|Format değişimi|Reçete değişimi|Seri değişimi|Ürün değişimi
+D06 Sarf Değişimi|Film değişimi|Rulo değişimi|Etiket değişimi|Mürekkep değişimi|Ambalaj değişimi
+D07 Kalibrasyon|Ölçüm cihazı|Doğrulama|Planlı kontrol
+D08 Otonom Bakım|Günlük makine kontrolü|Yağlama|Görsel kontrol|Sensör kontrolü|Bağlantı ve gevşeklik kontrolü|Kaçak kontrolü|Küçük ayar|Sarf malzemesi değişimi|Diğer
+D09 Temizlik|Vardiya başlangıç temizliği|Vardiya sonu temizliği|Ürün değişim temizliği|Kalıp temizliği|Makine genel temizliği|Kontaminasyon temizliği|Arıza sonrası temizlik|Diğer
+E01 Hammadde Bekleme|Hammadde yok|Uygunsuz hammadde
+E02 Malzeme Bekleme|Yarı mamul eksikliği|Yardımcı malzeme eksikliği|Ambalaj eksikliği
+E03 Personel Bekleme|Operatör eksikliği|Personel eksikliği
+E04 Bakım Bekleme|Bakım personeli|Teknik destek
+E05 Yedek Parça Bekleme|Stok yok|Satın alma|Tedarik
+E06 Servis Bekleme|Dış servis|Üretici teknik desteği
+E07 Üretim Planlama|Sipariş yokluğu|Stok fazlası|Üretim planı değişikliği|Planlı üretim duruşu
+E08 Organizasyon|Eğitim|Toplantı|Vardiya değişimi|Yemek|Çay
+E09 Önceki / Sonraki Hat|Ürün bekleme|Sonraki istasyon dolu
+F01 Enerji|Elektrik kesintisi|Enerji dalgalanması
+F02 Basınçlı Hava|Merkezi hava kesintisi|Kompresör problemi
+F03 Merkezi Soğutma|Chiller|Soğutma suyu
+F04 Merkezi Vakum|Merkezi vakum kaybı
+F05 Tesisat|Su|Buhar|Tesisat problemi
+F06 İSG|Güvensiz koşul|İSG kaynaklı üretim duruşu
+F07 Bilgi İşlem|Ağ|Sunucu|ERP bağlantısı
+F08 Diğer|Diğer`.split('\n');
+const lossFamilies={A:'Teknik arıza',B:'Üretim ve proses',C:'Kalite',D:'Planlı faaliyet',E:'Organizasyon ve bekleme',F:'Altyapı ve dış etkenler',S:'Teşhis bekliyor'};
+const lossTypes=['Plansız Duruş','Planlı Duruş','Planlı Bakım','Plansız üretim duruşu','Kalite kaynaklı duruş'];
+const oeeLabels=['Kullanılabilirlik','Performans','Kalite','Plan dışı'];
+const symptoms=['Makine çalışmıyor','Makine alarm veriyor','Ürün sıkışıyor','Ürün almıyor','Ürün bırakmıyor','Ürün beslenmiyor','Hatalı ürün üretiyor','Makine yavaş çalışıyor','Anormal ses veya titreşim var','Hava, su veya yağ kaçağı var','Sıcaklık problemi var','Ayar gerekiyor','Malzeme bekleniyor','Diğer'];
+const waitKeys=['E04','E05','E06'],taskKeys=['D08','D09'];
 function v8Catalog(){
- const names=new Set(DURUS_KODLARI.map(d=>d.kategori+'|'+d.neden)),codes=new Set(DURUS_KODLARI.map(d=>d.kodu));
- v8Groups.forEach(([kategori,items,planned],g)=>items.split('|').forEach((neden,i)=>{
-   const kodu='V8-'+String(g+1).padStart(2,'0')+'-'+String(i+1).padStart(2,'0');
-   if(names.has(kategori+'|'+neden)||codes.has(kodu))return;
-   const plan=(planned||['Toplantı','Eğitim','Vardiya değişimi'].includes(neden))&&!/Kontaminasyon|Arıza sonrası/.test(neden);
-   DURUS_KODLARI.push({kodu,kategori,neden,tip:plan?'Planlı Duruş':'Plansız Duruş',aktif:'Evet',tarih:'14.12.2026'});
- }));
+ const ids=new Set(DURUS_KODLARI.map(d=>d.kodu));
+ for(const line of lossCatalog){
+  const [title,...items]=line.split('|'),ref=title.slice(0,3),kategori=title.slice(4),grup=ref[0];
+  items.forEach((neden,i)=>{
+   const kodu='TPM-'+ref+'-'+String(i+1).padStart(2,'0');
+   if(ids.has(kodu))return;
+   const planned=(grup==='D'||['E07','E08'].includes(ref))&&!/Kontaminasyon|Arıza sonrası/.test(neden);
+   const tip=planned?(['D01','D02','D03','D07'].includes(ref)?lossTypes[2]:lossTypes[1]):grup==='C'?lossTypes[4]:['B','E'].includes(grup)?lossTypes[3]:lossTypes[0];
+   const teknik=grup==='A'&&ref!=='A15';
+   const oee=['B06','B07'].includes(ref)?oeeLabels[1]:grup==='C'&&ref!=='C04'?oeeLabels[2]:['E07','E08'].includes(ref)?oeeLabels[3]:oeeLabels[0];
+   DURUS_KODLARI.push({kodu,ref,kategori,neden,grup,tip,teknik,mtbf:teknik,mttr:teknik,oee,aktif:'Evet',tarih:'14.12.2026'});
+  });
+ }
 }
-function faultChoices(){
- const old=VARSAYILAN_DURUS;
- return DURUS_KODLARI.filter(d=>d.aktif==='Evet'&&!['Otonom Bakım','Temizlik'].includes(d.kategori)&&
-  (d.neden==='Diğer'||!old.some(([k,n])=>k===d.kategori&&n===d.neden)));
+function lossCode(d){return !!d.grup||(!/^V8-/.test(d.kodu)&&!VARSAYILAN_DURUS.some(([k,n])=>k===d.kategori&&n===d.neden)&&d.kategori!=='Makine')}
+function lossApplies(d,m){return (!d.bolum||m?.bolum===d.bolum)&&(!d.makine||m?.kodu===d.makine)}
+function faultChoices(code){
+ const m=tpmMakineBul(code);
+ return DURUS_KODLARI.filter(d=>d.aktif==='Evet'&&lossCode(d)&&!taskKeys.includes(d.ref)&&!waitKeys.includes(d.ref)&&!Object.values(v8Tasks).includes(d.kategori)&&(code===undefined||lossApplies(d,m)))
+ .sort((a,b)=>Number(!!(b.makine||b.bolum))-Number(!!(a.makine||a.bolum))||String(a.ref||'Z').localeCompare(b.ref||'Z'));
 }
+function lossRule(d){
+ const teknik=d.teknik??!PLANLI_TIPLER.includes(d.tip);
+ return {grup:d.grup||(teknik?'A':'D'),ref:d.ref||'',teknik,mtbf:teknik&&(d.mtbf??true),mttr:teknik&&(d.mttr??true),oee:d.oee||oeeLabels[0]};
+}
+function ruleFor(r){
+ if(r.kayip)return r.kayip;
+ const g=planliKayit(r)?'D':({'Malzeme':'E','Personel':'E','Enerji / Tesis':'F','Hammadde / Malzeme':'E','Personel / Organizasyon':'E','Üretim Planlama':'E','Kalite':'C','İSG Kaynaklı Duruş':'F','Enerji / Yardımcı Tesisler':'F','Proses':'B'})[r.kategori]||'A';
+ return lossRule({grup:g,teknik:g==='A',oee:g==='C'?oeeLabels[2]:oeeLabels[0]});
+}
+function technical(r){return ruleFor(r).teknik}
+function lossFind(k,n,code){return faultChoices(code).find(d=>d.kategori===k&&d.neden===n)}
+function lossCategories(sel,rows,selected){
+ sel.replaceChildren(new Option('Kategori seçin',''));
+ const groups=new Map(),seen=new Set();
+ for(const d of rows){
+  if(seen.has(d.kategori))continue;
+  seen.add(d.kategori);
+  const title=d.bolum||d.makine?'Makineye özel':lossFamilies[d.grup]||'Ek tanımlar';
+  if(!groups.has(title)){const group=document.createElement('optgroup');group.label=title;groups.set(title,group);sel.append(group)}
+  groups.get(title).append(new Option((d.ref?d.ref+' · ':'')+d.kategori,d.kategori));
+ }
+ if(selected&&!seen.has(selected))sel.add(new Option(selected,selected));
+ sel.value=selected||'';
+}
+function observedOnly(){return !v8Staff(window.TPM_ACTIVE_USER)}
+function refreshLossForm(){
+ const symptom=valueOfField('op-symptom'),simple=observedOnly(),k=field('op-kategori'),n=field('op-neden'),old=k.value,reason=n.value,rows=faultChoices(field('op-makine-kodu').value);
+ k.parentElement.style.display=simple?'none':'';
+ k.required=!simple;
+ field('op-symptom').parentElement.style.display=simple?'none':'';
+ field('op-loss-label').textContent=simple?'Gözlenen problem *':'Duruş nedeni *';
+ field('op-symptom').replaceChildren(new Option('İsteğe bağlı',''),...symptoms.map(x=>new Option(x,x)));
+ field('op-symptom').value=symptom;
+ if(simple){
+  k.replaceChildren(new Option('Operatör bildirimi','Operatör bildirimi'));
+  n.replaceChildren(new Option('Problem seçin',''),...symptoms.map(x=>new Option(x,'S'+symptoms.indexOf(x))));
+  for(const d of rows.filter(d=>d.operatorGorur))n.add(new Option(d.kategori+' · '+d.neden,d.kodu));
+  if([...n.options].some(o=>o.value===reason))n.value=reason;
+ }else{
+  lossCategories(k,rows,rows.some(d=>d.kategori===old)?old:'');
+  onKategoriChange();
+  if([...n.options].some(o=>o.value===reason))n.value=reason;
+ }
+ onNedenChange();
+}
+function selectedLoss(){
+ const n=valueOfField('op-neden'),code=valueOfField('op-makine-kodu'),rows=faultChoices(code);
+ if(!observedOnly())return rows.find(d=>d.kategori===valueOfField('op-kategori')&&d.neden===n);
+ if(!/^S\d+$/.test(n))return rows.find(d=>d.operatorGorur&&d.kodu===n);
+ const neden=symptoms[+n.slice(1)];if(!neden)return;
+ const grup=n==='S12'?'E':n==='S6'?'C':'S';
+ return {kodu:'OBS-'+n,kategori:'Operatör bildirimi',neden,tip:grup==='C'?lossTypes[4]:grup==='E'?lossTypes[3]:lossTypes[0],grup,teknik:false,oee:grup==='C'?oeeLabels[2]:n==='S7'?oeeLabels[1]:oeeLabels[0]};
+}
+function lossChanged(){
+ const d=selectedLoss();
+ field('op-durus-kodu').value=d?.kodu||'';
+ field('op-durus-tipi').value=d?.tip||lossTypes[0];
+ field('lbl-aciklama-req').textContent=d?.neden==='Diğer'?'(Zorunlu)':'';
+ if((d?.ref==='B07'||d?.kodu==='OBS-S7')&&!field('hz-makine-donus').value){
+  field('hz-faaliyet').value='Yarı Faal';field('op-clock').open=true;
+  if(!valueOfField('hz-makine-donus'))field('hz-makine-donus').value=valueOfField('op-baslangic');
+  field('hz-makine-donus').dataset.slow='1';
+ }else if(field('hz-makine-donus').dataset.slow){
+  delete field('hz-makine-donus').dataset.slow;field('hz-makine-donus').value='';field('hz-faaliyet').value='Faaliyet Dışı';
+ }
+ v8FaultUI();acikArizaKontrol(false);
+}
+function lossMeta(d){return {durusKodu:d.kodu,kategori:d.kategori,durusNedeni:d.neden,durusTipi:d.tip,arizaBransi:v8Branch(d.kategori),kayip:lossRule(d)}}
+function waitOptions(code){return DURUS_KODLARI.filter(d=>waitKeys.includes(d.ref)&&d.aktif==='Evet'&&lossApplies(d,tpmMakineBul(code)))}
+function addWait(prefix,w={}){
+ const host=field(prefix+'-waits'),div=document.createElement('div');
+ div.className='lossWait';
+ div.innerHTML='<label>Bekleme nedeni<select></select></label><label>Başlangıç<input type="datetime-local"></label><label>Bitiş<input type="datetime-local"></label><button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove()">Kaldır</button>';
+ const sel=div.querySelector('select'),[a,b]=div.querySelectorAll('input');
+ for(const d of waitOptions(prefix==='op'?valueOfField('op-makine-kodu'):bMV.kodu))sel.add(new Option(d.kategori+' · '+d.neden,d.kodu));
+ if(w.kodu){if(![...sel.options].some(o=>o.value===w.kodu))sel.add(new Option(w.neden,w.kodu));sel.value=w.kodu}
+ a.value=w.bas||'';b.value=w.son||'';host.append(div);
+}
+function validateWait(rows,start,end){
+ let prev=start;
+ for(const w of rows){
+  if(!w.kodu||!w.bas||!w.son||w.son<=w.bas||w.bas<start||w.son>(end||formatDateTimeLocal(new Date()))||Date.parse(w.son)>Date.now())throw Error('Bekleme aralığını duruş başlangıcı ile makinenin dönüşü arasında girin.');
+  if(w.bas<prev)throw Error('Bekleme aralıkları çakışamaz.');
+  prev=w.son;
+ }
+ return rows;
+}
+function readWait(prefix,t){
+ const rows=Array.from(field(prefix+'-waits').children,div=>{
+  const [s,a,b]=div.querySelectorAll('select,input');
+  return {ref:DURUS_KODLARI.find(d=>d.kodu===s.value)?.ref,kodu:s.value,neden:s.selectedOptions[0]?.textContent,bas:a.value,son:b.value};
+ }).sort((a,b)=>a.bas.localeCompare(b.bas));
+ return validateWait(rows,t.start,t.resume||t.close);
+}
+function waitMinutes(r,from=0,to=Infinity,ref=''){
+ return (r.beklemeler||[]).filter(w=>!ref||w.ref===ref||w.kodu.startsWith('TPM-'+ref)).reduce((n,w)=>n+netDk(new Date(Math.max(+from,Date.parse(w.bas))),new Date(Math.min(+to,Date.parse(w.son))),false),0);
+}
+
+function fillLossSettings(d={}){
+ const rule=lossRule(d);
+ field('dk-kodu').readOnly=!!d.kodu;
+ field('dk-grup').replaceChildren(...Object.entries(lossFamilies).filter(([k])=>k!=='S').map(([k,v])=>new Option(k+' · '+v,k)));
+ field('dk-grup').value=rule.grup;
+ for(const [id,arr,v] of [['dk-tipi',lossTypes,d.tip||lossTypes[0]],['dk-oee',oeeLabels,rule.oee]]){field(id).replaceChildren(...arr.map(x=>new Option(x,x)));field(id).value=v}
+ for(const k of ['teknik','mtbf','mttr'])field('dk-'+k).checked=!!rule[k];
+ field('dk-op').checked=!!d.operatorGorur;
+ field('dk-bolum').replaceChildren(new Option('Tüm bölümler',''),...[...new Set(MAKINELER.map(x=>x.bolum).filter(Boolean))].map(x=>new Option(x,x)));
+ field('dk-makine').replaceChildren(new Option('Tüm makineler',''),...MAKINELER.filter(m=>!m.silindi||m.kodu===d.makine).map(m=>new Option(tpmMakineEtiket(m),m.kodu)));
+ for(const k of ['bolum','makine'])field('dk-'+k).value=d[k]||'';
+ field('dk-categories').replaceChildren(...Array.from(new Set(DURUS_KODLARI.filter(lossCode).map(d=>d.kategori)),x=>new Option(x,x)));
+ lossChecks();
+}
+function setLossDefaults(){
+ const d=DURUS_KODLARI.find(d=>lossCode(d)&&d.kategori===valueOfField('dk-kategori'));
+ if(!d||valueOfField('dk-old-code'))return;
+ field('dk-grup').value=d.grup||'A';field('dk-tipi').value=d.tip;field('dk-oee').value=d.oee||oeeLabels[0];
+ for(const k of ['teknik','mtbf','mttr'])field('dk-'+k).checked=!!lossRule(d)[k];lossChecks();
+}
+function lossChecks(){
+ for(const k of ['mtbf','mttr']){
+ const el=field('dk-'+k);el.disabled=!field('dk-teknik').checked;
+ if(el.disabled)el.checked=false;
+ }
+}
+function lossAdmin(){
+ const query=valueOfField('loss-search').toLocaleLowerCase('tr'),legacy=field('loss-legacy').checked;
+ const list=DURUS_KODLARI.filter(d=>(legacy||lossCode(d))&&[d.kodu,d.kategori,d.neden,d.bolum,d.tip].join(' ').toLocaleLowerCase('tr').includes(query));
+ field('loss-size').textContent=list.length+' kod';
+ field('tbl-yonetim-durus-kodlari').innerHTML=list.map(d=>{
+ const rule=lossRule(d);
+ return `<tr><td>${escH(d.kodu)}</td><td>${escH(d.kategori)}<br><small>${escH(d.makine?tpmMakineKayitEtiketi(d.makine):d.bolum||'Genel')}</small></td>
+ <td>${escH(d.neden)}</td><td>${escH(d.tip)}<br><small>${escH(rule.oee)} · ${rule.teknik?'Teknik':'Teknik dışı'} ${rule.mtbf?'MTBF':''} ${rule.mttr?'MTTR':''}</small></td>
+ <td>${d.aktif==='Evet'?'Aktif':'Pasif'}</td><td>${escH(d.tarih)}</td><td>${lossCode(d)?`<button class="btn btn-secondary btn-sm" data-key="${escH(d.kodu)}" onclick="editDurusKodu(this.dataset.key)">Düzenle</button> ${d.aktif==='Evet'?`<button class="btn btn-secondary btn-sm" data-key="${escH(d.kodu)}" onclick="deleteDurusKodu(this.dataset.key)">Pasife Al</button>`:''}`:'Geçmiş'}</td></tr>`
+ }).join('');
+}
+function lossUnion(rows,from,to){
+ const endByMachine=new Map();let dk=0;
+ for(const r of rows.slice().sort((a,b)=>Date.parse(a.baslangic)-Date.parse(b.baslangic))){
+  const a=Math.max(+from,Date.parse(r.baslangic),endByMachine.get(r.makineKodu)||0);
+  const b=Math.min(+to,tpmMachineReturnTime(r)??(r.durum==='Kapatıldı'?Date.parse(r.bitis):Date.now()));
+  if(b>a){dk+=netDk(new Date(a),new Date(b),false);endByMachine.set(r.makineKodu,b)}
+ }
+ return dk;
+}
+function lossSummary(from,to,mk){
+ const all=ARIZA_KAYITLARI.filter(r=>!mk||r.makineKodu===mk);
+ const totals=new Map(),add=(name,n,dk)=>{const a=totals.get(name)||[0,0];totals.set(name,[a[0]+n,a[1]+dk])};
+ for(const r of all){
+ const n=+(new Date(r.baslangic)>=from&&new Date(r.baslangic)<to),dk=tpmFaultWindowDk(r,from,to);
+ if(!dk&&!n)continue;
+ const rule=ruleFor(r);
+ add((rule.teknik?'Teknik arıza':rule.ref==='A15'?'Teşhis bekliyor':lossFamilies[rule.grup])+' · '+rule.oee,n,dk);
+ }
+ const waits=waitKeys.map((k,i)=>[['Bakım','Yedek parça','Servis'][i],all.reduce((n,r)=>n+waitMinutes(r,from,to,k),0)]);
+ const tasks=itKayitlari().filter(x=>v8Task(x)&&(!mk||x.makine===mk)&&new Date(x.tarih)<to&&new Date(x.kapatmaTarihi)>from);
+ const lines=[...totals].map(([k,[n,dk]])=>[k,n,dk]);
+ for(const key of Object.keys(v8Tasks)){
+ const rows=tasks.filter(x=>x.faaliyetTuru===key);
+ if(rows.length)lines.push([v8Tasks[key]+' · ayrı faaliyet',rows.filter(x=>new Date(x.tarih)>=from).length,rows.reduce((n,x)=>n+(x.makineDurdu?Math.max(0,Math.round((Math.min(+to,Date.parse(x.kapatmaTarihi))-Math.max(+from,Date.parse(x.tarih)))/60000)):0),0)]);
+ }
+ field('loss-report').innerHTML=lines.map(row=>'<tr>'+row.map(v=>'<td>'+escH(v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="3">Kayıt yok</td></tr>';
+ field('wait-report').textContent='Duruş içindeki beklemeler · '+waits.map(([k,n])=>k+' '+n+' dk').join(' / ');
+}
+function lossTaskChoices(type){
+ const sel=field('act-kind'),old=sel.value,code=valueOfField('act-machine');
+ sel.replaceChildren(new Option('Seçiniz',''));
+ for(const d of DURUS_KODLARI.filter(d=>lossCode(d)&&d.aktif==='Evet'&&d.kategori===v8Tasks[type]&&lossApplies(d,tpmMakineBul(code))))sel.add(new Option(d.neden,d.neden));
+ if([...sel.options].some(x=>x.value===old))sel.value=old;
+}
+function lossTaskMachine(){lossTaskChoices(valueOfField('op-kayit-turu'))}
+function lossTechFields(p,r={}){
+ field(p+'-mode').value=r.arizaSekli||'';
+ field(p+'-prevent').value=r.onleyiciFaaliyet||'';
+ field(p+'-waits').replaceChildren();
+ for(const w of r.beklemeler||[])addWait(p,w);
+ field(p+'-wait-box').open=!!r.beklemeler?.length;
+}
+function needsReview(r){return r.kayip?.ref==='A15'||String(r.durusKodu||'').startsWith('OBS-')}
+function closedReview(id){
+ const r=ARIZA_KAYITLARI.find(x=>x.id===id);
+ if(!r||observedOnly()||!needsReview(r)||r.durum!=='Kapatıldı')return;
+ const f=field('review-form');f.reset();Object.assign(f.dataset,{key:r.id,code:r.makineKodu,stamp:String(r.updatedAt)});
+ field('review-info').textContent=tpmMakineKayitEtiketi(r.makineKodu)+' · '+(r.bildirilenProblem||r.durusNedeni);
+ field('review-mode').value=r.arizaSekli||'';field('review-root').value=r.kokNeden||'';field('review-prevent').value=r.onleyiciFaaliyet||'';
+ lossCategories(field('review-cat'),faultChoices(r.makineKodu).filter(d=>d.ref!=='A15'),'');
+ reviewReasons();field('loss-review').classList.add('active');
+}
+function reviewReasons(){
+ const sel=field('review-cause');sel.replaceChildren(new Option('Neden seçin',''));
+ for(const d of faultChoices(field('review-form').dataset.code).filter(d=>d.kategori===valueOfField('review-cat')))sel.add(new Option(d.neden,d.kodu));
+}
+function saveReview(e){
+ e.preventDefault();
+ const {key,stamp,code}=field('review-form').dataset,r=ARIZA_KAYITLARI.find(x=>x.id===key),d=faultChoices(code).find(x=>x.kodu===valueOfField('review-cause'));
+ if(!r||r.durum!=='Kapatıldı'||!needsReview(r)||observedOnly()||String(r.updatedAt)!==stamp||!d)return alert('Kaydı ve yetkinizi tekrar kontrol edin.');
+ if(d.neden==='Diğer'&&!valueOfField('review-root')&&!r.aciklama)return alert('Diğer için kök neden yazın.');
+ const next={...r,...lossMeta(d),bildirilenProblem:r.bildirilenProblem||r.durusNedeni,arizaSekli:valueOfField('review-mode'),kokNeden:valueOfField('review-root'),onleyiciFaaliyet:valueOfField('review-prevent'),teshisEden:window.TPM_ACTIVE_USER.ad,updatedAt:Date.now()};
+ const idx=ARIZA_KAYITLARI.indexOf(r);ARIZA_KAYITLARI[idx]=next;
+ if(!saveRecords()){ARIZA_KAYITLARI[idx]=r;return alert('Teşhis kaydedilemedi.')}
+ closeModal('loss-review');renderArizaKayitlari();renderDashboard();
+}
+function lossDetail(r){
+ const rule=ruleFor(r);
+ const info=[r.bildirilenProblem&&'İlk bildirim · '+r.bildirilenProblem,r.arizaSekli&&'Arıza şekli · '+r.arizaSekli,r.onleyiciFaaliyet&&'Önlem · '+r.onleyiciFaaliyet,...(r.beklemeler||[]).map(w=>w.neden+' · '+fmtDT(w.bas)+' – '+fmtDT(w.son))].filter(Boolean);
+ return '<small style="display:block">'+escH(rule.ref||lossFamilies[rule.grup])+' · '+escH(r.kategori)+'</small>'+(info.length?'<details><summary>Bildirim ve ayrıntılar</summary>'+info.map(escH).join('<br>')+'</details>':'');
+}
+
 function v8Branch(k){
- if(['Elektrik','Elektronik / Otomasyon','Sürücü / Servo','Isıtma / Soğutma'].includes(k))return 'Elektrik';
+ if(['Elektrik','Elektronik / Otomasyon','Elektronik','Otomasyon','Kamera ve Görüntü İşleme','Sürücü ve Servo','Sürücü / Servo','Isıtma / Soğutma'].includes(k))return 'Elektrik';
  if(['Mekanik','Pnömatik','Hidrolik','Vakum','Kalıp / Aparat'].includes(k))return 'Mekanik';
  return '';
 }
@@ -3196,6 +3467,7 @@ function v8FaultUI(event){
  if(valueOfField('op-kayit-turu')!=='ariza')return;
  const closed=valueOfField('hz-kayit-durum')==='Kapatıldı',miss=field('hz-op-yok').checked;
  const change=event?.target?.id;
+ if(['hz-makine-donus','hz-faaliyet'].includes(change))delete field('hz-makine-donus').dataset.slow;
  if(change==='hz-kayit-durum'){
   if(closed)field('op-clock').open=true;
   if(closed){field('hz-faaliyet').value='Faal';if(!field('hz-bitis').value)field('hz-bitis').value=formatDateTimeLocal(new Date());}
@@ -3228,7 +3500,7 @@ function v8FaultData(){
  if(closed&&state==='Faaliyet Dışı')throw Error('Makine hâlâ faaliyet dışıysa kaydı açık bırakın.');
  if(!closed&&state!=='Faaliyet Dışı'&&!t.resume)throw Error('Makinenin yeniden çalışma saatini girin.');
  const capacity=get('op-capacity'),person=get('op-operator');
- return {kullanici:person,operator:missing?(get('hz-operator')||'Operatör bilinmiyor'):person,operatorBildirmedi:missing,
+ return {beklemeler:readWait("op",t),kullanici:person,operator:missing?(get('hz-operator')||'Operatör bilinmiyor'):person,operatorBildirmedi:missing,
   bakimci:get('hz-bakimci'),durum,faaliyetDurumu:state,faaliyetGuncelleme:new Date().toISOString(),
   kapasiteYuzdesi:capacity?Number(capacity):null,kapatan:closed?window.TPM_ACTIVE_USER.ad:'',kapatanId:closed?window.TPM_ACTIVE_USER.id:null,bitis:t.close,ustlenmeZamani:t.claim,fiiliMudahaleBaslangic:t.workStart,
   fiiliMudahaleBitis:t.workEnd,mudahaleBaslangic:t.workStart,makineDonusZamani:t.resume,
@@ -3250,8 +3522,9 @@ function v8SaveTask(type){
  if(!m||!person||!get('act-kind')||!(n>0)||end>now) return alert('Makine, personel ve işlem seçin. Bitiş başlangıçtan sonra olmalı ve gelecekte olmamalıdır.');
  const stop=field('act-stop').checked,rows=itKayitlari(),user=window.TPM_ACTIVE_USER;
  if(rows.some(x=>v8Task(x)&&x.makine===m&&x.tarih===a&&x.ustlenen===person&&x.tip===tip))return alert('Bu çalışma zaten kayıtlı.');
- const kind=get('act-kind');
- const row={id:'IT-'+createUniqueRecordId().replace(/^TPM-/,''),tip,faaliyetTuru:type,faaliyetNedeni:kind,makine:m,konum:tpmMakineBul(m)?.bolum||'',
+ const kind=get('act-kind'),def=DURUS_KODLARI.find(d=>lossCode(d)&&d.aktif==='Evet'&&d.kategori===tip&&d.neden===kind&&lossApplies(d,tpmMakineBul(m)));
+ if(!def)return alert('Geçerli bir işlem seçin.');
+ const row={id:'IT-'+createUniqueRecordId().replace(/^TPM-/,''),tip,durusTipi:stop?def.tip:"Duruş yok",durusKodu:def.kodu,kayip:lossRule(def),faaliyetTuru:type,faaliyetNedeni:kind,makine:m,konum:tpmMakineBul(m)?.bolum||'',
   bildiren:user.ad,kaydiAcanPersonelId:String(user.id??''),kaydiAcanPersonelAdi:user.ad,ustlenen:person,kapatan:user.ad,
   tarih:a,isBaslangic:a,kapatmaTarihi:b,durum:'Kapatıldı',calismaAraliklari:[{person,baslangic:a,bitis:b}],
   calismaDk:n,makineDurdu:stop,durusDk:stop?n:0,aciklama:[kind,get('act-note')].filter(Boolean).join(' · '),createdAt:now,updatedAt:now};
@@ -3267,8 +3540,7 @@ function v8TaskUI(type){
  v8People('act-user',window.TPM_ACTIVE_USER?.ad);
  field('act-machine').innerHTML=field('op-is-makine').innerHTML;
  field('act-kind-label').textContent=type==='otonom'?'Bakım Türü *':'Temizlik Türü *';
- const sel=field('act-kind');sel.replaceChildren(new Option('Seçiniz',''));
- for(const d of DURUS_KODLARI.filter(d=>d.aktif==='Evet'&&d.kategori===v8Tasks[type]&&!VARSAYILAN_DURUS.some(([k,n])=>k===d.kategori&&n===d.neden)))sel.add(new Option(d.neden,d.neden));
+ field('act-machine').addEventListener('change',lossTaskMachine);field('act-machine').value=draft['act-machine']||'';lossTaskChoices(type);
  field('act-start').value=formatDateTimeLocal(new Date());field('act-end').value='';field('act-note').value='';
  for(const id of ids)if(id in draft)field(id).value=draft[id];
  field('act-stop').checked=!!draft.stop;field('act-run').checked=!draft.stop;
@@ -3487,7 +3759,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             const d = DURUS_KODLARI.find(x => x.neden === r.durusNedeni);
             return d ? d.kategori : '';
         }
-        function isMola(r) { return kategoriOf(r) === 'Mola'; }
+        function isMola(r) { return kategoriOf(r) === 'Mola'||(r.kayip?.ref==='E08'&&['Yemek','Çay'].includes(r.durusNedeni)); }
         function vardiyaOf(dt) {
             const cfg = getShiftCfg(), m = dt.getHours() * 60 + dt.getMinutes();
             return (m >= hm2min(cfg.gunduz[0]) && m < hm2min(cfg.gunduz[1])) ? 'A Vardiyası — Gündüz' : 'B Vardiyası — Gece';
@@ -3603,7 +3875,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         }
 
         function ortMudahaleDk() {
-            const v = ARIZA_KAYITLARI.map(r => mudahaleDk(r)).filter(x => x !== null);
+            const v = ARIZA_KAYITLARI.filter(technical).map(r => mudahaleDk(r)).filter(x => x !== null);
             if(!v.length) return null;
             return Math.round(v.reduce((a, b) => a + b, 0) / v.length);
         }
@@ -3656,6 +3928,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
 
         function islemButonlari(r) {
             if(!v8MayClose(r))return '—';
+            if(r.durum==='Kapatıldı'&&needsReview(r)&&!observedOnly())return `<button class="btn btn-primary btn-sm" data-key="${escH(r.id)}" onclick="closedReview(this.dataset.key)">Teşhis ekle</button>`;
             let h = '';
             if(r.durum === 'Açık'&&tpmMachineReturnTime(r)===null) {
                 h += `<button class="btn btn-secondary btn-sm" onclick="openUstlenModal('${jsArg(r.id)}')">Üzerime Al</button> `;
@@ -4200,6 +4473,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         // ===== AÇIK KAYIT KONTROLÜ (aynı makineye ikinci arıza engeli) =====
         // Planlı bakım ayrı takip edilir: planlı kayıtlar arıza girişini, arızalar da planlı bakım girişini engellemez.
         function planliKayit(r) {
+            if(r.kayip||/^TPM-|^OBS-/.test(r.durusKodu||''))return PLANLI_TIPLER.includes(r.durusTipi);
             if(PLANLI_TIPLER.includes(r.durusTipi)) return true;
             const kod = DURUS_KODLARI.find(d => r.durusKodu ? d.kodu === r.durusKodu : d.neden === r.durusNedeni);
             return !!kod && kod.tip === 'Planlı Duruş';
@@ -4367,9 +4641,9 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             // Açık arızalar tüm geçmişten devreder; kapananlar yalnızca aktif vardiyada sayılır.
             // Gece vardiyasının 00:00 sonrasındaki kapanışları, önceki gün başlayan vardiyaya aittir.
             const kapatilanlar = ARIZA_KAYITLARI.filter(r => r.durum === 'Kapatıldı');
-            const vardiyaKapanis = dashboardKapananVardiyaSayim(kapatilanlar, new Date());
+            const vardiyaKapanis = dashboardKapananVardiyaSayim(kapatilanlar.filter(technical), new Date());
 
-            document.getElementById('dash-acik-ariza').innerText = aciklar.length;
+            document.getElementById('dash-acik-ariza').innerText = aciklar.filter(technical).length;
             document.getElementById('dash-kapatilan-ariza').innerText = vardiyaKapanis.aktif;
             const kapanisAlt = document.getElementById('dash-kapatilan-ariza-sub');
             if(kapanisAlt) kapanisAlt.textContent = vardiyaKapanis.gunEtiketi + ' · Gündüz: ' + vardiyaKapanis.gunduz + ' · Gece: ' + vardiyaKapanis.gece + ' · Aktif: ' + vardiyaKapanis.aktifVardiya;
@@ -4439,60 +4713,36 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             document.getElementById('op-is-makine').innerHTML='<option value="">Makine seçilmedi</option>'+MAKINELER.filter(m=>m.durum==='Aktif').map(tpmMakineSecimOption).join('');
             opDrafts={};opLastType='';
 
-            // Kategori doldur
-            const katSelect = document.getElementById('op-kategori');
-            const katSet = new Set(faultChoices().filter(d => d.aktif === 'Evet').map(d => d.kategori));
-            katSelect.innerHTML = '<option value="">[ Kategori Seçiniz ]</option>';
-            katSet.forEach(k => katSelect.innerHTML += `<option value="${escH(k)}">${escH(k)}</option>`);
-            document.getElementById('op-neden').innerHTML = '<option value="">[ Neden Seçiniz ]</option>';
-            document.getElementById('op-durus-kodu').value = '';
-            document.getElementById('lbl-aciklama-req').innerText = '';
-            document.getElementById('op-durus-tipi').value = 'Plansız Duruş';
-            document.getElementById('op-acik-uyari').style.display = 'none';
-
+            delete field('hz-makine-donus').dataset.slow;
+            lossTechFields('op');
             // Önceki bildirimden kalan alanları temizle
             ['op-makine-kodu', 'op-makine-grubu', 'op-bolum', 'op-makine-display', 'op-aciklama'].forEach(i => document.getElementById(i).value = '');
 
             document.getElementById('op-baslangic').value = formatDateTimeLocal(new Date());
             onBaslangicChange();
-            opKayitTuruDegisti();
+            opKayitTuruDegisti();refreshLossForm();
         }
 
         function onKategoriChange() {
+            if(field('hz-makine-donus').dataset.slow){delete field('hz-makine-donus').dataset.slow;field('hz-makine-donus').value='';field('hz-faaliyet').value='Faaliyet Dışı';}
             const kat = document.getElementById('op-kategori').value;
             const nedSelect = document.getElementById('op-neden');
             nedSelect.innerHTML = '<option value="">[ Neden Seçiniz ]</option>';
             
             const sira = d => { const i = MAKINE_NEDEN_SIRA.indexOf(d.neden); return i < 0 ? 99 : i; };
-            const liste = faultChoices().filter(d => d.kategori === kat && d.aktif === 'Evet');
+            const liste = faultChoices(valueOfField('op-makine-kodu')).filter(d => d.kategori === kat && d.aktif === 'Evet');
             if(kat === 'Makine') liste.sort((a, b) => sira(a) - sira(b));
             liste.forEach(d => {
                 nedSelect.innerHTML += `<option value="${escH(d.neden)}">${escH(d.neden)}</option>`;
             });
-            document.getElementById('op-durus-kodu').value = '';
+            document.getElementById('op-durus-kodu').value = '';field('op-durus-tipi').value=lossTypes[0];
             document.getElementById('lbl-aciklama-req').innerText = '';
             calculateDuration();
         }
 
-        function onNedenChange() {
-            const kat = document.getElementById('op-kategori').value;
-            const ned = document.getElementById('op-neden').value;
-            const dk = DURUS_KODLARI.find(d => d.kategori === kat && d.neden === ned);
-            document.getElementById('op-durus-kodu').value = dk ? dk.kodu : '';
-            const lbl = document.getElementById('lbl-aciklama-req');
-            if(dk)field('op-durus-tipi').value=dk.tip==='Planlı Duruş'?(kat==='Planlı Bakım'?'Planlı Bakım':'Planlı Duruş'):'Plansız Duruş';
-            if(dk && dk.kodu === 'DGR001') {
-                lbl.innerText = '(ZORUNLU - Diğer nedeni seçildiği için)';
-                lbl.style.color = 'red';
-            } else {
-                lbl.innerText = '';
-            }
-            acikArizaKontrol(false);
-            calculateDuration();
-        }
-
-        // Seçili fabrika vardiya tipine göre vardiya otomatik belirlenir
+        function onNedenChange(){lossChanged()}
         function onBaslangicChange() {
+            if(field('hz-makine-donus').dataset.slow)field('hz-makine-donus').value=valueOfField('op-baslangic');
             const s = new Date(document.getElementById('op-baslangic').value);
             if(!isNaN(s)) document.getElementById('op-vardiya').value = vardiyaOf(s);
             calculateDuration();
@@ -4564,7 +4814,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         function selectMakine(kodu, grubu, bolum) {
 
             if(makineSecimHedefi === 'bakim') {
-                bMV.kodu = kodu; bMV.grubu = grubu; bMV.bolum = bolum;
+                bMV.kodu = kodu; bMV.grubu = grubu; bMV.bolum = bolum;bMVDurusListeleriDoldur();
                 bMVGuncelleGorunum();
                 closeModal('modal-makine-sec');
                 makineSecimHedefi = 'op';
@@ -4575,7 +4825,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             document.getElementById('op-bolum').value = bolum;
             document.getElementById('op-makine-display').value = tpmMakineEtiket(tpmMakineBul(kodu));
             closeModal('modal-makine-sec');
-            acikArizaKontrol(true);
+            refreshLossForm();acikArizaKontrol(true);
         }
 
         // Arıza türü (branş) artık ayrı seçilmez; Makine kategorisindeki nedenden türetilir
@@ -4682,7 +4932,8 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                 alert('Lütfen operatör seçiniz!');
                 return;
             }
-            if(!kodu) {
+            const choice=selectedLoss();
+            if(!choice||choice.kodu!==kodu||choice.tip!==valueOfField('op-durus-tipi')) {
                 alert('Lütfen duruş kategorisi ve nedenini seçiniz!');
                 return;
             }
@@ -4690,7 +4941,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             // Aynı makinede kapatılmamış kayıt varsa yeni kayıt açılamaz (veriyi yeniden okuyarak kontrol)
             const cakisan = acikArizaKontrol(false);
             if(cakisan){acikArizaUyariGoster(cakisan);return;}
-            if(kodu === 'DGR001' && !aciklama.trim()) {
+            if(choice.neden==='Diğer' && !aciklama.trim()) {
                 alert('Diğer duruş nedeni seçildiğinde açıklama girmek zorunludur!');
                 return;
             }
@@ -4730,6 +4981,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             };
 
 
+            Object.assign(newRecord,lossMeta(choice),{bildirilenProblem:observedOnly()?choice.neden:valueOfField('op-symptom'),arizaSekli:valueOfField('op-mode'),onleyiciFaaliyet:valueOfField('op-prevent')});
             ARIZA_KAYITLARI.unshift(newRecord);
             if(!saveRecords()){ARIZA_KAYITLARI.shift();return alert('Kayıt saklanamadı. Lütfen tekrar deneyin.');}
             alert('✅ Arıza kaydı başarıyla oluşturuldu.' + (gecMi ? '\n⏰ Geç açılan arıza bildirimi olarak kaydedildi (gecikme: ' + fmtDk(gecDk) + ').' : ''));
@@ -4772,7 +5024,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
 
             document.getElementById('bakim-kayit-id').value = record.id;
             document.getElementById('b-info-makine').innerText = tpmMakineKayitEtiketi(record.makineKodu);
-            document.getElementById('b-info-neden').innerText = record.durusNedeni;
+            document.getElementById('b-info-neden').innerText = record.bildirilenProblem||record.durusNedeni;
             document.getElementById('b-info-aciklama').innerText = record.aciklama;
             document.getElementById('b-info-baslangic').innerText = fmtDT(record.baslangic);
             for(const [id,key] of [['b-gercek-durus-bas','baslangic'],['b-ustlenme-zamani','ustlenmeZamani'],['b-fiili-bas','fiiliMudahaleBaslangic'],['b-fiili-bit','fiiliMudahaleBitis'],['b-makine-donus','makineDonusZamani']])
@@ -4815,10 +5067,12 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             bMV.kategori = record.kategori || kategoriOf(record) || '';
             bMV.neden = record.durusNedeni || '';
             bMV.kodu2 = record.durusKodu || '';
+            lossTechFields('b',record);
             bMVDurusListeleriDoldur();
             bMVGuncelleGorunum(record);
             document.getElementById('b-mv-edit').classList.remove('open');
-            document.getElementById('b-mv-btn').innerText = 'Değiştir';
+            field('b-mv-btn').innerText='Teşhis / Düzenle';field('b-mv-btn').style.display=observedOnly()?'none':'';
+            field('b-mv-btn').innerText=needsReview(record)?'Teşhis ekle':'Teşhis / Düzenle';
 
             // Maliyet: varsayılan kapalı; daha önce girilmişse açık gelir
             const toplam = maliyetOf(record);
@@ -4848,17 +5102,16 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             document.getElementById('b-mv-durus').innerText = [bMV.durusTipi, bMV.kategori, bMV.neden].filter(Boolean).join(' › ') || '-';
         }
         function bMVDurusListeleriDoldur() {
-            document.getElementById('b-durus-tipi').value = bMV.durusTipi;
-            const kat = new Set(faultChoices().filter(d => d.aktif === 'Evet').map(d => d.kategori));
-            if(bMV.kategori) kat.add(bMV.kategori);
-            document.getElementById('b-kategori').innerHTML = [...kat].map(k => `<option value="${escH(k)}">${escH(k)}</option>`).join('');
-            document.getElementById('b-kategori').value = bMV.kategori;
+            field('b-durus-tipi').replaceChildren(...lossTypes.map(t=>new Option(t,t)));
+            field('b-durus-tipi').value=bMV.durusTipi;
+            field('b-durus-tipi').disabled=!tpmFaultManager();
+            lossCategories(field('b-kategori'),faultChoices(bMV.kodu),bMV.kategori);
             bMVNedenDoldur(bMV.neden);
         }
         function bMVNedenDoldur(secili) {
             const kat = document.getElementById('b-kategori').value;
             const sira = d => { const i = MAKINE_NEDEN_SIRA.indexOf(d.neden); return i < 0 ? 99 : i; };
-            const liste = faultChoices().filter(d => d.kategori === kat && d.aktif === 'Evet');
+            const liste = faultChoices(bMV.kodu).filter(d => d.kategori === kat && d.aktif === 'Evet');
             if(kat === 'Makine') liste.sort((a, b) => sira(a) - sira(b));
             const adlar = liste.map(d => d.neden);
             if(secili && adlar.indexOf(secili) < 0) adlar.push(secili);
@@ -4873,8 +5126,8 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         }
         function bMVNedenDegisti() {
             bMV.neden = document.getElementById('b-neden').value;
-            const d = DURUS_KODLARI.find(x => x.kategori === bMV.kategori && x.neden === bMV.neden);
-            bMV.kodu2 = d ? d.kodu : '';if(d){bMV.durusTipi=d.kategori==='Planlı Bakım'?'Planlı Bakım':d.tip;field('b-durus-tipi').value=bMV.durusTipi;}
+            const d = lossFind(bMV.kategori,bMV.neden,bMV.kodu);
+            bMV.kodu2 = d ? d.kodu : '';if(d){bMV.durusTipi=d.tip;field('b-durus-tipi').value=bMV.durusTipi;}
             bMVGuncelleGorunum();
         }
         function toggleMakineVardiyaDegistir() {
@@ -4888,7 +5141,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                 // Vazgeç: operatörün ilk girdiği değerlere dön
                 bMV.aktif = false;
                 edit.classList.remove('open');
-                document.getElementById('b-mv-btn').innerText = 'Değiştir';
+                field('b-mv-btn').innerText='Teşhis / Düzenle';
                 if(kayit) {
                     const mk = MAKINELER.find(m => m.kodu === kayit.makineKodu);
                     bMV.kodu = kayit.makineKodu; bMV.bolum = kayit.bolum || (mk ? mk.bolum : ''); bMV.grubu = mk ? mk.grubu : '';
@@ -4932,14 +5185,24 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                     alert('Kapatma zamanı arıza başlangıcından önce olamaz!');
                     return;
                 }
+                let waits;
+                try{waits=readWait('b',timing)}catch(e){return alert(e.message)}
                 if(bMV.aktif) {
+                    if(observedOnly())return alert('Teknik teşhis için bakım yetkisi gerekir.');
+                    const def=lossFind(bMV.kategori,bMV.neden,bMV.kodu);
+                    const different=bMV.kodu2!==(record.durusKodu||'')||bMV.kodu!==record.makineKodu;
+                    if(different&&(!def||def.kodu!==bMV.kodu2))return alert('Makineye uygun bir duruş nedeni seçin.');
                     if(!bMV.kategori || !bMV.neden) { alert('Lütfen duruş kategorisi ve nedenini seçiniz!'); return; }
                     const yeni = { durusTipi: bMV.durusTipi, durusKodu: bMV.kodu2, durusNedeni: bMV.neden };
-                    if(bMV.kodu2 === 'DGR001' && !(record.aciklama || '').trim()) { alert('"Diğer" nedeni için kayıtta açıklama bulunmalıdır!'); return; }
+                    if(bMV.neden==='Diğer' && !(record.aciklama||valueOfField('b-yapilan-islem')).trim()) { alert('"Diğer" nedeni için kayıtta açıklama bulunmalıdır!'); return; }
                     const cakisan = ARIZA_KAYITLARI.find(r => r.id !== record.id && r.makineKodu === bMV.kodu && r.durum !== 'Kapatıldı' && planliKayit(r) === planliKayit(yeni));
-                    if(cakisan && (bMV.kodu !== record.makineKodu || planliKayit(yeni) !== planliKayit(record))) {
+                    if(!timing.close && cakisan && (bMV.kodu !== record.makineKodu || planliKayit(yeni) !== planliKayit(record))) {
                         alert('⛔ ' + bMV.kodu + ' makinesinde kapatılmamış başka bir kayıt var (' + cakisan.id + '). Değişiklik yapılamaz.');
                         return;
+                    }
+                    if(different&&def){
+                        if(!record.bildirilenProblem)record.bildirilenProblem=record.durusNedeni;
+                        record.kayip=lossRule(def);record.teshisEden=window.TPM_ACTIVE_USER.ad;
                     }
                     record.makineKodu = bMV.kodu;
                     record.bolum = bMV.bolum;
@@ -4950,6 +5213,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                     record.durusNedeni = bMV.neden;
                     record.arizaBransi = bMV.kategori === 'Makine' ? (MAKINE_NEDEN_TURU[bMV.neden] || '')  : v8Branch(bMV.kategori);
                 }
+                record.beklemeler=waits;record.arizaSekli=valueOfField('b-mode');record.onleyiciFaaliyet=valueOfField('b-prevent');
                 record.bakimci = document.getElementById('b-bakimci').value;
                 record.yapilanIslem = document.getElementById('b-yapilan-islem').value;
                 record.degisenParca = document.getElementById('b-degisen-parca').value;
@@ -5117,24 +5381,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                 </tr>`).join('');
 
             // Duruş Kodları
-            const tbodyDK = document.getElementById('tbl-yonetim-durus-kodlari');
-            tbodyDK.innerHTML = '';
-            DURUS_KODLARI.forEach(d => {
-                tbodyDK.innerHTML += `
-                    <tr>
-                        <td><strong>${escH(d.kodu)}</strong></td>
-                        <td>${escH(d.kategori)}</td>
-                        <td>${escH(d.neden)}</td>
-                        <td>${escH(d.tip)}</td>
-                        <td>${escH(d.aktif)}</td>
-                        <td>${escH(d.tarih || '-')}</td>
-                        <td>
-                            <button class="btn btn-secondary btn-sm" onclick="editDurusKodu('${jsArg(d.kodu)}')">Düzenle</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteDurusKodu('${jsArg(d.kodu)}')">Sil</button>
-                        </td>
-                    </tr>
-                `;
-            });
+            lossAdmin();
         }
 
         // ===== YÖNETİM: ARIZA PERSONEL ATAMASI (Mekanik / Elektrik ek personel) =====
@@ -5204,7 +5451,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
 
         function openDurusKoduEkleModal() {
             document.getElementById('modal-durus-title').innerText = 'Yeni Duruş Kodu Ekle';
-            document.getElementById('dk-old-code').value = '';
+            fillLossSettings();document.getElementById('dk-old-code').value = '';
             document.getElementById('dk-kodu').value = '';
             document.getElementById('dk-kategori').value = '';
             document.getElementById('dk-neden').value = '';
@@ -5218,7 +5465,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             if(!dk) return;
 
             document.getElementById('modal-durus-title').innerText = 'Duruş Kodu Düzenle';
-            document.getElementById('dk-old-code').value = dk.kodu;
+            fillLossSettings(dk);document.getElementById('dk-old-code').value = dk.kodu;
             document.getElementById('dk-kodu').value = dk.kodu;
             document.getElementById('dk-kategori').value = dk.kategori;
             document.getElementById('dk-neden').value = dk.neden;
@@ -5229,7 +5476,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         }
 
         function saveDurusKodu(e) {
-            e.preventDefault();
+            e.preventDefault();if(!adminOturumAcik())return alert('Yönetici oturumunu yenileyin.');
             const oldCode = document.getElementById('dk-old-code').value;
             const newCode = document.getElementById('dk-kodu').value.trim();
             if(DURUS_KODLARI.some(d => d.kodu.toLowerCase() === newCode.toLowerCase() && d.kodu !== oldCode)) {
@@ -5246,6 +5493,21 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                 tarih: nowFormatted()
             };
 
+            const prev=DURUS_KODLARI.find(x=>x.kodu===oldCode);
+            if(!newCode||!data.kategori||!data.neden||(!prev&&/^(TPM-|V8-|OBS-|S[0-9]+$)/i.test(newCode)))return alert('Kategori, neden ve benzersiz bir özel kod girin.');
+            const same=DURUS_KODLARI.filter(d=>lossCode(d)&&d.kodu!==oldCode&&d.kategori===data.kategori);
+            if(same.some(d=>d.neden===data.neden))return alert('Bu neden zaten var. Mevcut kodu düzenleyin.');
+            data.ref=(prev?.kategori===data.kategori?prev.ref:same[0]?.ref)||'';
+            data.grup=valueOfField('dk-grup');data.oee=valueOfField('dk-oee');
+            data.makine=valueOfField('dk-makine');data.bolum=valueOfField('dk-bolum');
+            if(data.bolum&&data.makine&&tpmMakineBul(data.makine)?.bolum!==data.bolum)return alert('Makine ve bölüm uyuşmuyor.');
+            for(const k of ['teknik','mtbf','mttr'])data[k]=field('dk-'+k).checked;
+            data.operatorGorur=field('dk-op').checked;
+            if([...taskKeys,...waitKeys].includes(prev?.ref)&&prev.kategori!==data.kategori)return alert('Ayrı giriş ekranı olan kategori taşınamaz.');
+            if(taskKeys.includes(data.ref)||waitKeys.includes(data.ref)){
+             if(prev&&data.kategori!==prev.kategori)return alert('Bu kategori ayrı işlem ekranına bağlıdır.');
+             data.teknik=data.mtbf=data.mttr=data.operatorGorur=false;
+            }
             if(oldCode) {
                 const idx = DURUS_KODLARI.findIndex(d => d.kodu === oldCode);
                 if(idx !== -1) DURUS_KODLARI[idx] = data;
@@ -5260,10 +5522,10 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         }
 
         function deleteDurusKodu(kodu) {
-            if(confirm(`${kodu} kodlu duruş nedenini silmek istediğinize emin misiniz?`)) {
-                if(/^V8-/.test(kodu)){const d=DURUS_KODLARI.find(x=>x.kodu===kodu);if(d)d.aktif="Hayır";}else DURUS_KODLARI = DURUS_KODLARI.filter(d => d.kodu !== kodu);
-                saveDurusKodlari();
-                renderYonetimLists();
+            if(!adminOturumAcik())return;
+            const d=DURUS_KODLARI.find(d=>d.kodu===kodu);
+            if(d&&confirm(kodu+' pasife alınsın mı? Geçmiş kayıtlar korunur.')){
+             d.aktif='Hayır';saveDurusKodlari();lossAdmin();
             }
         }
 
@@ -5357,7 +5619,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             const liste=[...ARIZA_KAYITLARI].sort(tpmSortByEntryDesc).filter(r => {
                 if(!query)return true;
                 const machine=MAKINELER.find(m=>m.kodu===r.makineKodu);
-                return [r.id,tpmKisaKayitNo(r.id),r.makineKodu,machine?.yeniKodu,machine?.grubu,machine?.kat,r.bolum,r.bakimci,r.durusNedeni,
+                return [r.id,tpmKisaKayitNo(r.id),r.makineKodu,machine?.yeniKodu,machine?.grubu,machine?.kat,r.bolum,r.bakimci,r.durusNedeni,r.bildirilenProblem,r.arizaSekli,r.kategori,
                     fmtDT(r.baslangic),fmtDT(r.kayitZamani),r.kayitZamani].some(v=>String(v||'').toLocaleLowerCase('tr-TR').includes(query));
             });
             const sayac=document.getElementById('ariza-kayit-sayac');
@@ -5373,7 +5635,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                     <td>${escH(r.bolum || '-')}</td>
                     <td>${escH(r.operator)}</td>
                     <td>${bakimciHucre(r)}</td>
-                    <td>${escH((r.arizaBransi && !MAKINE_NEDEN_TURU[r.durusNedeni] ? r.arizaBransi + ' — ' : '') + (r.durusNedeni || ''))}</td>
+                    <td>${escH((r.arizaBransi && !MAKINE_NEDEN_TURU[r.durusNedeni] ? r.arizaBransi + ' — ' : '') + (r.durusNedeni || ''))}${lossDetail(r)}</td>
                     <td>${escH(fmtDT(r.baslangic))}</td>
                     <td>${r.bitis ? escH(fmtDT(r.bitis)) : '-'}</td>
                     <td>${tpmFaultDurationMarkup(r, 'number')}</td>
@@ -5515,12 +5777,14 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             if(data.durum==='Kapatıldı'&&!data.bitis){alert('Kapatılan arızanın bitiş zamanı zorunludur.');return;}
             const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,workStart:data.fiiliMudahaleBaslangic,workEnd:data.fiiliMudahaleBitis,resume:data.makineDonusZamani,close:data.bitis});
             if(error){alert('Tarih/saat kontrolü: '+error);return;}
-            if(data.durum!=='Kapatıldı' && ARIZA_KAYITLARI.some(r=>r.id!==id&&r.makineKodu===data.makineKodu&&r.durum!=='Kapatıldı'&&planliKayit(r)===planliKayit(data))){alert('Bu makinede aynı türden başka açık arıza bulunuyor.');return;}
-            if(data.durusNedeni!==old.durusNedeni||data.kategori!==old.kategori) {
-                const durus=DURUS_KODLARI.find(d=>d.kategori===data.kategori&&d.neden===data.durusNedeni);
-                data.durusKodu=durus?.kodu||'';
-                data.arizaBransi=data.kategori==='Makine'?(MAKINE_NEDEN_TURU[data.durusNedeni]||''):v8Branch(data.kategori);
+            try{validateWait(data.beklemeler||[],data.baslangic,data.makineDonusZamani||data.bitis)}catch(e){return alert(e.message)}
+            if(data.durusNedeni!==old.durusNedeni||data.kategori!==old.kategori){
+              const selectedCode=lossFind(data.kategori,data.durusNedeni,data.makineKodu);
+              if(!selectedCode||observedOnly())return alert('Teknik teşhisi müdahale ekranındaki güncel listeden seçin.');
+              data.bildirilenProblem=old.bildirilenProblem||old.durusNedeni;
+              Object.assign(data,lossMeta(selectedCode));
             }
+            if(data.durum!=='Kapatıldı' && ARIZA_KAYITLARI.some(r=>r.id!==id&&r.makineKodu===data.makineKodu&&r.durum!=='Kapatıldı'&&planliKayit(r)===planliKayit(data))){alert('Bu makinede aynı türden başka açık arıza bulunuyor.');return;}
             if(data.durum==='Kapatıldı')data.faaliyetDurumu='Faal';
             const actor=window.TPM_ACTIVE_USER||{};
             const audit={tarih:Date.now(),duzenleyenId:actor.id!=null?String(actor.id):'',duzenleyen:actor.ad||'',yonetici:tpmTekArizaYoneticiMi()?String(currentAdmin||''):'',onceki:{makineKodu:old.makineKodu,baslangic:old.baslangic,bitis:old.bitis,durum:old.durum,bakimci:old.bakimci,operator:old.operator},yeni:{makineKodu:data.makineKodu,baslangic:data.baslangic,bitis:data.bitis,durum:data.durum,bakimci:data.bakimci,operator:data.operator}};
@@ -6198,9 +6462,9 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         function renderRapor() {
             const el = document.getElementById('rapor-ozet');
             if(!el) return;
-            const acik = ARIZA_KAYITLARI.filter(r => r.durum !== 'Kapatıldı').length;
-            const kapali = ARIZA_KAYITLARI.length - acik;
-            const bekleyen = ARIZA_KAYITLARI.filter(r => r.durum === 'Açık').length;
+            const tech=ARIZA_KAYITLARI.filter(technical);const acik = tech.filter(r => r.durum !== 'Kapatıldı').length;
+            const kapali = tech.length - acik;
+            const bekleyen = tech.filter(r => r.durum === 'Açık').length;
             const gec = ARIZA_KAYITLARI.filter(r => r.gecBildirim).length;
             const om = ortMudahaleDk();
             el.innerHTML = `
@@ -6218,7 +6482,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             'Arızayı Üstlenme','Fiilî Müdahale Başlangıcı','Fiilî Müdahale Bitişi','Makine Yeniden Çalıştı',
             'Üstlenmeye Kadar (dk)','Fiilî Müdahaleye Kadar (dk)','Fiilî İş Süresi (dk)','Duruş Bitişi Kaynağı','Personel Çalışma Kaynağı',
             'Durum', 'Arıza Açıklaması', 'Yapılan İşlem', 'Değişen Parça', 'Kök Neden',
-            'İşçilik (TL)', 'Parça (TL)', 'Servis (TL)', 'Toplam Maliyet (TL)', 'Arıza Türü', 'Ek Personel', 'Müdahale Eden Kişi Sayısı'];
+            'İşçilik (TL)', 'Parça (TL)', 'Servis (TL)', 'Toplam Maliyet (TL)', 'Arıza Türü', 'Ek Personel', 'Müdahale Eden Kişi Sayısı','Bildirilen problem','Kategori','Arıza şekli','Önleyici faaliyet','Kayıp grubu','OEE','Bakım bekleme dk','Parça bekleme dk','Servis bekleme dk'];
         function arizaCsvSatirlari(list) {
             return list.map(r => {
                 const md = mudahaleDk(r),tm=tpmFaultTimeMetrics(r);
@@ -6235,7 +6499,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                     r.durum, r.aciklama || '',
                     r.yapilanIslem || '', r.degisenParca || '', r.kokNeden || '',
                     fcsv(+r.iscilik || 0, 2), fcsv(+r.parca || 0, 2), fcsv(+r.servis || 0, 2), fcsv(maliyetOf(r), 2),
-                    arizaTuru(r), ekPersonelOf(r).join(', '), mudahaleEkibi(r).length || ''
+                    arizaTuru(r), ekPersonelOf(r).join(', '), mudahaleEkibi(r).length || '',r.bildirilenProblem||'',r.kategori||'',r.arizaSekli||'',r.onleyiciFaaliyet||'',lossFamilies[ruleFor(r).grup],ruleFor(r).oee,...waitKeys.map(k=>waitMinutes(r,0,Infinity,k))
                 ];
             });
         }
@@ -6438,21 +6702,21 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             const gd=gun.filter(r=>/gündüz/i.test(r.vardiya||'')),gc=gun.filter(r=>/gece/i.test(r.vardiya||''));
 
             setT('dash-bugun-durus',totalDay+' dk');
-            setT('dash-bugun-durus-sub',(totalDay/60).toFixed(2)+' saat · '+gun.length+' yeni arıza');
+            setT('dash-bugun-durus-sub',(totalDay/60).toFixed(2)+' saat · '+gun.filter(technical).length+' teknik arıza');
             setT('dash-gunduz-ariza',dayMinutes+' dk');
             setT('dash-gunduz-ariza-sub',(dayMinutes/60).toFixed(2)+' saat · '+gd.length+' gündüz başlayan');
             setT('dash-gece-ariza',nightMinutes+' dk');
             setT('dash-gece-ariza-sub',(nightMinutes/60).toFixed(2)+' saat · '+gc.length+' gece başlayan');
             setT('dash-haftalik-sure',weekMinutes+' dk');
             setT('dash-haftalik-sure-sub',(weekMinutes/60).toFixed(2)+' saat');
-            setT('dash-haftalik-adet',hf.length);
+            setT('dash-haftalik-adet',hf.filter(technical).length);
             setT('dash-haftalik-adet-sub','Dönem içi duruş: '+dkSaat(weekMinutes));
             setT('dash-aylik-sure',monthMinutes+' dk');
             setT('dash-aylik-sure-sub',(monthMinutes/60).toFixed(2)+' saat');
-            setT('dash-aylik-adet',ay.length);
+            setT('dash-aylik-adet',ay.filter(technical).length);
             setT('dash-aylik-adet-sub','Dönem içi duruş: '+dkSaat(monthMinutes));
 
-            const kap = all.filter(r => r.durum === 'Kapatıldı');
+            const kap = all.filter(r => technical(r)&&r.durum === 'Kapatıldı');
             if(!kap.length) {
                 ['dash-en-uzun-makine', 'dash-en-sik-makine'].forEach(i => { setT(i, '-'); setT(i + '-sub', 'Kapatılmış arıza yok'); });
                 return;
@@ -6486,18 +6750,19 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             return netDk(a,b,isMola(r));
         }
         function tpmWindowTotalDk(list,from,to){return list.reduce((n,r)=>n+tpmFaultWindowDk(r,from,to),0);}
-        function tpmKpi(arz, pm, s, e, nM, hrs, cost, durationPool=arz) {
+        function tpmKpi(arz, pm, s, e, nM, hrs, cost, durationPool=arz,stops=durationPool) {
             cost = cost || { arz: 0, pm: 0, gec: 0, gecDk: 0, kayit: 0 };
             // Sistemde ilk kayıttan önceki günler "çalışma süresi" sayılmaz (aksi halde MTBF şişer)
             const now = new Date(), end = e > now ? now : e, vb = veriBaslangic(), sE = (vb && s < vb) ? vb : s;
             const days = Math.max(0, (end - sE) / 864e5);
             const n = arz.length, dk = tpmWindowTotalDk(durationPool,s,e);
-            const kap = arz.filter(r => r.durum === 'Kapatıldı'), kdk = kap.reduce((a, r) => a + gecenDk(r), 0);
-            const calisDk = Math.max(0, days * hrs * 60 * nM - dk);
+            const failures=arz.filter(r=>ruleFor(r).mtbf).length;
+            const kap=arz.filter(r=>r.durum==='Kapatıldı'&&ruleFor(r).mttr),kdk=kap.reduce((a,r)=>a+Math.max(0,gecenDk(r)-waitMinutes(r)),0);
+            const calisDk = Math.max(0, days * hrs * 60 * nM - lossUnion(stops,sE,end));
             const tek = arz.filter(isTekrar).length, maliyet = cost.arz + cost.pm;
             const zam = pm.filter(p => pmDurum(p) === 'Zamanında').length, gec = pm.filter(p => pmDurum(p) === 'Geciken').length;
             const sik = (n && days > 0 && nM) ? n / (nM * days) : null;
-            return { n, dk, tekN: tek, gun: days, calisSaat: calisDk / 60, sik, sik30: sik == null ? null : sik * 30, kapN: kap.length, mttr: kap.length ? kdk / kap.length : null, mtbf: n ? calisDk / n / 60 : null,
+            return { n, dk, tekN: tek, gun: days, calisSaat: calisDk / 60, sik, sik30: sik == null ? null : sik * 30, kapN: kap.length, mttr: kap.length ? kdk / kap.length : null, mtbf: failures ? calisDk / failures / 60 : null,
                 tek: n ? tek / n * 100 : null, pmN: pm.length, uyum: pm.length ? zam / pm.length * 100 : null,
                 gec: pm.length ? gec / pm.length * 100 : null, maliyet, malArz: cost.arz, malPm: cost.pm,
                 cihaz: nM ? maliyet / nM : null,
@@ -6556,7 +6821,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         function isTekrar(r) {
             const t = new Date(r.baslangic);
             return ARIZA_KAYITLARI.some(o => {
-                if(o === r || o.makineKodu !== r.makineKodu || o.durusNedeni !== r.durusNedeni || planliKayit(o)) return false;
+                if(o === r || o.makineKodu !== r.makineKodu || o.durusNedeni !== r.durusNedeni || !technical(o)) return false;
                 const ob = new Date(o.baslangic);
                 if(!(ob < t)) return false;
                 const ref = (o.durum === 'Kapatıldı' && o.bitis) ? new Date(o.bitis) : ob;
@@ -6577,7 +6842,9 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             if(isNaN(fromD) || isNaN(toD) || toD < fromD) return;
             const toEnd = new Date(toD); toEnd.setDate(toEnd.getDate() + 1);
             const nAktif = MAKINELER.filter(m => m.durum === 'Aktif').length;
-            const arzAll = ARIZA_KAYITLARI.filter(r => !planliKayit(r) && (!mk || r.makineKodu === mk));
+            const losses=ARIZA_KAYITLARI.filter(r=>!mk||r.makineKodu===mk);
+            const arzAll=losses.filter(technical);lossSummary(fromD,toEnd,mk);
+            const downtime=losses.concat(itKayitlari().filter(x=>v8Task(x)&&x.makineDurdu&&(!mk||x.makine===mk)).map(x=>({makineKodu:x.makine,baslangic:x.tarih,bitis:x.kapatmaTarihi,durum:'Kapatıldı'})));
             const arz = arzAll.filter(r => { const d = new Date(r.baslangic); return d >= fromD && d < toEnd; });
             // Filo: aktif makineler + (pasife alınmış olsa bile) dönemde arızası olan makineler
             const fleetSet = new Set(MAKINELER.filter(m => m.durum === 'Aktif').map(m => m.kodu));
@@ -6588,13 +6855,13 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             const cv = tpmMaliyetVeri(fromD, toEnd, mk);
 
             // 1) KPI özeti
-            const k = tpmKpi(arz, pm, fromD, toEnd, nM, hrs, cv, arzAll);
+            const k = tpmKpi(arz, pm, fromD, toEnd, nM, hrs, cv, arzAll,downtime);
             const acik = arzAll.filter(r => r.durum !== 'Kapatıldı');
             const kapsam = mk ? 'Makine: ' + mk : 'Tüm makineler (' + nM + ' makine, filo toplamı)';
             const rows = [
                 ['Kapsam', mk ? 'Aşağıdaki değerler yalnızca seçili makine içindir.' : '⚠ Değerler tüm makineler birlikte hesaplanır (filo). Makine bazlı MTBF / MTTR / sıklık için üstten makine seçiniz veya 2. tabloya (Makine Bazlı Tablo) bakınız.', 'Makine filtresi', kapsam],
-                ['MTBF', 'Net çalışma süresi / arıza sayısı. Net çalışma = makine sayısı × gün × günlük net saat − arıza süresi (gün: ilk kayıt gününden itibaren)', 'Arıza tarihi, çalışma/duruş süresi', fx(k.mtbf) + ' saat'],
-                ['MTTR', 'Kapatılan arızaların toplam süresi / kapatılan arıza sayısı', 'Arıza başlangıç-bitiş', fx(k.mttr) + ' dk'],
+                ['MTBF', 'Net vardiya süresinden çakışmasız duruşlar düşülür ve MTBF kapsamındaki teknik arıza sayısına bölünür.', 'Arıza tarihi, çalışma/duruş süresi', fx(k.mtbf) + ' saat'],
+                ['MTTR', 'MTTR kapsamındaki kapalı teknik arızaların kayıtlı beklemeler çıkarıldıktan sonraki ortalama net duruşu', 'Arıza başlangıç-bitiş', fx(k.mttr) + ' dk'],
                 ['Arıza Sıklığı', 'Arıza sayısı / (makine sayısı × gün); 30 güne çevrilmiş hali', 'Arıza kayıtları', k.n + ' adet · ' + fx(k.sik30, 2) + ' adet/makine/30 gün'],
                 ['Toplam Arıza Süresi', 'Tüm arıza sürelerinin toplamı', 'Başlangıç-bitiş', dkSaat(k.dk)],
                 ['Planlı Bakım Uyumu', 'Zamanında yapılan PM / toplam PM × 100', 'PM kayıtları (L-Plan)', fx(k.uyum) + ' % (' + k.pmN + ' PM)'],
@@ -6625,7 +6892,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
                 const bs = b.s < fromD ? fromD : b.s, be = b.e > toEnd ? toEnd : b.e;
                 const a = arz.filter(r => { const d = new Date(r.baslangic); return d >= bs && d < be; });
                 const p = pm.filter(x => x.tarih >= dkey(bs) && x.tarih < dkey(be));
-                const q = tpmKpi(a, p, bs, be, nM, hrs, tpmMaliyetVeri(bs, be, mk), arzAll);
+                const q = tpmKpi(a, p, bs, be, nM, hrs, tpmMaliyetVeri(bs, be, mk), arzAll,downtime);
                 _tpmDonem.push([b.key, q.n, fcsv(q.dk, 0), fcsv(q.dk / 60, 2), fcsv(q.mtbf), fcsv(q.mttr), fcsv(q.tek), q.gecN, q.pmN, fcsv(q.uyum), fcsv(q.gec), fcsv(q.malArz, 2), fcsv(q.malPm, 2), fcsv(q.maliyet, 2)]);
                 b = bucketOf(b.e, t);
             }
@@ -6637,7 +6904,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
             _tpmMak = [HM];
             MAKINELER.filter(m => (!mk || m.kodu === mk) && (m.silindi !== true || arz.some(r=>r.makineKodu===m.kodu) || pm.some(r=>r.makineKodu===m.kodu))).forEach(m => {
                 const a = arz.filter(r => r.makineKodu === m.kodu);
-                const q = tpmKpi(a, [], fromD, toEnd, 1, hrs, tpmMaliyetVeri(fromD, toEnd, m.kodu), arzAll.filter(r=>r.makineKodu===m.kodu));
+                const q = tpmKpi(a, [], fromD, toEnd, 1, hrs, tpmMaliyetVeri(fromD, toEnd, m.kodu), arzAll.filter(r=>r.makineKodu===m.kodu),downtime.filter(r=>r.makineKodu===m.kodu));
                 _tpmMak.push([m.kodu, m.bolum, q.n, fcsv(q.calisSaat, 1), fcsv(q.dk, 0), fcsv(q.dk / 60, 2), fcsv(q.mtbf), fcsv(q.mttr), fcsv(q.sik30, 2), q.tekN, fcsv(q.tek), q.gecN, fcsv(q.malArz, 2), fcsv(q.malPm, 2), fcsv(q.maliyet, 2)]);
             });
             document.getElementById('tp-mak-h').innerHTML = '<tr>' + HM.map(h => `<th>${h}</th>`).join('') + '</tr>';
@@ -8713,7 +8980,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
     // Arıza sayısında başlangıç tarihi, duruşta döneme kesişim esas alınır.
     // "Tüm makineler" sadece yönetimde Aktif görünen makineleri kapsar.
     const included=code=>allowedMachineCodes.has(code)&&(!machine||code===machine);
-    const rawFaults=ARIZA_KAYITLARI.filter(r=>r&&!planliKayit(r)&&included(r.makineKodu));
+    const rawFaults=ARIZA_KAYITLARI.filter(r=>r&&technical(r)&&included(r.makineKodu));
     const faults=rawFaults.filter(r=>inRange(r.baslangic,start,end)&&(!person||who(r).includes(person)));
     const downtime=rawFaults.filter(r=>!person||who(r).includes(person)).reduce((s,r)=>s+stopMinutes(r,start,end),0);
     const plans=L_PLANLAR.filter(p=>p&&included(p.makineKodu)&&(!person||p.atananPersonel===person)&&inRange(p.tarih,start,end));
