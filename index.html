@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.11.14.8">
+    <meta name="tpm-build" content="2026.11.14.9">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1328,8 +1328,8 @@ body.tpm-exec-open{overflow:hidden!important}
             <div id="page-durus-zaman-cizelgesi" class="page-view">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><div><h2 style="margin-bottom:4px">Gantt Diyagramı</h2><p class="card-subtext">Makine çalışma/duruş durumunu seçilen zaman aralığında izleyin. Çubukların üzerine gelerek kayıt ayrıntılarını görün.</p></div><span class="tpm-tag" id="gantt-live-badge">SON 24 SAAT</span></div>
               <div class="card" style="border:1px solid #cbd5e1;background:linear-gradient(135deg,#ffffff,#f0f9ff)"><div class="form-grid">
-                <div class="form-group"><label>Başlangıç tarih / saat</label><input id="gantt-baslangic" type="datetime-local" onchange="renderDurusZamanCizelgesi()"></div>
-                <div class="form-group"><label>Bitiş tarih / saat</label><input id="gantt-bitis" type="datetime-local" onchange="renderDurusZamanCizelgesi()"></div>
+                <div class="form-group"><label>Başlangıç tarih / saat</label><input id="gantt-baslangic" type="datetime-local" onchange="ganttSabitAralikSec()"></div>
+                <div class="form-group"><label>Bitiş tarih / saat</label><input id="gantt-bitis" type="datetime-local" onchange="ganttSabitAralikSec()"></div>
                 <div class="form-group"><label>Makine</label><select id="gantt-makine" onchange="renderDurusZamanCizelgesi()"><option value="*">Tüm makineler</option></select></div>
                 <div class="form-group" style="display:flex;align-items:end"><button type="button" class="btn btn-primary" onclick="ganttSon24Saat()">↻ Son 24 saat</button></div>
               </div><div id="gantt-ozet" style="margin:12px 0 14px"></div><div id="gantt-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:12px"><span>🟢 Çalışıyor</span><span>🔴 Duruş</span><span>🔵 Şu an</span></div><div id="gantt-govde" style="overflow:auto"></div></div>
@@ -2947,7 +2947,7 @@ body.tpm-exec-open{overflow:hidden!important}
                         <div><strong>Makine:</strong> <span id="u-info-makine"></span></div>
                         <div><strong>Neden:</strong> <span id="u-info-neden"></span></div>
                         <div><strong>Arıza Başlangıcı:</strong> <span id="u-info-baslangic"></span></div>
-                        <div><strong>Müdahale Beklenen Süre:</strong> <span id="u-info-bekleme"></span></div>
+                        <div><strong>Duruş Süresi:</strong> <span id="u-info-bekleme"></span></div>
                     </div>
                     <div class="form-group">
                         <label>Müdahaleyi Üstlenen Personel *</label>
@@ -3387,19 +3387,19 @@ body.tpm-exec-open{overflow:hidden!important}
             return h + ' sa ' + m + ' dk';
         }
 
-        // Arızanın başlangıcından bu yana (kapalıysa toplam) geçen süre
+        function tpmMachineReturnTime(r) {
+            const start = tpmSafeTime(r.baslangic), returned = tpmSafeTime(r.makineDonusZamani);
+            return start !== null && returned !== null && returned >= start && returned <= Date.now() ? returned : null;
+        }
+
+        // Duruş, makinenin dönüşünde sona erer; arıza kaydı daha sonra kapanabilir.
         function gecenDk(r) {
-            const start = new Date(r.baslangic);
-            if(isNaN(start)) return r.sureDk || 0;
-            let end;
-            if(r.durum === 'Kapatıldı') {
-                end = r.makineDonusZamani ? new Date(r.makineDonusZamani) : (r.bitis ? new Date(r.bitis) : null);
-                if(!end || isNaN(end)) return r.sureDk || 0;
-            } else {
-                end = r.makineDonusZamani ? new Date(r.makineDonusZamani) : new Date();
-            }
-            if(!end||isNaN(end)||end<start)return 0;
-            return netDk(start, end, isMola(r));
+            const start = tpmSafeTime(r.baslangic);
+            if(start === null) return r.sureDk || 0;
+            const end = tpmMachineReturnTime(r)
+                ?? (r.durum === 'Kapatıldı' ? tpmSafeTime(r.bitis) : Date.now());
+            if(end === null) return r.sureDk || 0;
+            return netDk(new Date(start), new Date(end), isMola(r));
         }
 
         // Arıza açıldıktan kaç dk sonra müdahale başladı (yoksa null)
@@ -3423,7 +3423,7 @@ body.tpm-exec-open{overflow:hidden!important}
                 claim=tpmSafeTime(r.ustlenmeZamani),
                 workStart=tpmSafeTime(r.fiiliMudahaleBaslangic)??tpmSafeTime(source?.startAt),
                 workEnd=tpmSafeTime(r.fiiliMudahaleBitis)??tpmSafeTime(source?.endAt),
-                resume=tpmSafeTime(r.makineDonusZamani),
+                resume=tpmMachineReturnTime(r),
                 close=tpmSafeTime(r.bitis);
             const wall=(a,b)=>a!==null&&b!==null&&b>=a?Math.round((b-a)/60000):null;
             const stop=resume!==null?resume:(r.durum==='Kapatıldı'?close:null);
@@ -3468,7 +3468,11 @@ body.tpm-exec-open{overflow:hidden!important}
         function tpmMakineAnlik(makineKodu){
             const acik=ARIZA_KAYITLARI.filter(r=>r.makineKodu===makineKodu&&r.durum!=='Kapatıldı'&&!planliKayit(r));
             if(!acik.length)return {label:'ÇALIŞIYOR',color:'#047857',faaliyet:'Faal'};
-            const r=acik.sort((a,b)=>new Date(b.faaliyetGuncelleme||b.kayitZamani||b.baslangic)-new Date(a.faaliyetGuncelleme||a.kayitZamani||a.baslangic))[0];
+            const devamEden = acik.filter(r => tpmMachineReturnTime(r) === null);
+            if(!devamEden.length) {
+                return {label:'MAKİNE DEVREDE • AÇIK KAYIT',color:'#047857',faaliyet:'Faal',ariza:acik[0]};
+            }
+            const r=devamEden.sort((a,b)=>new Date(b.faaliyetGuncelleme||b.kayitZamani||b.baslangic)-new Date(a.faaliyetGuncelleme||a.kayitZamani||a.baslangic))[0];
             const f=tpmFaaliyetDurumu(r);
             const working=r.durum==='Müdahale Ediliyor';
             const label=working?'ARIZAYA MÜDAHALE EDİLİYOR':f==='Yarı Faal'?'YARI FAAL':f==='Faal'?'ÇALIŞIYOR • AÇIK ARIZA':r.durum==='Kalite Onayı Bekliyor'?'KALİTE ONAYI BEKLENİYOR':'FAALİYET DIŞI';
@@ -3476,7 +3480,17 @@ body.tpm-exec-open{overflow:hidden!important}
         }
         function durumBadge(r) {
             if(r.durum === 'Kapatıldı') return '<span class="badge badge-closed">Kapatıldı</span>';
+            const returned = tpmMachineReturnTime(r);
+            if(returned !== null) {
+                const durum = r.durum === 'Kalite Onayı Bekliyor' ? r.durum : 'Kayıt açık';
+                return `<span class="badge badge-closed" title="Makine dönüşü: ${escH(new Date(returned).toLocaleString('tr-TR', {dateStyle:'short',timeStyle:'short'}))}">Makine devrede</span> <span class="badge badge-waiting">${escH(durum)}</span>`;
+            }
             if(r.durum === 'Müdahale Ediliyor') {
+                const bitis = tpmSafeTime(r.fiiliMudahaleBitis);
+                const baslangic = tpmSafeTime(r.fiiliMudahaleBaslangic);
+                if(baslangic !== null && bitis !== null && bitis >= baslangic && bitis <= Date.now()) {
+                    return '<span class="badge badge-waiting">Müdahale bitti · Makine dönüşü bekleniyor</span>';
+                }
                 return `<span class="badge badge-working">🔧 Arızaya müdahale ediliyor${r.bakimci ? ' (' + escH(r.bakimci) + ')' : ''}</span>`;
             }
             if(r.durum === 'Açık') return '<span class="badge badge-open">Açık · '+escH(tpmFaaliyetDurumu(r))+'</span>';
@@ -4068,10 +4082,10 @@ body.tpm-exec-open{overflow:hidden!important}
                 ['Operatör', r.operator],
                 ['Vardiya', r.vardiya],
                 ['Başlangıç', fmtDT(r.baslangic)],
-                ['Geçen Süre', fmtDk(gecenDk(r))],
                 ['Durum', r.durum + (r.bakimci ? ' (' + r.bakimci + ')' : '')]
             ];
-            document.getElementById('aa-detay').innerHTML = rows.map(x => '<b>' + escH(x[0]) + '</b><span>' + escH(x[1]) + '</span>').join('');
+            document.getElementById('aa-detay').innerHTML = rows.map(x => '<b>' + escH(x[0]) + '</b><span>' + escH(x[1]) + '</span>').join('')
+                + '<b>Duruş Süresi</b><span>' + tpmFaultDurationMarkup(r, 'detail') + '</span>';
             document.getElementById('modal-acik-ariza').classList.add('active');
         }
 
@@ -4153,24 +4167,34 @@ body.tpm-exec-open{overflow:hidden!important}
                 aktifVardiya,gunEtiketi:fmtD(dkey(gunBas))};
         }
 
-        function dashboardSureMetni(dakika, kart) {
-            return kart ? `⏱️ ${dakika} dk / ${(dakika / 60).toFixed(1)} saat` : `${dakika} dk`;
+        function tpmFaultDurationText(record, format) {
+            const minutes = gecenDk(record);
+            const completed = record.durum !== 'Kapatıldı' && tpmMachineReturnTime(record) !== null;
+            if(format === 'card') {
+                const label = completed ? 'Tamamlanan duruş' : 'Geçen duruş';
+                return `⏱️ ${label} · ${minutes} dk / ${(minutes / 60).toFixed(1)} saat`;
+            }
+            if(format === 'detail') return fmtDk(minutes);
+            return format === 'number' ? String(minutes) : `${minutes} dk`;
         }
 
-        function dashboardAcikSureleriGuncelle() {
-            if(document.hidden) return;
-            const dashboard = document.querySelector('#page-dashboard.active');
-            const sureAlanlari = dashboard?.querySelectorAll('[data-dashboard-ariza-sure]');
-            if(!sureAlanlari?.length) return;
+        function tpmFaultDurationMarkup(record, format = 'minutes') {
+            const value = escH(tpmFaultDurationText(record, format));
+            if(record.durum === 'Kapatıldı') return value;
+            return `<span data-tpm-fault-duration="${escH(record.id)}" data-tpm-duration-format="${format}">${value}</span>`;
+        }
 
-            const acikArizalar = new Map(
-                ARIZA_KAYITLARI.filter(r => r.durum !== 'Kapatıldı').map(r => [String(r.id), r])
-            );
-            sureAlanlari.forEach(alan => {
-                const kayit = acikArizalar.get(alan.dataset.dashboardArizaSure);
-                if(!kayit) return;
-                const sure = dashboardSureMetni(gecenDk(kayit), alan.classList.contains('time'));
-                if(alan.textContent !== sure) alan.textContent = sure;
+        function tpmRefreshVisibleFaultDurations() {
+            if(document.hidden) return;
+            const fields = document.querySelectorAll('.page-view.active [data-tpm-fault-duration], .modal.active [data-tpm-fault-duration]');
+            if(!fields.length) return;
+
+            const records = new Map(ARIZA_KAYITLARI.map(record => [String(record.id), record]));
+            fields.forEach(field => {
+                const record = records.get(field.dataset.tpmFaultDuration);
+                if(!record) return;
+                const value = tpmFaultDurationText(record, field.dataset.tpmDurationFormat);
+                if(field.textContent !== value) field.textContent = value;
             });
         }
 
@@ -4204,8 +4228,8 @@ body.tpm-exec-open{overflow:hidden!important}
                         <div class="danger-item">
                             <div class="code">${tpmMakineHucre(item.makineKodu)}</div>
                             <div class="name">${item.bolum || 'Bölüm Belirtilmedi'} - ${item.durusNedeni}</div>
-                            <div class="time" data-dashboard-ariza-sure="${escH(item.id)}">${dashboardSureMetni(gecenDk(item), true)}</div>
-                            <div style="font-size:0.75rem;margin-top:4px;font-weight:600;color:${item.durum === 'Müdahale Ediliyor' ? '#1d4ed8' : '#b45309'};">${item.durum === 'Müdahale Ediliyor' ? '🔧 Arızaya müdahale ediliyor' + (item.bakimci ? ' (' + escH(item.bakimci) + ')' : '') : escH(item.durum)}</div>
+                            <div class="time">${tpmFaultDurationMarkup(item, 'card')}</div>
+                            <div style="margin-top:4px;">${durumBadge(item)}</div>
                         </div>
                     `;
                 });
@@ -4224,7 +4248,7 @@ body.tpm-exec-open{overflow:hidden!important}
                         <td>${r.operator}</td>
                         <td>${r.vardiya}</td>
                         <td>${fmtDT(r.baslangic)}</td>
-                        <td data-dashboard-ariza-sure="${escH(r.id)}">${dashboardSureMetni(gecenDk(r), false)}</td>
+                        <td>${tpmFaultDurationMarkup(r)}</td>
                         <td>${mudahaleHucre(r)}</td>
                         <td>${durumBadge(r)}</td>
                         <td>${islemButonlari(r)}</td>
@@ -4245,7 +4269,7 @@ body.tpm-exec-open{overflow:hidden!important}
                         <td>${r.durusNedeni}</td>
                         <td>${r.operator}</td>
                         <td>${bakimciHucre(r)}</td>
-                        <td${r.durum !== 'Kapatıldı' ? ` data-dashboard-ariza-sure="${escH(r.id)}"` : ''}>${dashboardSureMetni(gecenDk(r), false)}</td>
+                        <td>${tpmFaultDurationMarkup(r)}</td>
                         <td>${durumBadge(r)}</td>
                     </tr>
                 `;
@@ -4587,7 +4611,7 @@ body.tpm-exec-open{overflow:hidden!important}
                         <td>${r.operator}</td>
                         <td>${r.vardiya}</td>
                         <td>${fmtDT(r.baslangic)}</td>
-                        <td>${gecenDk(r)} dk</td>
+                        <td>${tpmFaultDurationMarkup(r)}</td>
                         <td>${mudahaleHucre(r)}</td>
                         <td>${durumBadge(r)}</td>
                         <td>${islemButonlari(r)}</td>
@@ -5018,7 +5042,7 @@ body.tpm-exec-open{overflow:hidden!important}
                 const o = ozet[k], m = o.gunduz + o.gece, t = m + o.bildirdi;
                 return `<tr><td><strong>${escH(k)}</strong></td><td>${o.gunduz}</td><td>${o.gece}</td><td><strong>${m}</strong></td><td>${o.bildirdi}</td><td>${fx(t ? o.bildirdi / t * 100 : null)}</td><td>${Math.round(o.dk)}</td></tr>`;
             }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Kayıt bulunamadı.</td></tr>';
-            document.getElementById('ou-detay').innerHTML = miss.length ? miss.map(r => `<tr><td>${escH(r.id)}</td><td>${escH(fmtDT(r.baslangic))}</td><td>${tpmMakineHucre(r.makineKodu)}</td><td>${escH(r.operator)}</td><td>${escH(r.vardiya)}</td><td>${escH(r.durusNedeni)}</td><td>${escH(r.bakimci || '-')}</td><td>${gecenDk(r)}</td></tr>`).join('')
+            document.getElementById('ou-detay').innerHTML = miss.length ? miss.map(r => `<tr><td>${escH(r.id)}</td><td>${escH(fmtDT(r.baslangic))}</td><td>${tpmMakineHucre(r.makineKodu)}</td><td>${escH(r.operator)}</td><td>${escH(r.vardiya)}</td><td>${escH(r.durusNedeni)}</td><td>${escH(r.bakimci || '-')}</td><td>${tpmFaultDurationMarkup(r, 'number')}</td></tr>`).join('')
                 : '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Bildirim açılmayan arıza yok.</td></tr>';
             _ouCsv = [['Operatör', 'Gündüz Bildirmedi', 'Gece Bildirmedi', 'Toplam Bildirmedi', 'Bildirdiği', 'Uyum (%)', 'Bildirilmeyen Duruş (dk)']]
                 .concat(kaydi.map(k => { const o = ozet[k], m = o.gunduz + o.gece, t = m + o.bildirdi; return [k, o.gunduz, o.gece, m, o.bildirdi, fcsv(t ? o.bildirdi / t * 100 : null), Math.round(o.dk)]; }))
@@ -5242,7 +5266,7 @@ body.tpm-exec-open{overflow:hidden!important}
             document.getElementById('u-info-makine').innerText = tpmMakineKayitEtiketi(r.makineKodu);
             document.getElementById('u-info-neden').innerText = r.durusNedeni;
             document.getElementById('u-info-baslangic').innerText = fmtDT(r.baslangic);
-            document.getElementById('u-info-bekleme').innerText = fmtDk(gecenDk(r));
+            document.getElementById('u-info-bekleme').innerHTML = tpmFaultDurationMarkup(r, 'detail');
 
             const sel = document.getElementById('u-bakimci');
             const aktifKullanici = window.TPM_ACTIVE_USER && window.TPM_ACTIVE_USER.ad ? String(window.TPM_ACTIVE_USER.ad).trim() : '';
@@ -5341,7 +5365,7 @@ body.tpm-exec-open{overflow:hidden!important}
                     <td>${escH((r.arizaBransi && !MAKINE_NEDEN_TURU[r.durusNedeni] ? r.arizaBransi + ' — ' : '') + (r.durusNedeni || ''))}</td>
                     <td>${escH(fmtDT(r.baslangic))}</td>
                     <td>${r.bitis ? escH(fmtDT(r.bitis)) : '-'}</td>
-                    <td>${gecenDk(r)}</td>
+                    <td>${tpmFaultDurationMarkup(r, 'number')}</td>
                     <td>${mudahaleHucre(r)}</td>
                     <td>${maliyetOf(r) > 0 ? '<strong>' + fmtTL(maliyetOf(r)) + '</strong>' : '-'}</td>
                     <td>${durumBadge(r)}</td>
@@ -6441,7 +6465,7 @@ body.tpm-exec-open{overflow:hidden!important}
         function tpmFaultWindowDk(r,from,to){
             const start=tpmSafeTime(r.baslangic);
             if(start===null)return 0;
-            const finish=tpmSafeTime(r.makineDonusZamani)
+            const finish=tpmMachineReturnTime(r)
                 ??(r.durum==='Kapatıldı'?tpmSafeTime(r.bitis):Date.now());
             if(finish===null||finish<=start)return 0;
             const a=new Date(Math.max(start,+from)),b=new Date(Math.min(finish,+to,Date.now()));
@@ -7998,22 +8022,36 @@ function itMakineToggle(){const yes=document.getElementById('it-mak-var').value=
             x.updatedAt=Date.now();x.sonIslemKayitZamani=new Date().toISOString();itKaydetListe(a);closeModal('modal-it-islem');renderDashboard();alert(status==='Kapatıldı'?'İş kapatıldı.':'İşin yeni durumu kaydedildi.');
         }
         function ganttLocalInputValue(date){const d=new Date(date);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
-        function ganttSon24Saat(){const end=new Date(),start=new Date(end.getTime()-24*60*60*1000);document.getElementById('gantt-baslangic').value=ganttLocalInputValue(start);document.getElementById('gantt-bitis').value=ganttLocalInputValue(end);const b=document.getElementById('gantt-live-badge');if(b)b.textContent='SON 24 SAAT';renderDurusZamanCizelgesi();}
+        let ganttRolling = true;
+        function ganttSabitAralikSec() {
+            ganttRolling = false;
+            renderDurusZamanCizelgesi();
+        }
+        function ganttSon24Saat() {
+            ganttRolling = true;
+            renderDurusZamanCizelgesi();
+        }
         function initDurusZamanCizelgesi(){const s=document.getElementById('gantt-makine');if(s){const v=s.value||'*';s.innerHTML='<option value="*">Tüm makineler</option>'+MAKINELER.filter(m=>m.silindi !== true).map(m=>tpmMakineSecimOption(m)).join('');s.value=v;}ganttSon24Saat();}
         function renderDurusZamanCizelgesi(){
             const host=document.getElementById('gantt-govde'); if(!host)return;
             const now=Date.now(), aEl=document.getElementById('gantt-baslangic'), bEl=document.getElementById('gantt-bitis');
             const filter=document.getElementById('gantt-makine')?.value||'*';
-            const start=aEl?.value?+new Date(aEl.value):now-86400000;
-            const end=bEl?.value?+new Date(bEl.value):now;
+            const start=ganttRolling || !aEl?.value ? now-86400000 : +new Date(aEl.value);
+            const end=ganttRolling || !bEl?.value ? now : +new Date(bEl.value);
+            if(ganttRolling) {
+                aEl.value = ganttLocalInputValue(new Date(start));
+                bEl.value = ganttLocalInputValue(new Date(end));
+            }
+            const stopAt = record => tpmMachineReturnTime(record)
+                ?? (record.durum === 'Kapatıldı' ? tpmSafeTime(record.bitis) : now);
             if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){host.innerHTML='<p style="color:#b91c1c">Tarih/saat aralığı hatalı.</p>';return;}
             const span=end-start, fmt=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-            const rows=ARIZA_KAYITLARI.filter(r=>{const t=+new Date(r.baslangic||r.kayitZamani),b=r.makineDonusZamani?+new Date(r.makineDonusZamani):(r.bitis?+new Date(r.bitis):now);return Number.isFinite(t)&&t<end&&b>start&&(filter==='*'||r.makineKodu===filter)});
+            const rows=ARIZA_KAYITLARI.filter(r=>{const t=+new Date(r.baslangic||r.kayitZamani),b=stopAt(r);return Number.isFinite(t)&&t<end&&b>start&&(filter==='*'||r.makineKodu===filter)});
             const usedCodes=new Set(rows.map(r=>r.makineKodu));
             const machines=MAKINELER.filter(m=>(filter==='*'||m.kodu===filter)&&(m.durum==='Aktif'||usedCodes.has(m.kodu)));
             const durations=span/60000;
             document.getElementById('gantt-ozet').innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap"><span class="tpm-tag">'+escH(fmt(start))+' → '+escH(fmt(end))+'</span><span class="tpm-tag">Makine: '+machines.length+'</span><span class="tpm-tag">Arıza kaydı: '+rows.length+'</span><span class="tpm-tag">Açık arıza: '+rows.filter(r=>r.durum!=='Kapatıldı').length+'</span><span class="tpm-tag">Aralık: '+(durations>=1440?(durations/1440).toFixed(1)+' gün':Math.floor(durations/60)+' sa '+Math.round(durations%60)+' dk')+'</span></div>';
-            const badge=document.getElementById('gantt-live-badge');if(badge)badge.textContent=Math.abs(end-now)<60000&&Math.abs(span-86400000)<60000?'SON 24 SAAT':'SEÇİLEN ARALIK';
+            const badge=document.getElementById('gantt-live-badge');if(badge)badge.textContent=ganttRolling?'SON 24 SAAT':'SEÇİLEN ARALIK';
             if(!machines.length){host.textContent='Seçilen filtreye uygun aktif makine bulunamadı.';return;}
             const ticks=Array.from({length:7},(_,i)=>start+span*i/6);
             const pct=t=>Math.max(0,Math.min(100,(t-start)/span*100));
@@ -8021,7 +8059,7 @@ function itMakineToggle(){const yes=document.getElementById('it-mak-var').value=
             machines.forEach((m,idx)=>{
                 const code=m.kodu,these=rows.filter(r=>r.makineKodu===code),anlik=tpmMakineAnlik(code);
                 const details=these.map(r=>{
-                    const ra=+new Date(r.baslangic||r.kayitZamani),rb=r.makineDonusZamani?+new Date(r.makineDonusZamani):(r.bitis?+new Date(r.bitis):now);
+                    const ra=+new Date(r.baslangic||r.kayitZamani),rb=stopAt(r);
                     const a=Math.max(start,ra),b=Math.min(end,rb);if(!(b>a))return '';
                     const active=r.durum!=='Kapatıldı',faaliyet=tpmFaaliyetDurumu(r);
                     const color=faaliyet==='Yarı Faal'?'linear-gradient(90deg,#fbbf24,#d97706)':faaliyet==='Faal'?'linear-gradient(90deg,#38bdf8,#2563eb)':active?'linear-gradient(90deg,#ef4444,#b91c1c)':'linear-gradient(90deg,#f97316,#dc2626)';
@@ -8185,7 +8223,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
             const machine=r.machineCode?tpmMakineKayitEtiketi(r.machineCode):'Makine belirtilmedi';
             const status=r.endAt?'BİTİRDİ · Arıza bilgisi tamamlanacak':(r.pausedAt?'BEKLEMEDE · '+(r.pausedReason||'Devam ettirilebilir'):'ÇALIŞIYOR · Hızlı iş açık');
             const mins=Math.max(0,Math.floor(tpmQuickWorkedMs(r)/60000));
-            return '<div class="danger-item" style="border-color:#93c5fd;background:#fff"><div class="code">'+escH(r.person||'Bakımcı')+'</div><div class="name">'+escH(machine)+'</div><div class="time">'+mins+' dk · '+escH(status)+'</div><div style="font-size:12px;overflow-wrap:anywhere">'+escH(r.note||'Açıklama eklenmedi')+'</div></div>';
+            return '<div class="danger-item" style="border-color:#93c5fd;background:#fff"><div class="code">'+escH(r.person||'Bakımcı')+'</div><div class="name">'+escH(machine)+'</div><div class="time"><span data-tpm-quick-duration="'+escH(r.id)+'">'+mins+' dk</span> · '+escH(status)+'</div><div style="font-size:12px;overflow-wrap:anywhere">'+escH(r.note||'Açıklama eklenmedi')+'</div></div>';
           }).join(''):'<span class="card-subtext">Bekleyen hızlı iş bildirimi yok.</span>';
         }
         // Kayıt modelinin eski sürümlerle uyumluluğu: yeni işler çalışma parçaları ve
@@ -8504,10 +8542,35 @@ ZORUNLU ÇIKTI VE KONTROLLER:
           const rows=pgRows(),now=Date.now();rows.push({id:'HMSG-'+now+'-'+Math.random().toString(36).slice(2,8),type:'tpm-quick-message',recipientId:receiver,sender:u.ad,text:txt.slice(0,250),createdAt:now,updatedAt:now});
           try{tpmQuickStore(rows);document.getElementById('tpm-quick-message-text').value='';tpmQuickSetFeedback('Mesaj TPM içinde kaydedildi; telefona push gönderimi henüz yok.');tpmQuickRenderInbox()}catch(e){tpmQuickSetFeedback('Mesaj kaydedilemedi: '+e.message)}
         }
-        // Sayfa açık değilken kronometre çalışmaz, sayfa açıldığında saat damgasından hesaplanır.
-        setInterval(()=>{if(document.getElementById('page-hizli-is-takip')?.classList.contains('active')&&!document.hidden)tpmQuickTick()},60000);
-        setInterval(dashboardAcikSureleriGuncelle, 5000);
-        document.addEventListener('visibilitychange', dashboardAcikSureleriGuncelle);
+        function tpmRefreshVisibleClocks() {
+            if(document.hidden) return;
+            tpmRefreshVisibleFaultDurations();
+            if(document.querySelector('#page-hizli-is-takip.active')) tpmQuickTick();
+            const fields = document.querySelectorAll('#page-dashboard.active [data-tpm-quick-duration]');
+            if(!fields.length) return;
+            const running = new Map(tpmQuickUnreviewedJobs().filter(job => !job.endAt && !job.pausedAt).map(job => [String(job.id), job]));
+            fields.forEach(field => {
+                const job = running.get(field.dataset.tpmQuickDuration);
+                if(!job) return;
+                const value = Math.max(0, Math.floor(tpmQuickWorkedMs(job) / 60000)) + ' dk';
+                if(field.textContent !== value) field.textContent = value;
+            });
+        }
+
+        function tpmRefreshTimeViews() {
+            if(document.hidden) return;
+            if(document.querySelector('#page-dashboard.active')) renderDashStats();
+            if(ganttRolling && document.querySelector('#page-durus-zaman-cizelgesi.active')
+                && !document.activeElement?.matches('#gantt-baslangic, #gantt-bitis')) {
+                renderDurusZamanCizelgesi();
+            }
+        }
+        setInterval(tpmRefreshVisibleClocks, 5000);
+        setInterval(tpmRefreshTimeViews, 60000);
+        document.addEventListener('visibilitychange', () => {
+            tpmRefreshVisibleClocks();
+            tpmRefreshTimeViews();
+        });
 
         function initNewModules(){tpmSetupCalendars();tpmLoginInit();updateTpmCurrentUser();if(!window._pgSidebarClock){window._pgSidebarClock=true;setInterval(()=>{if(window.TPM_ACTIVE_USER&&typeof pgUpdateUserShift==='function')pgUpdateUserShift()},60000)}itLoadMachines();const d=document.getElementById('it-tarih');if(d&&!d.value)d.value=formatDateTimeLocal(new Date());renderIsTalepleri();renderKullaniciSorunlari();}
 
