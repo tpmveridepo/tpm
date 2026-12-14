@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.14.4">
+    <meta name="tpm-build" content="2026.12.14.5">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1324,6 +1324,10 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 .pTools select{display:block;width:100%;margin-top:4px}
 .pDesc,#rank-preview{max-height:95px;overflow:auto;white-space:pre-wrap}
 .pTag,select.pTag{display:inline-block;font-weight:700;padding:4px 9px;border:none;border-radius:6px;color:white;font-size:.85rem;white-space:nowrap;width:auto}
+.pGrid .faultHeading{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px}
+.faultHeading strong{font-size:18px;color:#075985}
+.faultHeading .pTag{font-size:11px;padding:2px 7px;font-weight:600;line-height:1.45;border-radius:5px}
+.faultName{grid-column:1/-1;font-size:16px;line-height:1.32;font-weight:700;color:#142844;white-space:normal;overflow-wrap:anywhere}
 .pTag option{background:white;color:#162843}
 .p0{background:#b91c1c!important}.p1{background:#c2410c!important}.p2{background:#fcd34d!important;color:#512e00!important}.p3{background:#1463cf!important}.p4{background:#526479!important}.pGreen{background:#047857!important}
 #priority-guide>div{display:grid;align-items:center;grid-template-columns:20px 125px 1fr 2.2fr;gap:8px;padding:8px 0;border-top:1px solid #e1e9f4;font-size:.9rem}
@@ -1338,7 +1342,8 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>Makine duruşları</h2><button class="btn btn-primary" onclick="switchPage('yeni-ariza')">＋ Yeni Arıza Aç</button></div>
 <div class="pTiles"><button style="--tone:#b91c1c" onclick="quickPanel('stop')">Kritik makine <b id="tile-stop">0</b></button><button style="--tone:#c2410c" onclick="quickPanel('isg')">Acil İSG <b id="tile-isg">0</b></button><button style="--tone:#7e22ce" onclick="quickPanel('kalite')">Kritik kalite <b id="tile-kalite">0</b></button><button style="--tone:#0369a1" onclick="quickPanel('is')">Bekleyen işler <b id="tile-is">0</b></button></div><details id="panel-stop" class="pPanel" style="--tone:#b91c1c" open><summary>Duruşu Devam Eden Makineler <span id="count-stop"></span></summary><div class="pGrid machines" id="longest-waiting-list"></div><div class="pMore" id="more-stop"></div></details>
 <details id="panel-half" class="pPanel" style="--tone:#975509" ><summary>Yarı Faal Çalışan Makineler <span id="count-half"></span></summary><div class="pGrid machines" id="v8-half"></div><div class="pMore" id="more-half"></div></details>
-<details id="panel-back" class="pPanel" style="--tone:#047857" ><summary>Makine Devrede · Kayıt Açık <span id="count-back"></span></summary><div class="pGrid machines" id="v8-returned"></div><div class="pMore" id="more-back"></div></details>
+<details id="panel-closed" class="pPanel" style="--tone:#047857" ><summary>Kapatılmış Arızalar <span id="count-closed"></span></summary><div class="pGrid machines" id="v8-closed"></div><div class="pMore" id="more-closed"></div></details>
+<details id="panel-back" class="pPanel" style="--tone:#91530c" ><summary>Kapatma Bekleyen Kayıtlar <span id="count-back"></span></summary><div class="pGrid machines" id="v8-returned"></div><div class="pMore" id="more-back"></div></details>
 <details id="panel-isg" class="pPanel" style="--tone:#c2410c" ><summary>Açık İSG Bildirimleri <span id="count-isg"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('isg');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-isg-liste"></div><div class="pMore" id="more-isg"></div></details>
 <details id="panel-kalite" class="pPanel" style="--tone:#7e22ce" ><summary>Açık Kalite Bildirimleri <span id="count-kalite"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('kalite');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-kalite-liste"></div><div class="pMore" id="more-kalite"></div></details>
 <details id="panel-is" class="pPanel" style="--tone:#0369a1" ><summary>Açık İş Talepleri <span id="count-is"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('is');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-is-liste"></div><div class="pMore" id="more-is"></div></details>
@@ -3283,6 +3288,9 @@ function v8Dash(){
  }
  field('tile-stop').textContent=groups[0].filter(r=>machineRank(tpmMakineBul(r.makineKodu))<2).length;
  ['longest-waiting-list','v8-half','v8-returned'].forEach((host,i)=>panelRows(['stop','half','back'][i],host,groups[i],machineCard,'Kayıt yok.'));
+ field('panel-back').hidden=!groups[2].length;
+ const closed=ARIZA_KAYITLARI.filter(r=>r.durum==='Kapatıldı').sort((a,b)=>(tpmSafeTime(b.bitis)||0)-(tpmSafeTime(a.bitis)||0));
+ panelRows('closed','v8-closed',closed,machineCard,'Kapatılmış arıza yok.');
  panelRows('activity','activity-list',jobs.sort(ticketSort),x=>'<div class="pBox"><b>'+escH(x.tip)+' · '+tpmMakineHucre(x.makine)+'</b>'+escH(fmtDT(x.tarih))+' · '+escH(x.ustlenen)+'<br>'+escH(x.aciklama)+' · '+escH(x.calismaDk)+' dk</div>','Bugün işlem yok.');
 }
 // Öncelikler yalnızca kullanıcı kaydettiğinde makine kaydına eklenir.
@@ -3343,7 +3351,7 @@ function applyRank(single){
 }
 const levels=['Kritik','Yüksek','Orta','Düşük'],urgency=['P1 Acil','P2 Öncelikli','P3 Normal','P4 Planlanabilir'];
 const sections={isg:'İSG Bildirimleri',kalite:'Kalite Bildirimleri',is:'İş Talepleri'};
-const panelSizes={stop:8,half:4,back:4,isg:6,kalite:6,is:6,track:6,activity:6};
+const panelSizes={stop:8,half:4,back:4,closed:4,isg:6,kalite:6,is:6,track:6,activity:6};
 let activeTab='isg',panelFilter='',limits={},pendingRanks=new Map();
 function levelOf(x){return levels.includes(x.onem)?levels.indexOf(x.onem):2}
 function orderOf(x){return urgency.includes(x.oncelik)?urgency.indexOf(x.oncelik):2}
@@ -3369,11 +3377,13 @@ function quickPanel(id){
 }
 function machineSort(a,b){return machineRank(tpmMakineBul(a.makineKodu))-machineRank(tpmMakineBul(b.makineKodu))||gecenDk(b)-gecenDk(a)}
 function machineCard(r){
- const i=machineRank(tpmMakineBul(r.makineKodu));
- const close=(tpmMachineReturnTime(r)!==null||tpmFaaliyetDurumu(r)==='Faal')&&v8MayClose(r)?`<button class="btn btn-primary btn-sm" onclick="openMudahaleModal('${jsArg(r.id)}')">Kaydı Kapat</button>`:'';
- return `<div class="v8-row pBox"><div>${rankTag(i)} ${tpmMakineHucre(r.makineKodu)}</div>
+ const m=tpmMakineBul(r.makineKodu),i=machineRank(m),closed=r.durum==='Kapatıldı';
+ const close=!closed&&(tpmMachineReturnTime(r)!==null||tpmFaaliyetDurumu(r)==='Faal')&&v8MayClose(r)?`<button class="btn btn-primary btn-sm" onclick="openMudahaleModal('${jsArg(r.id)}')">Kaydı Kapat</button>`:'';
+ return `<div class="v8-row pBox"><div class="faultHeading"><strong title="Eski kod · ${escH(r.makineKodu)}">${escH(m?.yeniKodu||r.makineKodu)}</strong>${rankTag(i)}
+ <div class="faultName">${escH(m?.grubu||r.makineAdi||'')}</div></div>
  <div>${escH(r.bolum)} · ${escH(r.durusNedeni)}</div><div>Açılış ${escH(fmtDT(r.baslangic))}</div>
- <strong>${tpmFaultDurationMarkup(r,'card')}</strong><div>${durumBadge(r)}</div>${close}</div>`;
+ ${closed?'<div>Kapanış '+escH(r.bitis?fmtDT(r.bitis):'—')+'</div>':''}
+ <strong>${closed?'Tamamlanan duruş · '+escH(fmtDk(gecenDk(r))):tpmFaultDurationMarkup(r,'card')}</strong><div>${durumBadge(r)}</div>${close}</div>`;
 }
 function canPrioritize(x){return ['Bakım Yönetici','Üst Yönetim','Yönetici'].includes(window.TPM_ACTIVE_USER?.rol)||(ticketType(x)==='isg'&&isgYetkiliOnay(window.TPM_ACTIVE_USER))}
 function priorityDraft(el){field('rank-saved').textContent='';
