@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.11.14.9">
+    <meta name="tpm-build" content="2026.12.14.1">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1218,7 +1218,7 @@ body.tpm-exec-open{overflow:hidden!important}
             <li><a href="#" onclick="switchPage('hizli-ariza')">⚡ Bakımcı Hızlı Arıza</a></li>
             <li><a href="#" onclick="switchPage('hizli-is-takip')">▶ Hızlı İş Takibi (START / STOP)</a></li>
             <li><a href="#" onclick="switchPage('ariza-kayitlari')">Arıza Kayıtları</a></li>
-            <li><a href="#" onclick="switchPage('is-talep')">🦺 İSG Bildirimi</a></li>
+            <li><a href="#" onclick="switchPage('is-talep')">🦺 İSG Takibi</a></li>
             <li><a href="#" onclick="switchPage('isg-is-kapatma')">🦺 İSG İş Kapatma</a></li>
             <li><a href="#" onclick="switchPage('gorevlerim')">📋 Görevlerim</a></li>
             <li id="bt-menu-item" style="display:none"><a href="#" onclick="switchPage('bakim-is-takip')">🗓 Bakım İş Takip Çizelgesi</a></li>
@@ -1383,6 +1383,10 @@ body.tpm-exec-open{overflow:hidden!important}
                     <h3 style="color:#9a3412">🧰 Açık İş Talepleri <span id="dash-is-ozet" style="font-size:12px;font-weight:500"></span></h3>
                     <div id="dash-is-liste" class="danger-grid"></div>
                 </div>
+                <div id="dash-kalite-section" class="danger-panel" style="background:#f0fdfa;border-color:#5eead4;margin-top:12px">
+                    <h3 style="color:#115e59">🔍 Açık Kalite Bildirimleri <span id="dash-kalite-ozet" style="font-size:12px;font-weight:500"></span></h3>
+                    <div id="dash-kalite-liste" class="danger-grid"></div>
+                </div>
                 <div id="dash-isg-section" class="danger-panel" style="background:#faf5ff;border-color:#d8b4fe;margin-top:12px">
                     <h3 style="color:#6b21a8">🦺 Açık İSG Bildirimleri <span id="dash-isg-ozet" style="font-size:12px;font-weight:500"></span></h3>
                     <div id="dash-isg-liste" class="danger-grid"></div>
@@ -1500,22 +1504,28 @@ body.tpm-exec-open{overflow:hidden!important}
             <!-- YENİ ARIZA EKRANI -->
             <div id="page-yeni-ariza" class="page-view">
                 <div class="form-container">
-                    <h2 style="margin-bottom: 15px; font-size: 1.1rem;">Yeni Arıza Bildirimi</h2>
+                    <h2 style="margin-bottom: 15px; font-size: 1.1rem;" id="op-title">Yeni Arıza Bildirimi</h2>
                     <form id="form-yeni-ariza">
                         <div class="form-group" style="padding:12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe">
                             <label>Bildirim Türü *</label>
                             <select id="op-kayit-turu" onchange="opKayitTuruDegisti()">
                                 <option value="ariza">🔧 Makine Arızası</option>
-                                <option value="is-talebi">🧰 İş Talebi (Makine arızası olmadan)</option>
+                                <option value="is-talebi">🧰 İş Talebi</option>
+                                <option value="isg">🦺 İSG Bildirimi</option>
+                                <option value="kalite">🔍 Kalite Hata Bildirimi</option>
                             </select>
-                            <p class="card-subtext">İş talebi seçildiğinde makine/duruş bilgileri gerekmez. İşler Dashboard'da ayrı takip edilir.</p>
+                            <p class="card-subtext" id="op-hint"></p>
                         </div>
-                        <div id="op-is-talebi-fields" class="card" style="display:none;margin:12px 0;background:#fff7ed;border-color:#fed7aa">
+                        <div id="op-is-talebi-fields" class="card" style="display:none;margin:12px 0">
                             <div class="form-grid">
-                                <div class="form-group"><label>İş Talebi Konusu *</label><select id="op-is-konusu"><option value="Bina Tadilat İşleri">🏗️ Bina Tadilat</option><option value="5S">🧹 5S Tertip</option><option value="Diğer">📋 Diğer</option></select></div>
-                                <div class="form-group"><label>Konum / Hat *</label><input id="op-is-konum" placeholder="Örn. Enjeksiyon bölümü / depo" /></div>
-                                <div class="form-group full-width"><label>İşin Açıklaması *</label><textarea id="op-is-aciklama" rows="3" placeholder="Yapılacak işi tarif edin"></textarea></div>
-                                <div class="form-group"><label>İş Talebi Açılış Tarih / Saat *</label><input id="op-is-tarih" type="datetime-local" step="60" required><p class="card-subtext">Takvimden geçmiş gün ve saat seçebilirsiniz. Sisteme kaydedilme zamanı ayrı tutulur.</p></div>
+                                <div class="form-group"><label for="op-bildiren">Bildiren Personel</label><input id="op-bildiren" readonly style="background:#f1f5f9"></div>
+                                <div class="form-group"><label id="op-time-label" for="op-is-tarih">Tespit Tarihi / Saat *</label><input id="op-is-tarih" type="datetime-local" step="60"><p class="card-subtext">Geçmiş tarih ve saat seçebilirsiniz.</p></div>
+                                <div class="form-group full-width"><label for="op-is-konusu">İş Talebi Konusu *</label><select id="op-is-konusu"><option value="Bina Tadilat İşleri">🏗️ Bina Tadilat</option><option value="5S">🧹 5S Tertip</option><option value="Diğer">📋 Diğer</option></select></div>
+                                <div class="form-group"><label for="op-is-konum">Bölüm / Konum *</label><input id="op-is-konum" placeholder="Örn. Paketleme hattı"></div>
+                                <div class="form-group"><label for="op-is-makine">Makine (isteğe bağlı)</label><select id="op-is-makine"></select></div>
+                                <div class="form-group"><label for="op-urun-kodu">Ürün Kodu (isteğe bağlı)</label><input id="op-urun-kodu" type="text" placeholder="Örn. 00125-A"></div>
+                                <div class="form-group"><label for="op-urun-adi">Ürün Adı (isteğe bağlı)</label><input id="op-urun-adi" type="text" placeholder="Ürün adını yazın"></div>
+                                <div class="form-group full-width"><label id="op-desc-label" for="op-is-aciklama">Açıklama *</label><textarea id="op-is-aciklama" rows="3"></textarea></div>
                             </div>
                         </div>
                         <div id="op-ariza-fields" class="form-grid">
@@ -1585,22 +1595,12 @@ body.tpm-exec-open{overflow:hidden!important}
                 </div>
             </div>
 
-    <div id="modal-it-islem" class="modal"><div class="modal-content" style="max-width:680px"><div class="modal-header"><h3 id="it-edit-title">İş Takibi / Müdahale</h3><button class="btn btn-secondary btn-sm" onclick="closeModal('modal-it-islem')">X</button></div><div class="modal-body"><form id="form-it-islem" onsubmit="itKaydetDuzenleme(event)"><input type="hidden" id="it-edit-id"><div class="form-grid"><div class="form-group"><label>İş Türü</label><select id="it-edit-tip" disabled><option>İSG Bildirimi</option><option>Bina Tadilat İşleri</option><option>5S</option><option>Diğer</option></select></div><div class="form-group"><label>Konum</label><input id="it-edit-konum"></div><div class="form-group full-width"><label>Problem / Talep Açıklaması</label><textarea id="it-edit-aciklama" rows="3" required></textarea></div><div class="form-group"><label>İş Durumu *</label><select id="it-edit-durum" required onchange="itEditDurumChange()"><option value="Açık">Açık</option><option value="Üzerime Al">Üzerime Alındı</option><option value="Müdahale Ediliyor">Müdahale Ediliyor</option><option value="Parça Bekleniyor">Parça Bekleniyor</option><option value="Servis Bekleniyor">Servis Bekleniyor</option><option value="Kalite Onayı Bekliyor">Kalite Onayı Bekliyor</option><option value="Kapatıldı">Kapatıldı</option></select></div><div class="form-group"><label>Faaliyet Durumu</label><select id="it-edit-faaliyet"><option>Faal</option><option>Yarı Faal</option><option>Faaliyet Dışı</option></select></div><div class="form-group"><label>Bildirim Açılış Tarih / Saat</label><input id="it-edit-acilis" type="datetime-local" step="60" readonly style="background:#f1f5f9" title="Talebin açıldığı kayıtlı zaman"></div><div class="form-group"><label>İşi Yapan Personel</label><input id="it-edit-personel" readonly style="background:#f1f5f9"></div><div class="form-group"><label>Müdahale Başlangıcı (gerçek tarih / saat)</label><input id="it-edit-baslangic" type="datetime-local" step="60"></div><div class="form-group"><label>Müdahale Bitişi / Durum Değişimi (gerçek tarih / saat)</label><input id="it-edit-bitis" type="datetime-local" step="60"></div><div class="form-group full-width"><div class="card-subtext" id="it-edit-zaman-bilgi">Müdahale başlangıcı, bitişi ve işin kapatıldığı tarih geriye dönük seçilebilir. Sisteme giriş zamanı ayrıca saklanır.</div></div><div class="form-group full-width"><label id="it-edit-aciklama-label">Yapılan İşlem / Açıklama</label><textarea id="it-edit-kapatma" rows="3" placeholder="Müdahale, bekleme nedeni veya kapatma sonucu"></textarea></div><input type="hidden" id="it-edit-makine"></div><button class="btn btn-primary" type="submit">Durumu Kaydet</button></form></div></div></div>
+    <div id="modal-it-islem" class="modal"><div class="modal-content" style="max-width:680px"><div class="modal-header"><h3 id="it-edit-title">İş Takibi / Müdahale</h3><button class="btn btn-secondary btn-sm" onclick="closeModal('modal-it-islem')">X</button></div><div class="modal-body"><form id="form-it-islem" onsubmit="itKaydetDuzenleme(event)"><input type="hidden" id="it-edit-id"><div class="form-grid"><div class="form-group"><label>İş Türü</label><select id="it-edit-tip" disabled><option>Kalite Hata Bildirimi</option><option>İSG Bildirimi</option><option>Bina Tadilat İşleri</option><option>5S</option><option>Diğer</option></select></div><div class="form-group"><label>Konum</label><input id="it-edit-konum"></div><div class="form-group full-width"><label>Problem / Talep Açıklaması</label><textarea id="it-edit-aciklama" rows="3" required></textarea></div><div class="form-group"><label>İş Durumu *</label><select id="it-edit-durum" required onchange="itEditDurumChange()"><option value="Açık">Açık</option><option value="Üzerime Al">Üzerime Alındı</option><option value="Müdahale Ediliyor">Müdahale Ediliyor</option><option value="Parça Bekleniyor">Parça Bekleniyor</option><option value="Servis Bekleniyor">Servis Bekleniyor</option><option value="Kalite Onayı Bekliyor">Kalite Onayı Bekliyor</option><option value="Kapatıldı">Kapatıldı</option></select></div><div class="form-group"><label>Faaliyet Durumu</label><select id="it-edit-faaliyet"><option>Faal</option><option>Yarı Faal</option><option>Faaliyet Dışı</option></select></div><div class="form-group"><label>Bildirim Açılış Tarih / Saat</label><input id="it-edit-acilis" type="datetime-local" step="60" readonly style="background:#f1f5f9" title="Talebin açıldığı kayıtlı zaman"></div><div class="form-group"><label>İşi Yapan Personel</label><input id="it-edit-personel" readonly style="background:#f1f5f9"></div><div class="form-group"><label>Müdahale Başlangıcı (gerçek tarih / saat)</label><input id="it-edit-baslangic" type="datetime-local" step="60"></div><div class="form-group"><label>Müdahale Bitişi / Durum Değişimi (gerçek tarih / saat)</label><input id="it-edit-bitis" type="datetime-local" step="60"></div><div class="form-group full-width"><div class="card-subtext" id="it-edit-zaman-bilgi">Müdahale başlangıcı, bitişi ve işin kapatıldığı tarih geriye dönük seçilebilir. Sisteme giriş zamanı ayrıca saklanır.</div></div><div class="form-group full-width"><label id="it-edit-aciklama-label">Yapılan İşlem / Açıklama</label><textarea id="it-edit-kapatma" rows="3" placeholder="Müdahale, bekleme nedeni veya kapatma sonucu"></textarea></div><div class="form-group full-width" id="it-edit-info"></div></div><button class="btn btn-primary" type="submit">Durumu Kaydet</button></form></div></div></div>
 
             <!-- İŞ TALEP / İSG -->
             <div id="page-is-talep" class="page-view">
-              <h2>İSG Bildirimi</h2>
-              <div class="card" style="max-width:900px;margin-bottom:16px"><form id="form-is-talep" onsubmit="isTalepKaydet(event)">
-                <div class="form-grid">
-                  <div class="form-group"><label>Bildirim Türü</label><select id="it-tip" required><option value="İSG Bildirimi">İSG Bildirimi</option></select></div>
-                  <div class="form-group"><label>Makine ile ilgili mi? *</label><select id="it-mak-var" onchange="itMakineToggle()"><option value="Hayır">Hayır — konum yazacağım</option><option value="Evet">Evet</option></select></div>
-                  <div class="form-group" id="it-mak-wrap" style="display:none"><label>Makine *</label><select id="it-makine"></select></div>
-                  <div class="form-group" id="it-konum-wrap"><label>Kısa Konum *</label><input id="it-konum" placeholder="Örn. Paketleme hattı kuzey duvarı"></div>
-                  <div class="form-group"><label>Bildiren Personel</label><input id="it-bildiren" readonly></div>
-                  <div class="form-group"><label>Tarih / Saat</label><input id="it-tarih" type="datetime-local" required></div>
-                  <div class="form-group full-width"><label>Problem / Talep Açıklaması *</label><textarea id="it-aciklama" rows="3" required></textarea></div>
-                </div><button class="btn btn-primary" type="submit">İSG Bildirimini Gönder (Onaya)</button>
-              </form></div>
+              <h2>İSG Takibi</h2>
+              <button class="btn btn-primary" style="margin-bottom:16px" onclick="switchPage('yeni-ariza');document.getElementById('op-kayit-turu').value='isg';opKayitTuruDegisti()">Yeni İSG Bildirimi</button>
               <div class="card"><h3>İSG Bildirimleri</h3><div style="overflow:auto"><table><thead><tr><th>Tarih</th><th>Tip</th><th>Makine / Konum</th><th>Bildiren</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="it-liste"></tbody></table></div></div>
               <div class="card" style="margin-top:16px"><h3>İSG Bildirim Özeti</h3><div id="it-istatistik"></div></div>
             </div>
@@ -1834,7 +1834,7 @@ body.tpm-exec-open{overflow:hidden!important}
 
             <!-- KİŞİYE ATANAN GÖREVLER -->
             <div id="page-gorevlerim" class="page-view">
-                <h2>📋 Görevlerim — Planlı Bakım / İSG / İş Talebi / 5S</h2>
+                <h2>📋 Görevlerim — Planlı Bakım / İSG / Kalite / İş Talebi / 5S</h2>
                 <p class="card-subtext">Yalnızca giriş yaptığınız personele atanmış işleri görüntülersiniz. İSG onayı bekleyen işler onaylanmadan başlatılamaz.</p>
                 <div class="card" style="margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                     <div id="gm-ozet">Görevler yükleniyor…</div>
@@ -1842,7 +1842,7 @@ body.tpm-exec-open{overflow:hidden!important}
                 </div>
                 <div class="card" style="margin:12px 0"><h3>Bakım İş Takip Çizelgesinden Atananlar</h3><p class="card-subtext">Çizelgedeki aynı görev kayıtlarıdır; ikinci görev oluşturulmaz.</p><div id="gm-bt-manager-actions" style="display:none;margin:9px 0;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #bfdbfe"><span id="gm-bt-selected-count" class="bt-muted">0 görev seçili</span> <button type="button" id="gm-bt-delete-selected" class="btn btn-danger btn-sm" onclick="btBulk('delete','mine')" disabled>🗑 İşaretlenenleri Sil</button> <button type="button" class="btn btn-secondary btn-sm" onclick="btClearSelection()">Seçimi Temizle</button></div><div class="table-container"><table><thead><tr><th><input id="gm-bt-check-all" type="checkbox" aria-label="Görevlerim tablosundaki tüm görevleri seç" onchange="btSelectMinePage(this.checked)"></th><th>Görev</th><th>İş</th><th>Hedef</th><th>Hedef kalan gün</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="gm-bt"><tr><td colspan="6">Görevler yükleniyor…</td></tr></tbody></table></div></div>
                 <div class="card" style="margin:12px 0"><h3>Atanmış Planlı Bakımlar (L-Plan)</h3><div class="table-container"><table><thead><tr><th>Plan</th><th>Makine</th><th>Planlanan</th><th>Periyot / Bakım</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="gm-lplan"></tbody></table></div></div>
-                <div class="card" style="margin:12px 0"><h3>Atanmış İSG / İş Talebi / 5S</h3><div class="table-container"><table><thead><tr><th>Tarih</th><th>Tür</th><th>Makine / Konum</th><th>Açıklama</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="gm-isg"></tbody></table></div></div>
+                <div class="card" style="margin:12px 0"><h3>Atanmış İSG / Kalite / İş Talebi / 5S</h3><div class="table-container"><table><thead><tr><th>Tarih</th><th>Tür</th><th>Makine / Konum</th><th>Açıklama</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="gm-isg"></tbody></table></div></div>
 
             </div>
 
@@ -2505,7 +2505,7 @@ body.tpm-exec-open{overflow:hidden!important}
                 </details>
 
                 <details class="tpm-report-accordion">
-                  <summary>5) İSG / İş Talebi / 5S Özeti</summary>
+                  <summary>5) İSG / Kalite / İş Talebi / 5S Özeti</summary>
                   <div class="tpm-report-accordion-body">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px;gap:8px;flex-wrap:wrap;">
                     
@@ -2516,11 +2516,11 @@ body.tpm-exec-open{overflow:hidden!important}
                 </details>
 
                 <details class="tpm-report-accordion">
-                  <summary>6) İSG / İş Talebi / 5S Detay Kayıtları</summary>
+                  <summary>6) İSG / Kalite / İş Talebi / 5S Detay Kayıtları</summary>
                   <div class="tpm-report-accordion-body">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px;gap:8px;flex-wrap:wrap;">
                     
-                    <select id="tp-isg-filtre" aria-label="İSG ve iş talebi tür filtresi" onchange="renderTpm()" style="width:auto;min-width:150px"><option value="">Tümü</option><option value="İSG">İSG</option><option value="İş Talebi">İş Talebi</option><option value="5S">5S</option></select>
+                    <select id="tp-isg-filtre" aria-label="İSG ve iş talebi tür filtresi" onchange="renderTpm()" style="width:auto;min-width:150px"><option value="">Tümü</option><option value="İSG">İSG</option><option value="Kalite">Kalite</option><option value="İş Talebi">İş Talebi</option><option value="5S">5S</option></select>
                     <button class="btn btn-primary btn-sm" onclick="dlCsv('tpm_isg_detay',_tpmIsgDetay)">Detayları CSV İndir</button>
                 </div>
                 <div class="table-container"><table><thead id="tp-isg-detay-h"></thead><tbody id="tp-isg-detay-b"></tbody></table></div>
@@ -4138,8 +4138,8 @@ body.tpm-exec-open{overflow:hidden!important}
             if(pageId === 'raporlar') renderRapor();
             if(pageId === 'tpm-rapor') initTpm();
             if(pageId === 'tpm-grafik') tpmGrafikAc();
-            if(pageId === 'is-talep') { itLoadMachines(); const ib=document.getElementById('it-bildiren'); if(ib)ib.value=(window.TPM_ACTIVE_USER||{}).ad||''; renderIsTalepleri(); }
-            if(pageId === 'isg-is-kapatma') { itLoadMachines(); renderIsgKapatmaListesi(); }
+            if(pageId === 'is-talep') {  renderIsTalepleri(); }
+            if(pageId === 'isg-is-kapatma') {  renderIsgKapatmaListesi(); }
             if(pageId === 'kullanici-sorunlari') renderKullaniciSorunlari();
         }
 
@@ -4280,19 +4280,13 @@ body.tpm-exec-open{overflow:hidden!important}
 
         // YENİ ARIZA FORMU MANTIĞI
         function initYeniArizaForm() {
-            // Kullanıcı seçimi: tüm aktif personeller listelenir; oturum açan kullanıcı ilk sırada ve varsayılan seçili olur.
-            const opSelect = document.getElementById('op-operator');
-            const aktifKullanici = window.TPM_ACTIVE_USER && window.TPM_ACTIVE_USER.ad ? String(window.TPM_ACTIVE_USER.ad).trim() : '';
-            const aktifPersonel = PERSONEL.filter(p => p.aktif === 'Evet' && p.ad)
-                .sort((a, b) => {
-                    const aa = String(a.ad).trim(), bb = String(b.ad).trim();
-                    if (aa === aktifKullanici && bb !== aktifKullanici) return -1;
-                    if (bb === aktifKullanici && aa !== aktifKullanici) return 1;
-                    return aa.localeCompare(bb, 'tr');
-                });
-            opSelect.innerHTML = '<option value="">[ Kullanıcı Seçiniz ]</option>' + aktifPersonel
-                .map(p => `<option value="${escH(p.ad)}">${escH(p.ad)}${p.rol ? ' · ' + escH(p.rol) : ''}</option>`).join('');
-            if (aktifKullanici && aktifPersonel.some(p => String(p.ad).trim() === aktifKullanici)) opSelect.value = aktifKullanici;
+            const user=window.TPM_ACTIVE_USER||{};
+            const opSelect=document.getElementById('op-operator');
+            opSelect.replaceChildren(new Option(user.ad||'Personel girişi gerekli',user.ad||''));
+            opSelect.disabled=true;
+            document.getElementById('op-kayit-turu').value='ariza';
+            document.getElementById('op-is-makine').innerHTML='<option value="">Makine seçilmedi</option>'+MAKINELER.filter(m=>m.durum==='Aktif').map(tpmMakineSecimOption).join('');
+            opDrafts={};opLastType='';
 
             // Kategori doldur
             const katSelect = document.getElementById('op-kategori');
@@ -4450,44 +4444,69 @@ body.tpm-exec-open{overflow:hidden!important}
 
         // İş talepleri arıza kayıtlarını ve makine duruş metriklerini etkilemez.
         function tpmIsgKaydi(j){return /isg/.test(String(j?.tip||'').toLocaleLowerCase('tr-TR').replace(/\u0307/g,''));}
+        const opTypes={
+            'ariza':['Yeni Arıza Bildirimi','Arızayı Gönder','','Makine seçimi zorunludur.'],
+            'is-talebi':['İş Talebi','İş Talebini Kaydet','İşin Açıklaması','İş talebi makine duruşu oluşturmaz.'],
+            isg:['İSG Bildirimi','İSG Bildirimini Onaya Gönder','Risk / Olay Açıklaması','Bildirim İSG onayına gönderilir.'],
+            kalite:['Kalite Hata Bildirimi','Kalite Hata Bildirimini Gönder','Hata Açıklaması','Bildirim kalite incelemesine alınır. Makine duruşu oluşturmaz.']
+        };
+        let opDrafts={},opLastType='';
         function opKayitTuruDegisti(){
-            const isWork=document.getElementById('op-kayit-turu')?.value==='is-talebi';
-            const ariza=document.getElementById('op-ariza-fields'),isForm=document.getElementById('op-is-talebi-fields');
-            if(ariza)ariza.style.display=isWork?'none':'grid';
-            if(isForm)isForm.style.display=isWork?'block':'none';
-            const workDate=document.getElementById('op-is-tarih');if(isWork&&workDate&&!workDate.value)workDate.value=formatDateTimeLocal(new Date());
-            const b=document.getElementById('op-submit-btn');if(b)b.textContent=isWork?'🧰 İş Talebini Kaydet':'Arızayı Gönder';
-            // Gizli arıza alanları iş talebi gönderimini engellemesin.
-            for(const id of ['op-operator','op-vardiya','op-kategori','op-neden','op-baslangic']){
-                const x=document.getElementById(id);if(x)x.required=!isWork;
+            const el=id=>document.getElementById(id),type=el('op-kayit-turu').value;
+            const job=type!=='ariza',quality=type==='kalite',work=type==='is-talebi';
+            const [title,submit,desc,hint]=opTypes[type];
+            el('op-title').textContent=title;
+            if(el('page-yeni-ariza').classList.contains('active'))el('page-title').textContent=title;
+            el('op-submit-btn').textContent=submit;
+            el('op-hint').textContent=hint;
+            el('op-bildiren').value=window.TPM_ACTIVE_USER?.ad||'';
+            el('op-time-label').textContent=work?'Açılış Tarihi / Saat *':'Tespit Tarihi / Saat *';
+            el('op-desc-label').textContent=desc+' *';
+            const form=el('op-is-talebi-fields'),fault=el('op-ariza-fields');
+            const fields=[...form.querySelectorAll('input:not([readonly]),select,textarea')];
+            if(opLastType&&opLastType!=='ariza')opDrafts[opLastType]=Object.fromEntries(fields.map(f=>[f.id,f.value]));
+            if(job){
+                const defaults={'op-is-tarih':formatDateTimeLocal(new Date()),'op-is-konusu':'Bina Tadilat İşleri'};
+                for(const f of fields)f.value=opDrafts[type]?.[f.id]??defaults[f.id]??'';
             }
-            for(const id of ['op-is-konusu','op-is-konum','op-is-aciklama','op-is-tarih']){
-                const x=document.getElementById(id);if(x)x.required=isWork;
+            opLastType=type;
+            fault.style.display=job?'none':'grid';
+            form.style.display=job?'block':'none';
+            for(const f of fault.querySelectorAll('input,textarea,select,button')){
+                if(job&&!f.disabled){f.disabled=true;f.dataset.opHidden='1';}
+                if(!job&&f.dataset.opHidden){f.disabled=false;delete f.dataset.opHidden;}
+            }
+            for(const f of fields){
+                const product=f.id.startsWith('op-urun-');
+                const visible=product?quality:f.id==='op-is-konusu'?work:true;
+                f.closest('.form-group').style.display=visible?'':'none';
+                f.disabled=!job||!visible;
+                f.required=!f.disabled&&!product&&f.id!=='op-is-makine';
             }
         }
+        function tpmKaliteKaydi(x){return x?.tip==='Kalite Hata Bildirimi';}
+        function opLocation(x){return [x.konum,x.makine?tpmMakineKayitEtiketi(x.makine):''].filter(Boolean).join(' · ')||'—';}
+        function opProduct(x){return [x.urunKodu,x.urunAdi].filter(Boolean).join(' · ');}
         function opIsTalebiKaydet(){
-            const tip=document.getElementById('op-is-konusu').value;
-            const konum=document.getElementById('op-is-konum').value.trim();
-            const aciklama=document.getElementById('op-is-aciklama').value.trim();
-            const giris=document.getElementById('op-is-tarih').value;
-            let acilis;try{acilis=tpmDateChecked(giris,'İş talebi açılış tarihini');}catch(e){alert(e.message);return false;}
-            const user=window.TPM_ACTIVE_USER||{};
-            if(!user.ad){alert('Önce personel olarak giriş yapın.');return false;}
-            if(!konum||!aciklama){alert('İş talebi için konum ve açıklama gereklidir.');return false;}
-            const now=Date.now();
-            const a=itKayitlari();
-            a.unshift({id:'IT-'+createUniqueRecordId().replace(/^TPM-/,''),tip,
-                makine:'',konum,bildiren:user.ad,tarih:formatDateTimeLocal(acilis),
-                aciklama,durum:'Açık',ustlenen:'',kapatan:'',kapatmaAciklama:'',createdAt:now,updatedAt:now});
-            itKaydetListe(a);renderDashboard();
-            document.getElementById('op-is-konum').value='';
-            document.getElementById('op-is-aciklama').value='';
-            document.getElementById('op-is-tarih').value=formatDateTimeLocal(new Date());
-            alert('✅ İş talebi kaydedildi. Dashboard üzerinde, açık arızaların altındaki İş Talepleri uyarısından takip edebilirsiniz.');
-            switchPage('dashboard');return true;
+            const val=id=>document.getElementById(id).value.trim(),type=val('op-kayit-turu');
+            const tip=type==='is-talebi'?val('op-is-konusu'):opTypes[type][0];
+            const konum=val('op-is-konum'),makine=val('op-is-makine'),aciklama=val('op-is-aciklama');
+            let acilis;try{acilis=tpmDateChecked(val('op-is-tarih'),'Bildirim tarihi');}catch(e){alert(e.message);return;}
+            if(!konum||!aciklama)return alert('Bölüm / konum ve açıklama gereklidir.');
+            const now=Date.now(),a=itKayitlari();
+            const durum=type==='isg'?'İSG Onayı Bekliyor':type==='kalite'?'Kalite İncelemesi Bekliyor':'Açık';
+            const product=type==='kalite'?{urunKodu:val('op-urun-kodu'),urunAdi:val('op-urun-adi')}:{};
+            a.unshift({id:'IT-'+createUniqueRecordId().replace(/^TPM-/,''),tip,makine,konum,...product,
+                bildiren:window.TPM_ACTIVE_USER.ad,kaydiAcanPersonelId:String(window.TPM_ACTIVE_USER.id??""),kaydiAcanPersonelAdi:window.TPM_ACTIVE_USER.ad,tarih:formatDateTimeLocal(acilis),
+                aciklama,durum,ustlenen:'',kapatan:'',kapatmaAciklama:'',createdAt:now,updatedAt:now});
+            localStorage.setItem('TPM_IS_TALEPLERI',JSON.stringify(a));
+            opDrafts={};opLastType='';
+            alert('✅ '+opTypes[type][0]+' kaydedildi. '+durum);
+            switchPage('dashboard');
         }
+        function opCanTake(x){return x.durum==='Açık'||(tpmKaliteKaydi(x)&&x.durum==='Kalite İncelemesi Bekliyor');}
         function tpmWorkStatusOptions(x,u){
-            const own=x.ustlenen===u.ad,manager=itYonetici(u),canTake=!!u.ad&&!x.ustlenen&&x.durum==='Açık',canEdit=own||manager||(x.tip==='5S'&&x.bildiren===u.ad),safe=jsArg(x.id);
+            const own=x.ustlenen===u.ad,manager=itYonetici(u),canTake=!!u.ad&&!x.ustlenen&&opCanTake(x),canEdit=own||manager||(x.tip==='5S'&&x.bildiren===u.ad),safe=jsArg(x.id);
             return (tpmIsgKaydi(x)&&x.durum==='İSG Onayı Bekliyor'&&isgYetkiliOnay(u)?`<button type="button" class="btn btn-primary btn-sm" onclick="itDurum('${safe}','Açık')">İSG Onayla</button>`:'')+
                 (canTake?`<button type="button" class="btn btn-secondary btn-sm" onclick="itDurum('${safe}','Üzerime Al')">Üzerime Al</button>`:'')+
                 (manager&&x.durum!=='İSG Onayı Bekliyor'?`<button type="button" class="btn btn-secondary btn-sm" onclick="pgAssign('${safe}')">Ata</button>`:'')+
@@ -4496,24 +4515,26 @@ body.tpm-exec-open{overflow:hidden!important}
         }
         function renderDashIsTalepleri(){
             const all=itKayitlari(),u=window.TPM_ACTIVE_USER||{},now=Date.now();
-            for(const isg of [false,true]){
-                const host=document.getElementById(isg?'dash-isg-liste':'dash-is-liste');
+            for(const kind of ['is','isg','kalite']){
+                const isg=kind==='isg',quality=kind==='kalite';
+                const host=document.getElementById(`dash-${kind}-liste`);
                 if(!host)continue;
-                const matching=all.filter(x=>tpmIsgKaydi(x)===isg),active=matching.filter(x=>x.durum!=='Kapatıldı').sort((a,b)=>new Date(a.tarih||0)-new Date(b.tarih||0));
-                const summary=document.getElementById(isg?'dash-isg-ozet':'dash-is-ozet');
+                const matching=all.filter(x=>quality?tpmKaliteKaydi(x):!tpmKaliteKaydi(x)&&tpmIsgKaydi(x)===isg),active=matching.filter(x=>x.durum!=='Kapatıldı').sort((a,b)=>new Date(a.tarih||0)-new Date(b.tarih||0));
+                const summary=document.getElementById(`dash-${kind}-ozet`);
                 if(summary)summary.textContent=`· Açık: ${active.length} · Kapatılan: ${matching.length-active.length}`;
                 host.innerHTML=active.length?active.map(x=>{
                     const opened=+new Date(x.tarih),minutes=Number.isFinite(opened)?Math.max(0,Math.round((now-opened)/60000)):0;
                     const title=`${x.tip||'İş Talebi'}\n${x.aciklama||''}\nDurum: ${x.durum||'Açık'}\nBildiren: ${x.bildiren||'-'}\nAtanan: ${x.ustlenen||'-'}`;
-                    return `<div class="tpm-work-item${isg?' isg':''}" title="${escH(title)}"><div class="title">${isg?'🦺':'🧰'} ${escH(x.tip||'İş Talebi')}</div><div class="meta"><strong>${escH(x.konum||x.makine||'Konum belirtilmedi')}</strong><br>${escH(x.aciklama||'')}<br>⏱ ${minutes} dk · ${escH(x.durum||'Açık')}<br>Bildiren: ${escH(x.bildiren||'-')} · Atanan: ${escH(x.ustlenen||'Atanmadı')}</div><div class="tools">${tpmWorkStatusOptions(x,u)}</div></div>`;
-                }).join(''):`<span style="font-size:.85rem;color:${isg?'#6b21a8':'#9a3412'}">${isg?'Açık İSG bildirimi':'Açık iş talebi'} bulunmuyor.</span>`;
+                    return `<div class="tpm-work-item${isg?' isg':''}" title="${escH(title)}"><div class="title">${quality?'🔍':isg?'🦺':'🧰'} ${escH(x.tip||'İş Talebi')}</div><div class="meta"><strong>${escH(opLocation(x))}</strong>${quality&&opProduct(x)?'<br>Ürün: '+escH(opProduct(x)):''}<br>${escH(fmtDT(x.tarih))}<br>${escH(x.aciklama||'')}<br>⏱ ${minutes} dk · ${escH(x.durum||'Açık')}<br>Bildiren: ${escH(x.bildiren||'-')} · Atanan: ${escH(x.ustlenen||'Atanmadı')}</div><div class="tools">${tpmWorkStatusOptions(x,u)}</div></div>`;
+                }).join(''):`<span style="font-size:.85rem;color:${isg?'#6b21a8':'#9a3412'}">${quality?'Açık kalite bildirimi':isg?'Açık İSG bildirimi':'Açık iş talebi'} bulunmuyor.</span>`;
             }
         }
 
         // ARIZA FORMU SUBMIT
         document.getElementById('form-yeni-ariza').onsubmit = function(e) {
             e.preventDefault();
-            if(document.getElementById('op-kayit-turu').value==='is-talebi'){opIsTalebiKaydet();return;}
+            if(!window.TPM_ACTIVE_USER?.ad)return alert('Önce personel olarak giriş yapın.');
+            if(document.getElementById('op-kayit-turu').value!=='ariza'){opIsTalebiKaydet();return;}
             const kodu = document.getElementById('op-durus-kodu').value;
             const aciklama = document.getElementById('op-aciklama').value;
 
@@ -4571,7 +4592,7 @@ body.tpm-exec-open{overflow:hidden!important}
                 kayitZamani: formatDateTimeLocal(simdiZ),
                 gecBildirim: gecMi,
                 gecBildirimDk: gecMi ? gecDk : 0,
-                operator: document.getElementById('op-operator').value,
+                operator: window.TPM_ACTIVE_USER.ad,
                 vardiya: document.getElementById('op-vardiya').value,
                 makineKodu: document.getElementById('op-makine-kodu').value,
                 bolum: document.getElementById('op-bolum').value,
@@ -5842,8 +5863,8 @@ body.tpm-exec-open{overflow:hidden!important}
             const plans=L_PLANLAR.filter(p=>p.atananPersonel===own).sort((a,b)=>(a.durum==='Tamamlandı')-(b.durum==='Tamamlandı')||String(a.tarih||'').localeCompare(String(b.tarih||'')));
             const tasks=itKayitlari().filter(j=>j.ustlenen===own).sort((a,b)=>(a.durum==='Kapatıldı')-(b.durum==='Kapatıldı')||new Date(b.tarih||0)-new Date(a.tarih||0));
             planHost.innerHTML=plans.map(p=>`<tr><td>${escH(p.id)}</td><td>${tpmMakineHucre(p.makineKodu)}</td><td>${escH(p.tarih?fmtD(p.tarih):'-')}</td><td>${escH(p.periyot||'')} · ${escH(p.tur||'')}</td><td><span class="tpm-tag">${escH(p.durum||'Planlandı')}</span></td><td>${p.durum==='Tamamlandı'?'Tamamlandı':`<button type="button" class="btn btn-primary btn-sm" onclick="completeLPlan('${jsArg(p.id)}')">Tamamla</button>`}</td></tr>`).join('')+annual.map(r=>'<tr><td>'+escH('YP-'+r.id)+'</td><td>'+escH(r.machineName||r.machine)+'</td><td>'+escH(tpmYpDisplayDate(r.date))+'</td><td>'+escH(tpmYpPeriodText(tpmYpRecordPeriod(r)))+' · '+escH(r.duration)+' saat</td><td><span class="tpm-tag">'+escH(r.status)+'</span></td><td><button type="button" class="btn btn-secondary btn-sm" onclick="switchPage(\'yillik-bakim\')">Planı Gör</button></td></tr>').join('');if(!planHost.innerHTML)planHost.innerHTML='<tr><td colspan="6">Size atanmış planlı bakım bulunmuyor.</td></tr>';
-            isgHost.innerHTML=tasks.map(j=>{const pending=j.durum==='İSG Onayı Bekliyor',closed=j.durum==='Kapatıldı';const actions=closed?'Tamamlandı':pending?'İSG onayı bekleniyor':(j.calismaAktifBas?'':`<button type="button" class="btn btn-secondary btn-sm" onclick="pgStartJob('${jsArg(j.id)}')">İşe Başladım</button> `)+`<button type="button" class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${jsArg(j.id)}')">Düzenle / Kapat</button>`;return `<tr><td>${escH(j.tarih||'-')}</td><td>${escH(j.tip||'İş')}</td><td>${escH(j.makine?tpmMakineKayitEtiketi(j.makine):(j.konum||'-'))}</td><td style="white-space:normal;min-width:190px">${escH(j.aciklama||'-')}</td><td><span class="tpm-tag">${escH(j.durum||'-')}</span></td><td>${actions}</td></tr>`}).join('')||'<tr><td colspan="6">Size atanmış İSG / iş talebi / 5S bulunmuyor.</td></tr>';
-            const summary=document.getElementById('gm-ozet');if(summary)summary.textContent=own+' · '+(plans.filter(p=>p.durum!=='Tamamlandı').length+annual.filter(r=>r.status!=='Tamamlandı').length)+' açık bakım planı · '+tasks.filter(j=>j.durum!=='Kapatıldı').length+' açık İSG / iş talebi';
+            isgHost.innerHTML=tasks.map(j=>{const pending=j.durum==='İSG Onayı Bekliyor',closed=j.durum==='Kapatıldı';const actions=closed?'Tamamlandı':pending?'İSG onayı bekleniyor':(j.calismaAktifBas?'':`<button type="button" class="btn btn-secondary btn-sm" onclick="pgStartJob('${jsArg(j.id)}')">İşe Başladım</button> `)+`<button type="button" class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${jsArg(j.id)}')">Düzenle / Kapat</button>`;return `<tr><td>${escH(j.tarih||'-')}</td><td>${escH(j.tip||'İş')}</td><td>${escH(opLocation(j))}</td><td style="white-space:normal;min-width:190px">${escH(j.aciklama||'-')}</td><td><span class="tpm-tag">${escH(j.durum||'-')}</span></td><td>${actions}</td></tr>`}).join('')||'<tr><td colspan="6">Size atanmış İSG / kalite / iş talebi / 5S bulunmuyor.</td></tr>';
+            const summary=document.getElementById('gm-ozet');if(summary)summary.textContent=own+' · '+(plans.filter(p=>p.durum!=='Tamamlandı').length+annual.filter(r=>r.status!=='Tamamlandı').length)+' açık bakım planı · '+tasks.filter(j=>j.durum!=='Kapatıldı').length+' açık İSG / kalite / iş talebi';
             if(typeof btRenderMine==='function')btRenderMine();
         }
 
@@ -6730,17 +6751,17 @@ body.tpm-exec-open{overflow:hidden!important}
         function renderIsgRaporlari(fromD,toEnd){
             const records=itKayitlari().filter(x=>{const t=new Date(x.tarih||x.createdAt||Date.now());return !isNaN(t)&&t>=fromD&&t<toEnd;});
             const sum={};
-            records.forEach(x=>{const tip=String(x.tip||'İş Talebi');const key=/5s/i.test(tip)?'5S':(tpmIsgKaydi(x)?'İSG':'İş Talebi');const s=sum[key]=sum[key]||{tip:key,toplam:0,acik:0,kapali:0,onay:0,sure:0};s.toplam++;if(x.durum==='Kapatıldı')s.kapali++;else if(x.durum==='İSG Onayı Bekliyor')s.onay++;else s.acik++;const performers=new Set(pgJobPeriods(x).map(z=>z.person).filter(Boolean));for(const ad of performers)s.sure+=pgJobTimeForReport(x,ad,+fromD,+toEnd);});
+            records.forEach(x=>{const tip=String(x.tip||'İş Talebi');const key=/5s/i.test(tip)?'5S':(tpmKaliteKaydi(x)?'Kalite':tpmIsgKaydi(x)?'İSG':'İş Talebi');const s=sum[key]=sum[key]||{tip:key,toplam:0,acik:0,kapali:0,onay:0,sure:0};s.toplam++;if(x.durum==='Kapatıldı')s.kapali++;else if(x.durum==='İSG Onayı Bekliyor')s.onay++;else s.acik++;const performers=new Set(pgJobPeriods(x).map(z=>z.person).filter(Boolean));for(const ad of performers)s.sure+=pgJobTimeForReport(x,ad,+fromD,+toEnd);});
             const HO=['Kayıt Türü','Toplam','Açık','Onay Bekleyen','Kapatılan','Toplam Çalışma Süresi'];
-            _tpmIsgOzet=[HO].concat(['İSG','İş Talebi','5S'].map(k=>{const s=sum[k]||{tip:k,toplam:0,acik:0,kapali:0,onay:0,sure:0};return [s.tip,s.toplam,s.acik,s.onay,s.kapali,dkSaat(s.sure/60000)]}));
+            _tpmIsgOzet=[HO].concat(['İSG','Kalite','İş Talebi','5S'].map(k=>{const s=sum[k]||{tip:k,toplam:0,acik:0,kapali:0,onay:0,sure:0};return [s.tip,s.toplam,s.acik,s.onay,s.kapali,dkSaat(s.sure/60000)]}));
             document.getElementById('tp-isg-h').innerHTML='<tr>'+HO.map(h=>`<th>${h}</th>`).join('')+'</tr>';
             document.getElementById('tp-isg-b').innerHTML=_tpmIsgOzet.slice(1).map(r=>'<tr>'+r.map((c,i)=>`<td>${i===0?'<strong>'+escH(c)+'</strong>':escH(c)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${HO.length}">Kayıt yok</td></tr>`;
             const reportKind=document.getElementById('tp-isg-filtre')?.value||'';
-            const detailRecords=records.filter(x=>{const k=/5s/i.test(x.tip||'')?'5S':(tpmIsgKaydi(x)?'İSG':'İş Talebi');return !reportKind||reportKind===k;});
-            const HD=['Tarih','Tür','Makine / Konum','Bildiren','Atanan','Durum','Başlangıç','Kapanış','Net Çalışma (dk)','Talep-Kapanış (dk)','Çalışma Kaydı','Kapatma Açıklaması'];
-            _tpmIsgDetay=[HD].concat(detailRecords.sort((a,b)=>new Date(b.tarih||0)-new Date(a.tarih||0)).map(x=>[fmtDT(x.tarih||x.createdAt),x.tip||'İş Talebi',x.makine?tpmMakineKayitEtiketi(x.makine):(x.konum||'-'),x.bildiren||'-',x.ustlenen||'-',x.durum||'-',x.isBaslangic?fmtDT(x.isBaslangic):'-',x.kapatmaTarihi?fmtDT(x.kapatmaTarihi):'-',Math.round([...new Set(pgJobPeriods(x).map(z=>z.person).filter(Boolean))].reduce((a,ad)=>a+pgJobTimeForReport(x,ad,+fromD,+toEnd),0)/60000),x.kapatmaTarihi&&Number.isFinite(pgValidTime(x.tarih))?Math.max(0,Math.round((pgValidTime(x.kapatmaTarihi)-pgValidTime(x.tarih))/60000)):'-',pgJobPeriods(x).length?'Kayıtlı':'Belirtilmedi',x.kapatmaAciklama||'-']));
+            const detailRecords=records.filter(x=>{const k=/5s/i.test(x.tip||'')?'5S':(tpmKaliteKaydi(x)?'Kalite':tpmIsgKaydi(x)?'İSG':'İş Talebi');return !reportKind||reportKind===k;});
+            const HD=['Tarih','Tür','Makine / Konum','Ürün Kodu','Ürün Adı','Açıklama','Bildiren','Atanan','Durum','Başlangıç','Kapanış','Net Çalışma (dk)','Talep-Kapanış (dk)','Çalışma Kaydı','Kapatma Açıklaması'];
+            _tpmIsgDetay=[HD].concat(detailRecords.sort((a,b)=>new Date(b.tarih||0)-new Date(a.tarih||0)).map(x=>[fmtDT(x.tarih||x.createdAt),x.tip||'İş Talebi',opLocation(x),x.urunKodu||'-',x.urunAdi||'-',x.aciklama||'-',x.bildiren||'-',x.ustlenen||'-',x.durum||'-',x.isBaslangic?fmtDT(x.isBaslangic):'-',x.kapatmaTarihi?fmtDT(x.kapatmaTarihi):'-',Math.round([...new Set(pgJobPeriods(x).map(z=>z.person).filter(Boolean))].reduce((a,ad)=>a+pgJobTimeForReport(x,ad,+fromD,+toEnd),0)/60000),x.kapatmaTarihi&&Number.isFinite(pgValidTime(x.tarih))?Math.max(0,Math.round((pgValidTime(x.kapatmaTarihi)-pgValidTime(x.tarih))/60000)):'-',pgJobPeriods(x).length?'Kayıtlı':'Belirtilmedi',x.kapatmaAciklama||'-']));
             document.getElementById('tp-isg-detay-h').innerHTML='<tr>'+HD.map(h=>`<th>${h}</th>`).join('')+'</tr>';
-            document.getElementById('tp-isg-detay-b').innerHTML=_tpmIsgDetay.length>1?_tpmIsgDetay.slice(1).map(r=>'<tr>'+r.map(c=>`<td>${escH(c)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${HD.length}" style="text-align:center;color:var(--text-muted);">Seçili aralıkta İSG / İş Talebi / 5S kaydı yok.</td></tr>`;
+            document.getElementById('tp-isg-detay-b').innerHTML=_tpmIsgDetay.length>1?_tpmIsgDetay.slice(1).map(r=>'<tr>'+r.map(c=>`<td>${escH(c)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${HD.length}" style="text-align:center;color:var(--text-muted);">Seçili aralıkta İSG / Kalite / İş Talebi / 5S kaydı yok.</td></tr>`;
         }
 
         function dlCsv(name, rows) {
@@ -6763,7 +6784,7 @@ body.tpm-exec-open{overflow:hidden!important}
             // Tüm L-Planlar planlanan tarihe göre seçilir: tamamlananlar için de aynı ölçüt.
             const plan = L_PLANLAR.filter(p => inRange(String(p.tarih || '') + (/^\d{4}-\d{2}-\d{2}$/.test(String(p.tarih||'')) ? 'T00:00:00' : '')) && (p.durum === 'Tamamlandı' ? isChecked('tmz-lplan') : isChecked('tmz-lplan-acik')));
             const allJobs = (typeof itKayitlari === 'function' ? itKayitlari() : JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI') || '[]'));
-            const jobCandidate = allJobs.filter(j => inRange(j.tarih || j.createdAt) && (tpmIsgKaydi(j) ? isChecked('tmz-isg') : isChecked('tmz-is')));
+            const jobCandidate = allJobs.filter(j => !tpmKaliteKaydi(j) && inRange(j.tarih || j.createdAt) && (tpmIsgKaydi(j) ? isChecked('tmz-isg') : isChecked('tmz-is')));
             const isg = jobCandidate.filter(tpmIsgKaydi);
             const isler = jobCandidate.filter(j => !tpmIsgKaydi(j));
             return { ariza, plan, isg, isler };
@@ -7069,9 +7090,8 @@ body.tpm-exec-open{overflow:hidden!important}
           tpmDeviceSet(TPM_DEVICE_ENTRY_KEY,tpmEntryDestination);
           const gate=document.getElementById('tpm-login-gate');if(gate)gate.style.display='none';
           updateTpmCurrentUser();
-          const b=document.getElementById('it-bildiren');if(b)b.value=person.ad||'';
           if(typeof initYeniArizaForm==='function'){try{initYeniArizaForm()}catch(err){console.warn('Kullanıcı formu yenilenemedi',err)}}
-          if(typeof itLoadMachines==='function')itLoadMachines();
+
           if(typeof renderIsTalepleri==='function')renderIsTalepleri();
           setCloudStatus(cloudReady?'Veri tabanı bağlı':'Bulut bağlantısı yok',cloudReady?'online':'offline');
           switchPage(tpmEntryPage());
@@ -7922,15 +7942,10 @@ Süre kaydı olmayan: ${data.counters.calismaKaydiOlmayan}`;summary+='<tr><td><s
 
 function pgNote(id){if(!pgRoleAll(window.TPM_ACTIVE_USER))return;const a=pgRows(),r=a.find(x=>x.id===id);if(!r)return;const note=prompt('Yönetici notu',r.note||'');if(note===null)return;r.note=note;r.updatedAt=Date.now();pgSave(a)}
 
-function itMakineToggle(){const yes=document.getElementById('it-mak-var').value==='Evet';document.getElementById('it-mak-wrap').style.display=yes?'':'none';document.getElementById('it-konum-wrap').style.display=yes?'none':'';}
-        function itLoadMachines(){const opts='<option value="">Makine seçin</option>'+MAKINELER.filter(m=>m.durum==='Aktif').map(m=>tpmMakineSecimOption(m)).join('');const s=document.getElementById('it-makine');if(s)s.innerHTML=opts;const e=document.getElementById('it-edit-makine');if(e)e.innerHTML=opts;}
         function isgYetkiliOnay(user){const role=String(user?.rol||'').trim().toLocaleLowerCase('tr-TR');const bolum=String(user?.bolum||'').trim().toLocaleLowerCase('tr-TR');return ['üst yönetim','bakım yönetici','i̇sg uzmanı','isg uzmanı'].includes(role) || (role==='yönetici' && ['isg','i̇sg','iş sağlığı ve güvenliği'].includes(bolum));}
-        function isTalepKaydet(e){e.preventDefault();const machine=document.getElementById('it-mak-var').value==='Evet';if(machine&&!document.getElementById('it-makine').value){alert('Makine seçin.');return;}if(!machine&&!document.getElementById('it-konum').value.trim()){alert('Kısa konum yazın.');return;}
-          try{tpmDateChecked(document.getElementById('it-tarih').value,'İSG bildirim tarihini');}catch(err){alert(err.message);return;}
-          const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]');a.unshift({id:'IT-'+createUniqueRecordId().replace(/^TPM-/,''),tip:document.getElementById('it-tip').value,makine:machine?document.getElementById('it-makine').value:'',konum:machine?'':document.getElementById('it-konum').value.trim(),bildiren:(window.TPM_ACTIVE_USER||{}).ad||'Bilinmiyor',tarih:document.getElementById('it-tarih').value,aciklama:document.getElementById('it-aciklama').value.trim(),durum:document.getElementById('it-tip').value==='5S'?'Açık':'İSG Onayı Bekliyor',ustlenen:'',kapatan:'',kapatmaAciklama:'',createdAt:Date.now(),updatedAt:Date.now()});localStorage.setItem('TPM_IS_TALEPLERI',JSON.stringify(a));e.target.reset();document.getElementById('it-bildiren').value=(window.TPM_ACTIVE_USER||{}).ad||'';document.getElementById('it-tarih').value=formatDateTimeLocal(new Date());itLoadMachines();renderIsTalepleri();alert('Talep kaydedildi.');}
-        function renderIsTalepleri(){const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]');const tb=document.getElementById('it-liste');if(!tb)return;const isg=a.filter(tpmIsgKaydi);const active=isg.filter(x=>x.durum!=='Kapatıldı');tb.innerHTML=active.map(x=>`<tr><td>${escH(x.tarih||'')}</td><td>${escH(x.tip)}</td><td>${escH(x.makine?tpmMakineKayitEtiketi(x.makine):(x.konum||'—'))}</td><td>${escH(x.bildiren)}</td><td><span class="tpm-tag">${escH(x.durum)}</span>${x.ustlenen?' · '+escH(x.ustlenen):''}${x.kapatan?'<br>Kapatan: '+escH(x.kapatan):''}${x.kapatmaAciklama?'<br>Çözüm: '+escH(x.kapatmaAciklama):''}</td><td>${x.durum==='İSG Onayı Bekliyor'&&isgYetkiliOnay(window.TPM_ACTIVE_USER)?`<button class="btn btn-primary btn-sm" onclick="itDurum('${x.id}','Açık')">İSG Onayla</button>`:''}${x.durum==='Açık'?`<button class="btn btn-secondary btn-sm" onclick="itDurum('${x.id}','Üzerime Al')">Üzerime Al</button>`:''}${x.durum==='Üzerime Al'&&!x.calismaAktifBas&&x.ustlenen===(window.TPM_ACTIVE_USER||{}).ad?`<button class="btn btn-secondary btn-sm" onclick="pgStartJob('${x.id}')">İşe Başladım</button>`:''}${x.durum==='Açık'&&isgYetkiliOnay(window.TPM_ACTIVE_USER)?`<button class="btn btn-secondary btn-sm" onclick="pgAssign('${x.id}')">Personele Ata</button>`:''}${x.durum==='Üzerime Al'&&(x.ustlenen===(window.TPM_ACTIVE_USER||{}).ad||isgYetkiliOnay(window.TPM_ACTIVE_USER))?`<button class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${x.id}')">Düzenle / Kapat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">Kayıt yok</td></tr>';const st=document.getElementById('it-istatistik');if(st){const counts={};isg.filter(x=>x.durum==='Kapatıldı').forEach(x=>counts[x.kapatan||x.ustlenen||'Bilinmiyor']=(counts[x.kapatan||x.ustlenen||'Bilinmiyor']||0)+1);st.innerHTML='Toplam talep: <b>'+isg.length+'</b> · İSG onayı bekleyen: <b>'+isg.filter(x=>x.durum==='İSG Onayı Bekliyor').length+'</b> · Açık: <b>'+isg.filter(x=>x.durum==='Açık'||x.durum==='Üzerime Al').length+'</b> · Kapatılan: <b>'+isg.filter(x=>x.durum==='Kapatıldı').length+'</b><br>'+Object.entries(counts).map(([n,c])=>escH(n)+': '+c+' iş kapattı').join('<br>');}}
-        function renderIsgKapatmaListesi(){const tb=document.getElementById('it-kapat-liste');if(!tb)return;const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]').filter(x=>x.durum==='Üzerime Al'&&tpmIsgKaydi(x));tb.innerHTML=a.map(x=>`<tr><td>${escH(x.tarih||'')}</td><td>${escH(x.tip||'')}</td><td>${escH(x.makine?tpmMakineKayitEtiketi(x.makine):(x.konum||'—'))}</td><td>${escH(x.bildiren||'')}</td><td>${escH(x.ustlenen||'')}</td><td>${escH(x.aciklama||'')}</td><td><button class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${x.id}')">Düzenle / Kapat</button></td></tr>`).join('')||'<tr><td colspan="7">Üzerine alınmış açık iş talebi yok.</td></tr>';}
-        function itDurum(id,action){const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]');const x=a.find(y=>y.id===id);if(!x)return;const user=(window.TPM_ACTIVE_USER||{});if(action==='Açık'){if(!isgYetkiliOnay(user)){alert('İSG onayı yalnızca rolü “Yönetici” ve bölümü “İSG” olan kullanıcı veya “Üst Yönetim” rolü tarafından verilebilir.');return;}x.durum='Açık';x.onaylayan=user.ad||'Yönetici';x.onayTarihi=new Date().toISOString();}else if(action==='Üzerime Al'){if(!user.ad){alert('İşi üzerine almak için personel girişi gerekir.');return;}if(x.durum!=='Açık'||x.ustlenen){alert('Bu iş zaten atanmış veya onay bekliyor.');return;}x.durum='Üzerime Al';x.ustlenen=user.ad||'Bilinmiyor';if(typeof pgEndStatus==='function')pgEndStatus(x.ustlenen,Date.now());x.ustlenmeTarihi=new Date().toISOString();x.isBaslangic=null;}x.updatedAt=Date.now();localStorage.setItem('TPM_IS_TALEPLERI',JSON.stringify(a));renderIsTalepleri();renderIsgKapatmaListesi();renderDashIsTalepleri();}
+        function renderIsTalepleri(){const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]');const tb=document.getElementById('it-liste');if(!tb)return;const isg=a.filter(tpmIsgKaydi);const active=isg.filter(x=>x.durum!=='Kapatıldı');tb.innerHTML=active.map(x=>`<tr><td>${escH(x.tarih||'')}</td><td>${escH(x.tip)}</td><td>${escH(opLocation(x))}</td><td>${escH(x.bildiren)}</td><td><span class="tpm-tag">${escH(x.durum)}</span>${x.ustlenen?' · '+escH(x.ustlenen):''}${x.kapatan?'<br>Kapatan: '+escH(x.kapatan):''}${x.kapatmaAciklama?'<br>Çözüm: '+escH(x.kapatmaAciklama):''}</td><td>${x.durum==='İSG Onayı Bekliyor'&&isgYetkiliOnay(window.TPM_ACTIVE_USER)?`<button class="btn btn-primary btn-sm" onclick="itDurum('${x.id}','Açık')">İSG Onayla</button>`:''}${x.durum==='Açık'?`<button class="btn btn-secondary btn-sm" onclick="itDurum('${x.id}','Üzerime Al')">Üzerime Al</button>`:''}${x.durum==='Üzerime Al'&&!x.calismaAktifBas&&x.ustlenen===(window.TPM_ACTIVE_USER||{}).ad?`<button class="btn btn-secondary btn-sm" onclick="pgStartJob('${x.id}')">İşe Başladım</button>`:''}${x.durum==='Açık'&&isgYetkiliOnay(window.TPM_ACTIVE_USER)?`<button class="btn btn-secondary btn-sm" onclick="pgAssign('${x.id}')">Personele Ata</button>`:''}${x.durum==='Üzerime Al'&&(x.ustlenen===(window.TPM_ACTIVE_USER||{}).ad||isgYetkiliOnay(window.TPM_ACTIVE_USER))?`<button class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${x.id}')">Düzenle / Kapat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">Kayıt yok</td></tr>';const st=document.getElementById('it-istatistik');if(st){const counts={};isg.filter(x=>x.durum==='Kapatıldı').forEach(x=>counts[x.kapatan||x.ustlenen||'Bilinmiyor']=(counts[x.kapatan||x.ustlenen||'Bilinmiyor']||0)+1);st.innerHTML='Toplam talep: <b>'+isg.length+'</b> · İSG onayı bekleyen: <b>'+isg.filter(x=>x.durum==='İSG Onayı Bekliyor').length+'</b> · Açık: <b>'+isg.filter(x=>x.durum==='Açık'||x.durum==='Üzerime Al').length+'</b> · Kapatılan: <b>'+isg.filter(x=>x.durum==='Kapatıldı').length+'</b><br>'+Object.entries(counts).map(([n,c])=>escH(n)+': '+c+' iş kapattı').join('<br>');}}
+        function renderIsgKapatmaListesi(){const tb=document.getElementById('it-kapat-liste');if(!tb)return;const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]').filter(x=>x.durum==='Üzerime Al'&&tpmIsgKaydi(x));tb.innerHTML=a.map(x=>`<tr><td>${escH(x.tarih||'')}</td><td>${escH(x.tip||'')}</td><td>${escH(opLocation(x))}</td><td>${escH(x.bildiren||'')}</td><td>${escH(x.ustlenen||'')}</td><td>${escH(x.aciklama||'')}</td><td><button class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${x.id}')">Düzenle / Kapat</button></td></tr>`).join('')||'<tr><td colspan="7">Üzerine alınmış açık iş talebi yok.</td></tr>';}
+        function itDurum(id,action){const a=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]');const x=a.find(y=>y.id===id);if(!x)return;const user=(window.TPM_ACTIVE_USER||{});if(action==='Açık'){if(!isgYetkiliOnay(user)){alert('İSG onayı yalnızca rolü “Yönetici” ve bölümü “İSG” olan kullanıcı veya “Üst Yönetim” rolü tarafından verilebilir.');return;}x.durum='Açık';x.onaylayan=user.ad||'Yönetici';x.onayTarihi=new Date().toISOString();}else if(action==='Üzerime Al'){if(!user.ad){alert('İşi üzerine almak için personel girişi gerekir.');return;}if(!opCanTake(x)||x.ustlenen){alert('Bu iş zaten atanmış veya onay bekliyor.');return;}x.durum='Üzerime Al';x.ustlenen=user.ad||'Bilinmiyor';if(typeof pgEndStatus==='function')pgEndStatus(x.ustlenen,Date.now());x.ustlenmeTarihi=new Date().toISOString();x.isBaslangic=null;}x.updatedAt=Date.now();localStorage.setItem('TPM_IS_TALEPLERI',JSON.stringify(a));renderIsTalepleri();renderIsgKapatmaListesi();renderDashIsTalepleri();}
         // Tüm tarih/saat girişleri aynı tarayıcı takviminden yapılır. Kayıt sırasında gerçek sistem saati ayrıca saklanır.
         function tpmNativeCalendar(el){if(!el)return;try{if(el.showPicker){el.showPicker();return;}}catch(e){}el.focus();}
         function tpmSetupCalendars(){
@@ -7953,13 +7968,9 @@ function itMakineToggle(){const yes=document.getElementById('it-mak-var').value=
             if(!x||x.durum==='Kapatıldı'||x.durum==='İSG Onayı Bekliyor')return alert('Bu iş henüz müdahaleye uygun değil.');
             if(x.ustlenen!==u.ad&&!itYonetici(u)&&!(x.tip==='5S'&&x.bildiren===u.ad))return alert('Bu işi yalnızca atanan personel, 5S bildireni veya yetkili yönetici düzenleyebilir.');
             document.getElementById('it-edit-id').value=id;
-            document.getElementById('it-edit-title').textContent=tpmIsgKaydi(x)?'İSG — Müdahale / Kapat':'İş Talebi — Müdahale / Kapat';
+            document.getElementById('it-edit-title').textContent=tpmKaliteKaydi(x)?'Kalite — Müdahale / Kapat':tpmIsgKaydi(x)?'İSG — Müdahale / Kapat':'İş Talebi — Müdahale / Kapat';
             document.getElementById('it-edit-tip').value=x.tip||'İSG Bildirimi';
-            const selMakine=document.getElementById('it-edit-makine');
-            if(x.makine&&!Array.from(selMakine.options).some(o=>o.value===x.makine)){
-              selMakine.add(new Option(tpmMakineKayitEtiketi(x.makine)+' (geçmiş/pasif)',x.makine));
-            }
-            selMakine.value=x.makine||'';
+            document.getElementById('it-edit-info').textContent=[x.makine?tpmMakineKayitEtiketi(x.makine):'',opProduct(x)].filter(Boolean).join(' · ');
             document.getElementById('it-edit-konum').value=x.konum||'';
             document.getElementById('it-edit-aciklama').value=x.aciklama||'';
             const sel=document.getElementById('it-edit-durum');sel.value=['Açık','Üzerime Al','Müdahale Ediliyor','Parça Bekleniyor','Servis Bekleniyor','Kalite Onayı Bekliyor'].includes(x.durum)?x.durum:'Açık';
@@ -8572,7 +8583,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
             tpmRefreshTimeViews();
         });
 
-        function initNewModules(){tpmSetupCalendars();tpmLoginInit();updateTpmCurrentUser();if(!window._pgSidebarClock){window._pgSidebarClock=true;setInterval(()=>{if(window.TPM_ACTIVE_USER&&typeof pgUpdateUserShift==='function')pgUpdateUserShift()},60000)}itLoadMachines();const d=document.getElementById('it-tarih');if(d&&!d.value)d.value=formatDateTimeLocal(new Date());renderIsTalepleri();renderKullaniciSorunlari();}
+        function initNewModules(){tpmSetupCalendars();tpmLoginInit();updateTpmCurrentUser();if(!window._pgSidebarClock){window._pgSidebarClock=true;setInterval(()=>{if(window.TPM_ACTIVE_USER&&typeof pgUpdateUserShift==='function')pgUpdateUserShift()},60000)}renderIsTalepleri();renderKullaniciSorunlari();}
 
         // İLK YÜKLEME — önce yerel personel listesini aç; ortak veriye erişim Auth girişinden sonra yapılır.
         window.onload = async function() {
@@ -8660,7 +8671,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
     if(typeof window.tpmGrafikYetkiGuncelle==='function')window.tpmGrafikYetkiGuncelle();
     const gate = document.getElementById('tpm-login-gate');
     if (gate) gate.style.display = 'none';
-    const reporter = document.getElementById('it-bildiren');
+    const reporter = document.getElementById('op-bildiren');
     if (reporter) reporter.value = person.ad || '';
     updateTpmCurrentUser();
   }
@@ -9369,7 +9380,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
 @media(max-width:1000px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.toc-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:670px){.layout{padding:12px}.hero{padding:23px 16px}.guide-two{grid-template-columns:1fr}.button-grid{grid-template-columns:1fr}.guide-body{padding:12px}.guide-head{padding:12px}.filters{top:0}.toc-links{grid-template-columns:1fr}.hero h1{font-size:25px}}
 @media print{body{background:white!important}.hero{background:#fff!important;color:#172b45!important;padding:10px 0 12px;border-bottom:2px solid #0e7490}.hero p,.hero-label{color:#334155!important}.hero-actions,.toc,.filters,.info{display:none!important}.layout{display:block;padding:8px 0}.guide-card{box-shadow:none;break-inside:avoid;margin-bottom:14px;border:1px solid #aabed1}.guide-body{padding:10px}.button-details:not([open]){display:none}.button-grid{grid-template-columns:1fr 1fr}.guide-head{padding:9px}.foot{padding:10px}.guide-two{grid-template-columns:1fr 1fr}.guide-visual{max-height:120px} @page{size:A4 portrait;margin:12mm}}
 </style><div class="hero"><div class="hero-inner"><div class="hero-line"><div><div class="hero-label">TPM MAKİNE BAKIM V8.0 · KULLANIM KILAVUZU</div><h1>❔ HELP / Yardım Merkezi</h1><p>Menülerin ve işlem düğmelerinin görsel anlatımı. Bu sayfa ana TPM programından ayrı sekmede açılır; rapor veya kayıt üzerinde işlem yapmaz.</p></div><div class="hero-actions"><button type="button" class="action" id="help-print">🖨️ Kılavuzu Yazdır / PDF</button><button type="button" class="action" id="help-close">✕ Sekmeyi Kapat</button></div></div></div></div>
-<div class="layout"><aside class="toc"><h2>📚 Bölümler</h2><nav class="toc-links"><a href="#y-1">🔑 Giriş ve genel ekran araçları</a><a href="#y-2">🏠 Dashboard</a><a href="#y-3">📊 Gantt Diyagramı</a><a href="#y-4">👥 Personel Gantt / Performans</a><a href="#y-5">🛠️ Yeni Arıza</a><a href="#y-6">✅ Arıza Kapatma</a><a href="#y-7">⚡ Bakımcı Hızlı Arıza</a><a href="#y-8">▶️ Hızlı İş Takibi (START / STOP)</a><a href="#y-9">🗂️ Arıza Kayıtları</a><a href="#y-10">🦺 İSG Bildirimi</a><a href="#y-11">🛡️ İSG İş Kapatma</a><a href="#y-12">📋 Görevlerim</a><a href="#y-13">📅 Bakım Takvimi (L-Plan)</a><a href="#y-14">📑 TPM Bakım Raporlama</a><a href="#y-15">📈 TPM Grafik Oluşturma</a><a href="#y-16">🎯 Operatör Bildirim Uyumu</a><a href="#y-17">⬇️ CSV / Rapor Aktar</a><a href="#y-18">📝 Kullanıcı Sorunları</a><a href="#y-19">🔒 Yönetim ve PLC Makine İzleme</a><a href="#y-20">🪟 Açılır formlar ve kayıt pencereleri</a><a href="#y-27">📊 Sistem Sağlığı ve Hata Kayıtları</a></nav></aside><main class="content"><div class="filters"><div class="search-row">🔎 <input type="search" id="help-search" placeholder="Menü, buton veya işlem ara… (ör. START, A4, CSV, PLC)" aria-label="Yardım içeriğinde ara"></div><div class="tabs" role="group" aria-label="Konu filtreleri"><button type="button" class="tab" data-filter="Tümü" aria-pressed="true">Tümü</button><button type="button" class="tab" data-filter="Genel" aria-pressed="false">Genel</button><button type="button" class="tab" data-filter="Kayıt" aria-pressed="false">Kayıt</button><button type="button" class="tab" data-filter="İzleme" aria-pressed="false">İzleme</button><button type="button" class="tab" data-filter="Rapor" aria-pressed="false">Rapor</button><button type="button" class="tab" data-filter="Yönetim" aria-pressed="false">Yönetim</button></div><p id="help-count" class="count">Kılavuz güncelleniyor…</p></div><div class="info">📌 <b>Güvenli kullanım:</b> Bu kılavuz gerçek işlem yapmaz. Makine/personel tanımları veya kayıtlar burada değiştirilemez. “Sil”, “Yayımla”, “Planı Yükle” gibi işlemleri asıl uygulamada dikkatle kullanın.</div><div id="help-results"><article class="guide-card" id="y-1" data-kind="Genel" data-search="giriş ve genel ekran araçları güvenlik girişinden sonra kullanıcı/operatör seçin. giriş tuşu kullanılır; şifreyi yazmak tek başına oturum açmaz. sağ üstteki bağlantı durumunu kontrol edin; ortak kayıtların güncelliğini “sayfayı yenile” ile denetleyin. 🎭 demo giriş kimlik kontrolünü veya ilgili ekrana geçişi başlatır. 🔧 tpm bakım modülüne gir güvenlik doğrulamasından sonra tpm ana menüsüne geçişi başlatır. ⚡ hızlı giriş – start / stop kimlik kontrolünü veya ilgili ekrana geçişi başlatır. seç ve devam et açık formdaki bilgileri kontrol edip kaydetme işlemini başlatır. güvenlik girişine dön kimlik kontrolünü veya ilgili ekrana geçişi başlatır. ↻ yeni sürümü kontrol et yayınlanan github pages program sürümünü kontrol eder; kaynak depo doğrulaması değildir. bilgi ▾ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin. ☰ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin. ↻ sayfayı yenile bu bölümün görüntüsünü mevcut kayıtlardan yeniden oluşturur. otomatik cihaz ekranına göre otomatik görünüm seçer. 📱 telefon telefon düzenini gösterir. 💻 bilgisayar masaüstü düzenini gösterir. ⋯ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin.">
+<div class="layout"><aside class="toc"><h2>📚 Bölümler</h2><nav class="toc-links"><a href="#y-1">🔑 Giriş ve genel ekran araçları</a><a href="#y-2">🏠 Dashboard</a><a href="#y-3">📊 Gantt Diyagramı</a><a href="#y-4">👥 Personel Gantt / Performans</a><a href="#y-5">🛠️ Yeni Arıza</a><a href="#y-6">✅ Arıza Kapatma</a><a href="#y-7">⚡ Bakımcı Hızlı Arıza</a><a href="#y-8">▶️ Hızlı İş Takibi (START / STOP)</a><a href="#y-9">🗂️ Arıza Kayıtları</a><a href="#y-10">🦺 İSG Takibi</a><a href="#y-11">🛡️ İSG İş Kapatma</a><a href="#y-12">📋 Görevlerim</a><a href="#y-13">📅 Bakım Takvimi (L-Plan)</a><a href="#y-14">📑 TPM Bakım Raporlama</a><a href="#y-15">📈 TPM Grafik Oluşturma</a><a href="#y-16">🎯 Operatör Bildirim Uyumu</a><a href="#y-17">⬇️ CSV / Rapor Aktar</a><a href="#y-18">📝 Kullanıcı Sorunları</a><a href="#y-19">🔒 Yönetim ve PLC Makine İzleme</a><a href="#y-20">🪟 Açılır formlar ve kayıt pencereleri</a><a href="#y-27">📊 Sistem Sağlığı ve Hata Kayıtları</a></nav></aside><main class="content"><div class="filters"><div class="search-row">🔎 <input type="search" id="help-search" placeholder="Menü, buton veya işlem ara… (ör. START, A4, CSV, PLC)" aria-label="Yardım içeriğinde ara"></div><div class="tabs" role="group" aria-label="Konu filtreleri"><button type="button" class="tab" data-filter="Tümü" aria-pressed="true">Tümü</button><button type="button" class="tab" data-filter="Genel" aria-pressed="false">Genel</button><button type="button" class="tab" data-filter="Kayıt" aria-pressed="false">Kayıt</button><button type="button" class="tab" data-filter="İzleme" aria-pressed="false">İzleme</button><button type="button" class="tab" data-filter="Rapor" aria-pressed="false">Rapor</button><button type="button" class="tab" data-filter="Yönetim" aria-pressed="false">Yönetim</button></div><p id="help-count" class="count">Kılavuz güncelleniyor…</p></div><div class="info">📌 <b>Güvenli kullanım:</b> Bu kılavuz gerçek işlem yapmaz. Makine/personel tanımları veya kayıtlar burada değiştirilemez. “Sil”, “Yayımla”, “Planı Yükle” gibi işlemleri asıl uygulamada dikkatle kullanın.</div><div id="help-results"><article class="guide-card" id="y-1" data-kind="Genel" data-search="giriş ve genel ekran araçları güvenlik girişinden sonra kullanıcı/operatör seçin. giriş tuşu kullanılır; şifreyi yazmak tek başına oturum açmaz. sağ üstteki bağlantı durumunu kontrol edin; ortak kayıtların güncelliğini “sayfayı yenile” ile denetleyin. 🎭 demo giriş kimlik kontrolünü veya ilgili ekrana geçişi başlatır. 🔧 tpm bakım modülüne gir güvenlik doğrulamasından sonra tpm ana menüsüne geçişi başlatır. ⚡ hızlı giriş – start / stop kimlik kontrolünü veya ilgili ekrana geçişi başlatır. seç ve devam et açık formdaki bilgileri kontrol edip kaydetme işlemini başlatır. güvenlik girişine dön kimlik kontrolünü veya ilgili ekrana geçişi başlatır. ↻ yeni sürümü kontrol et yayınlanan github pages program sürümünü kontrol eder; kaynak depo doğrulaması değildir. bilgi ▾ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin. ☰ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin. ↻ sayfayı yenile bu bölümün görüntüsünü mevcut kayıtlardan yeniden oluşturur. otomatik cihaz ekranına göre otomatik görünüm seçer. 📱 telefon telefon düzenini gösterir. 💻 bilgisayar masaüstü düzenini gösterir. ⋯ i̇lgili ekranın belirtilen işlemini çalıştırır. kaydetmeden önce seçimleri kontrol edin.">
  <div class="guide-head"><span class="guide-icon" aria-hidden="true">🔑</span><div><h2>01. Giriş ve genel ekran araçları</h2><small>Genel · 13 açıklamalı işlem / düğme</small></div></div>
  <div class="guide-body"><p class="guide-intro">Güvenlik girişinden sonra kullanıcı/operatör seçin. Giriş tuşu kullanılır; şifreyi yazmak tek başına oturum açmaz.</p>
  <div class="guide-two"><div class="visual-card"><svg class="guide-visual" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" role="img" aria-label="Giriş ve genel ekran araçları için temsili ekran çizimi"><rect x="0" y="0" width="600" height="240" rx="14" fill="#f6f9fe"/><rect x="0" y="0" width="600" height="36" rx="14" fill="#172b45"/><rect x="0" y="26" width="600" height="10" fill="#172b45"/><circle cx="19" cy="18" r="5" fill="#38bdf8"/><circle cx="35" cy="18" r="5" fill="#fbbf24"/><circle cx="51" cy="18" r="5" fill="#86efac"/><text x="71" y="23" font-size="13" font-weight="700" fill="#f8fafc">TPM Makine Bakım V8.0</text><rect x="0" y="36" width="111" height="204" fill="#e3ebf6"/><rect x="12" y="53" width="86" height="11" rx="5" fill="#b8c7d9"/><rect x="12" y="76" width="78" height="9" rx="4" fill="#c4d1df"/><rect x="12" y="98" width="84" height="13" rx="4" fill="#91bff1"/><rect x="12" y="125" width="73" height="9" rx="4" fill="#c4d1df"/><rect x="12" y="145" width="83" height="9" rx="4" fill="#c4d1df"/><text x="130" y="61" font-size="17" font-weight="700" fill="#172b45">Giriş ve genel ekran araçları</text><rect x="136" y="80" width="425" height="121" rx="10" fill="#fff" stroke="#ccd8e6"/><rect x="156" y="104" width="165" height="22" rx="5" fill="#e2e8f0"/><rect x="335" y="104" width="200" height="22" rx="5" fill="#e2e8f0"/><rect x="156" y="138" width="380" height="23" rx="5" fill="#e2e8f0"/><rect x="379" y="169" width="156" height="22" rx="6" fill="#0284c7"/><text x="457" y="184" font-size="10" font-weight="700" text-anchor="middle" fill="white">TPM Bakım Modülüne Gir</text></svg><p>Temsili ekran çizimi · Gerçek fabrika kayıtları veya PLC değerleri kullanılmaz.</p></div>
