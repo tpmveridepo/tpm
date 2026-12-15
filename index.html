@@ -8993,18 +8993,17 @@ function machine(){
  const faults=rows.filter(x=>!x.plan&&!x.activity);
  for(const x of faults){const cause=x.r.durusKodu||x.r.durusNedeni;if(!cause)continue;const k=m.kodu+'|'+cause;if(seen.has(k))repeat.add(m.kodu);seen.set(k,true)}
  const act=rows.filter(z=>z.live),stop=act.some(x=>x.kind==='stop'),half=act.some(x=>x.kind==='half'),qa=act.some(x=>x.r.durum===qaState),repair=act.some(x=>x.r.durum==='Müdahale Ediliyor');
- return {m,rows,total,faults,stop,half,qa,repair,used:rows.length>0,rank:machineRank(m),key:'m'+m.kodu,name:prMachineName(m.kodu),sub:ranks[machineRank(m)]+' · '+dur(total)+(repeat.has(m.kodu)?' · Tekrar':''),bars:rows.flatMap(z=>z.bars)}
+ return {m,rows,total,faults,stop,half,qa,repair,used:rows.length>0,rank:machineRank(m),key:'m'+m.kodu,name:prMachineName(m.kodu),hasStop:rows.some(z=>z.kind==='stop'),sub:(m.bolum||'Diğer')+' · '+ranks[machineRank(m)]+' · '+dur(total)+(repeat.has(m.kodu)?' · Tekrar':''),bars:rows.flatMap(z=>z.bars)}
  }).sort((x,y)=>Number(y.stop)-Number(x.stop)||x.rank-y.rank||y.total-x.total);
- cacheM=all;const shown=all.filter(z=>!stateM||z[stateM]),live=a<=now()&&now()<b+min;
- let html='<div class="wCards">'+[['used','Kayıtlı makine','makine'],...(live?[['stop','Şu an duruşta','stop'],['half','Yarı faal','half'],['qa','Kalite bekliyor','quality'],['repair','Müdahalede','plan']]:[])].map(([k,t,c])=>card(t,all.filter(x=>x[k]).length,c,k)).join('')+card('Toplam duruş',dur(shown.reduce((n,z)=>n+z.total,0)),'stop')+'</div>';
+ cacheM=all;const shown=all.filter(z=>!stateM||z[stateM]),totalShown=shown.reduce((n,z)=>n+z.total,0),live=a<=now()&&now()<b+min;
+ let html='<div class="wCards">'+[['used','Kayıtlı makine','makine'],...(live?[['stop','Şu an duruşta','stop'],['half','Yarı faal','half'],['qa','Kalite bekliyor','quality'],['repair','Müdahalede','plan']]:[])].map(([k,t,c])=>card(t,all.filter(x=>x[k]).length,c,k)).join('')+card('Toplam duruş',dur(totalShown),'stop')+'</div>';
  if(!live&&stateM&&stateM!=='used'){stateM='';return machine()}
  const counts=shown.flatMap(z=>z.rows);
  html+=hint(shown.length+' makine · '+counts.filter(x=>!x.activity&&!x.plan).length+' arıza · '+counts.filter(x=>x.plan).length+' planlı bakım · '+counts.filter(x=>x.activity).length+' otonom bakım / temizlik · Brüt duruş, molalar dahil. Aynı makinede çakışan süreler bir kez sayılır.')+
  legend(['stop','ask','makine','quality','plan','part','service','operatorTask','half','running'])+hint('Gri zemin kayıt dışındaki zamanı, koyu zemin geceyi gösterir. Çalışma PLC ile doğrulanmadı. Tekrar = seçili dönemde aynı duruş kodu birden fazla kez kaydedildi.');
- const active=shown.filter(x=>x.used),empty=shown.filter(x=>!x.used);
- const groups=unique(active.map(x=>x.m.bolum||'Diğer')).map(n=>[n,active.filter(x=>(x.m.bolum||'Diğer')===n)]).sort((x,y)=>active.indexOf(x[1][0])-active.indexOf(y[1][0]));
- html+=groups.map(([name,z],i)=>group(name,z.length+' makine · '+dur(z.reduce((n,v)=>n+v.total,0)),chart(z,a,b),i===0||z.some(x=>x.stop))).join('')||hint('Seçili aralıkta duruş kaydı yok.');
- if(empty.length)html+=group('Duruş kaydı olmayan makineler',String(empty.length),chart(empty,a,b));
+ const active=shown.filter(x=>x.hasStop),empty=shown.filter(x=>!x.hasStop);
+ html+=group('Duruş Kaydı Olan Makineler ('+active.length+')','— Toplam Duruş: '+dur(totalShown),active.length?chart(active,a,b):hint('Seçili aralıkta duruş kaydı yok.'),true);
+ html+=group('Duruş Kaydı Olmayan Makineler ('+empty.length+')','',empty.length?chart(empty,a,b):hint('Bu grupta makine yok.'),!active.length);
  sheets.M=[['Makine','Bölüm','Sınıf','Kayıt','Tür','Başlangıç','Bitiş / kesim','Makine toplamı (dk)'],...shown.flatMap(x=>(x.rows.length?x.rows:[null]).map((v,i)=>[x.name,x.m.bolum,ranks[x.rank],v?.r.id||'',v?(v.activity?v.r.tip:v.plan?'Planlı bakım':'Arıza'):'',time(v?.a),time(v?.b),i?'':Math.round(x.total/min)]))];
  show('wM',html)
 }
