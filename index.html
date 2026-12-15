@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.5">
+    <meta name="tpm-build" content="2026.12.15.6">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -2030,6 +2030,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                         <input id="yonetim-makine-ara" type="search" placeholder="Eski/yeni kod, makine adı, bölüm, kat ara…" style="flex:2;min-width:180px" oninput="renderMakineYonetimTablosu()">
                         <select id="yonetim-makine-durum" style="flex:1;min-width:125px" onchange="renderMakineYonetimTablosu()"><option value="">Aktif + Pasif</option><option value="Aktif">Aktif</option><option value="Pasif">Pasif</option></select>
                         <select aria-label="Bölüm" id="rank-area" onchange="renderMakineYonetimTablosu()"></select>
+<select aria-label="Yıllık bakım kapsamı" id="annualFilter" onchange="renderMakineYonetimTablosu()"><option value="">Yıllık bakım · Tümü</option><option value="yes">İşaretli</option><option value="no">Kapsam dışı</option></select>
 <select aria-label="Sınıf" id="rank-filter" onchange="renderMakineYonetimTablosu()"><option value="">Tüm sınıflar</option></select>
 <span id="yonetim-makine-sayac"  class="card-subtext" style="align-self:center"></span>
                     </div>
@@ -2037,12 +2038,12 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <div id="priority-guide"></div><small>Makine için kaydedilen sınıf bölümden önce gelir. IV Kanül, Montaj bölümünde de B sınıfında başlar. Sınıfı belirlenmemiş diğer makineler C olarak gösterilir.</small></details>
 <div id="bulk-panel" hidden><div class="pMore"><b id="rank-count"></b><select id="rank-next" onchange="rankPreview()"><option value="">Yeni sınıf seçin</option></select>
 <button class="btn btn-primary" id="rank-apply" onclick="applyRank()">Seçilenlere Uygula</button><button class="btn btn-secondary" onclick="renderMakineYonetimTablosu()">Seçimi temizle</button></div><div id="rank-preview"></div></div>
-<p class="card-subtext" style="margin:0 0 10px">Pasif makinelerin yanında <b>Sil</b> bulunur. Silinen makine listeden kalkar; geçmiş arıza/bakım kayıtları ve eski kod bağlantısı korunur. Silme işlemi diğer cihazlarla eşitlenir.</p>
+<p class="card-subtext" style="margin:0 0 10px"><b>Yıllık Bakım</b> işaretini kaldırınca makine yıllık planın tüm periyotlarından çıkar. Kayıtlar saklanır. Pasif makineler için yeni bakım planlanmaz. <span id="scopeInfo" role="status"></span><br>Pasif makinelerin yanında <b>Sil</b> bulunur. Silinen makine listeden kalkar; geçmiş arıza/bakım kayıtları ve eski kod bağlantısı korunur. Silme işlemi diğer cihazlarla eşitlenir.</p>
                     <div class="table-container">
                         <table>
                             <thead>
                                 <tr>
-                                    <th><input type="checkbox" id="rank-all" title="Filtrede görünen tüm makineleri seç" aria-label="Listelenenleri seç" onchange="rankPreview(this)"></th><th>Öncelik / Kritiklik ↓</th><th>Makine Eski Kodu</th>
+                                    <th><input type="checkbox" id="rank-all" title="Filtrede görünen tüm makineleri seç" aria-label="Listelenenleri seç" onchange="rankPreview(this)"></th><th>Öncelik / Kritiklik ↓</th><th style="text-align:center">Yıllık<br>Bakım</th><th>Makine Eski Kodu</th>
                                     <th>Makine Yeni Kodu</th>
                                     <th>Makine Adı</th>
                                     <th>Bölüm</th>
@@ -5290,6 +5291,7 @@ function initYeniArizaForm() {crewLayout();crewDrafts={};
  const row=(h,...cells)=>'<div class="row" style="min-height:'+h+'mm">'+cells.map(c=>'<div>'+c+'</div>').join('')+'</div>';
  const bar=t=>'<h3>'+t+'</h3>',checks=(...a)=>a.map(v=>'<span><i></i>'+v+'</span>').join('');
  const lines=(title,n)=>'<div class="write">'+title+'<br>'+'<div></div>'.repeat(n)+'</div>';
+ const formCodes={ariza:'01',kalite:'02',isg:'03','is-talebi':'04',otonom:'05',temizlik:'06'};
  const sheet=k=>{
  const fault=k==='ariza',act=['otonom','temizlik'].includes(k),qa=k==='kalite',safety=k==='isg';
  let s='<header><b>TPM &nbsp; / &nbsp; V8.0</b><strong>'+titles[k]+'</strong></header>';
@@ -5316,12 +5318,12 @@ function initYeniArizaForm() {crewLayout();crewDrafts={};
  row(17,qa?'Değerlendiren':safety?'Takip sorumlusu':'İşi yapan',qa?'Karar tarihi ve saati':safety?'Hedef tarih':'Başlangıç ve bitiş tarihi / saati');
  }
  s+='<footer>'+checks('TPM’ye aktarıldı')+' &nbsp; &nbsp; Kayıt no ____________________ &nbsp; &nbsp; Aktaran ____________________</footer>';
- return '<section>'+s+'</section>';
+ return '<section>'+s+'<b class="formNo">Form No &nbsp; TPM-FR-'+formCodes[k]+'</b></section>';
  };
  return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>TPM V8.0 — Boş kayıt formu</title><style>
  @page{size:A4 portrait;margin:11mm}
  *{box-sizing:border-box}body{margin:0;color:#132435;font: bold 9pt/1.25 Arial,sans-serif}
- section{break-after:page}section:last-child{break-after:auto}
+ section{position:relative;min-height:271mm;padding-bottom:8mm;break-after:page}.formNo{position:absolute;right:0;bottom:0;font-size:9pt;letter-spacing:.3pt;color:#193951}section:last-child{break-after:auto}
  header{display:flex;justify-content:space-between;align-items:center;border-bottom:2pt solid #193951;padding:1mm 0 3mm}
  strong{font-size:16pt}header b:first-child{font-size:11pt}
  h3{margin:3mm 0 0;padding:1.4mm 2mm;border:1px solid #506374;border-left:5px solid #183c5a;color:#12334e;background:#edf2f6;font-size:10pt}
@@ -5825,7 +5827,7 @@ let teamFinal;
             const list=gorunurMakineler.filter(m=>(!status||m.durum===status)&&
                 (!q||[m.kodu,m.eskiKodu,m.yeniKodu,m.grubu,m.bolum,m.kat].join(' ').toLocaleLowerCase('tr-TR').includes(q)));
             const group=field('rank-area').value,v=field('rank-filter').value;
- return {list:list.filter(m=>(!group||group===m.bolum)&&(!v||machineRank(m)===+v)).sort((a,b)=>machineRank(a)-machineRank(b)||String(a.yeniKodu||a.kodu).localeCompare(b.yeniKodu||b.kodu,'tr',{numeric:true})),total:gorunurMakineler.length};
+ return {list:list.filter(m=>(!field('annualFilter').value||(field('annualFilter').value==='yes')===(m.yillikBakim!==false))&&(!group||group===m.bolum)&&(!v||machineRank(m)===+v)).sort((a,b)=>machineRank(a)-machineRank(b)||String(a.yeniKodu||a.kodu).localeCompare(b.yeniKodu||b.kodu,'tr',{numeric:true})),total:gorunurMakineler.length};
         }
         function renderMakineYonetimTablosu() {rankSetup();
             const {list, total} = tpmMakineYonetimFiltreliListe();
@@ -5834,7 +5836,7 @@ let teamFinal;
             document.getElementById('tbl-yonetim-makineler').innerHTML = list.map(m => `
                 <tr style="${m.durum==='Pasif'?'opacity:.7':''}">
                     
-                    ${machineCells(m)}<td><strong>${escH(m.eskiKodu||'—')}</strong></td>
+                    ${machineCells(m)}<td style="text-align:center"><input style="width:18px;height:18px;accent-color:#096da6;cursor:pointer" type="checkbox" class="annualPick" value="${escH(m.kodu)}" aria-label="${escH(m.yeniKodu||m.kodu)} yıllık bakım" ${m.yillikBakim!==false?'checked':''} ${tpmYpRoleAllowed()?'':'disabled'} onchange="annualToggle(this)"></td><td><strong>${escH(m.eskiKodu||'—')}</strong></td>
                     <td><strong>${escH(m.yeniKodu||'—')}</strong></td>
                     <td>${escH(m.grubu||'-')}</td>
                     <td>${escH(m.bolum||'-')}</td>
@@ -9286,7 +9288,10 @@ ZORUNLU ÇIKTI VE KONTROLLER:
         updateTpmCurrentUser();
       }
     }
-    if (changed.has('TPM_MAKINELER')) MAKINELER = readArray(localStorage.getItem('TPM_MAKINELER'));
+    if (changed.has('TPM_MAKINELER')) {
+ const prior=annualExcluded();MAKINELER=readArray(localStorage.getItem('TPM_MAKINELER'));
+ const current=annualExcluded();if(prior.size!==current.size||[...prior].some(k=>!current.has(k)))annualReset();
+ }
     if (changed.has('TPM_DURUS_KODLARI')) DURUS_KODLARI = readArray(localStorage.getItem('TPM_DURUS_KODLARI'));
     if(changed.has('TPM_DURUS_KODLARI'))v8Catalog();
     if (changed.has('TPM_FABRIKA')) {
@@ -11602,7 +11607,33 @@ async function tpmYpWriteAllowed(){
    return tpmYpAuthor()&&adminOturumAcik();
  }finally{tpmYpPinVerificationBusy=false}
 }
-function tpmYpMachines(){return (Array.isArray(MAKINELER)?MAKINELER:[]).filter(m=>m?.kodu).sort((a,b)=>String(a.bolum||'').localeCompare(String(b.bolum||''),'tr')||String(a.kodu).localeCompare(String(b.kodu),'tr'))}
+function annualExcluded(list=MAKINELER){
+ return new Set(list.filter(m=>m.yillikBakim===false||m.silindi===true).map(m=>m.kodu));
+}
+function annualReset(){
+ const hadDraft=!!tpmYpDraft;
+ tpmYpDraft=null;tpmYpSelected.clear();tpmYpEditCancel();
+ tpmYpFillMachineOptions();
+ if(hadDraft)tpmYpNotify('Makine kapsamı değişti. Taslağı yeniden oluşturun.',true);
+ if(field('page-yillik-bakim').classList.contains('active'))tpmYpRender();
+}
+async function annualToggle(box){
+ const id=box.value,on=box.checked,m=tpmMakineBul(id);
+ box.checked=!on;box.disabled=true;
+ try{
+ if(!m||m.silindi||!await tpmYpWriteAllowed()||!box.isConnected||m!==tpmMakineBul(id))return;
+ const label=m.yeniKodu||m.kodu;
+ const pending=tpmYpRead(TPM_YP_PLAN).filter(r=>r.machine===id&&r.status!=='Tamamlandı');
+ if((pending.length||tpmYpDraft)&&!confirm(label+' · '+(on?'Yıllık plana geri alınsın mı?':'Yıllık plandan çıkarılsın mı?')+' '+pending.length+' tamamlanmamış bakım ve ilgili görevler '+(on?'yeniden görünecek. Tarihleri ve ekip kapasitesini kontrol edin.':'gizlenecek. Kayıtlar silinmeyecek.')+(tpmYpDraft?' Kaydedilmemiş taslak sıfırlanacak.':'')))return;
+ const next=MAKINELER.map(x=>x===m?{...m,yillikBakim:on,updatedAt:Math.max(Date.now(),Number(m.updatedAt||0)+1)}:x);
+ if(!lsSet('TPM_MAKINELER',JSON.stringify(next)))return alert('Yıllık bakım seçimi kaydedilemedi.');
+ MAKINELER=next;box.checked=on;
+ field('scopeInfo').textContent=label+' · '+(on?'İşaretlendi':'Kapsam dışı')+' · Yerel kayıt yapıldı.';
+ if(field('annualFilter').value)renderMakineYonetimTablosu();
+ annualReset();renderGorevlerim();
+ }finally{box.disabled=!tpmYpRoleAllowed()}
+}
+function tpmYpMachines(){return (Array.isArray(MAKINELER)?MAKINELER:[]).filter(m=>m?.kodu&&!m.silindi&&m.yillikBakim!==false).sort((a,b)=>String(a.bolum||'').localeCompare(String(b.bolum||''),'tr')||String(a.kodu).localeCompare(String(b.kodu),'tr'))}
 function tpmYpActiveMachines(){return tpmYpMachines().filter(m=>!['Pasif','Devre Dışı'].includes(m.durum)&&m.aktif!=='Hayır')}
 function tpmYpMachineName(m){return String(m.yeniKodu||m.kodu||'')}
 function tpmYpBand(m){return String(m.bolum||'Diğer')}
@@ -11787,7 +11818,7 @@ function tpmYpDuePeriod(cfg,step){
  return cfg.periods.slice().reverse().find(p=>elapsed%p===0)||shortest;
 }
 function tpmYpCellLabel(r){const date=String(r.date||'');return tpmYpPeriodShort(tpmYpRecordPeriod(r))+' · '+date.slice(8,10)+'.'+date.slice(5,7)}
-function tpmYpGenerate(machines,settings,requests=[]){const cfg=tpmYpNormalizeSettings(settings),end=tpmYpHorizon(cfg);
+function tpmYpGenerate(machines,settings,requests=[]){machines=machines.filter(m=>!m.silindi&&m.yillikBakim!==false);const cfg=tpmYpNormalizeSettings(settings),end=tpmYpHorizon(cfg);
  // Alternate mounting/printing when possible. One M+E pair can only work sequentially.
  const pools=new Map();for(const m of machines){const key=/bask/i.test(tpmYpBand(m))?'Baskı':/montaj/i.test(tpmYpBand(m))?'Montaj':'Diğer';if(!pools.has(key))pools.set(key,[]);pools.get(key).push(m)}
  const keys=[...pools.keys()].sort((a,b)=>({Montaj:0,'Baskı':1,Diğer:2}[a]??3)-({Montaj:0,'Baskı':1,Diğer:2}[b]??3));
@@ -11829,7 +11860,15 @@ function tpmYpGenerate(machines,settings,requests=[]){const cfg=tpmYpNormalizeSe
  tpmYpGenerate.lastUnscheduled=work.filter(w=>w.next<=end).length;
  return rows;
 }
-function tpmYpRows(){return tpmYpRead(TPM_YP_PLAN).filter(r=>r?.id&&r.machine)}
+function tpmYpRows(){const excluded=annualExcluded();return tpmYpRead(TPM_YP_PLAN).filter(r=>r?.id&&r.machine&&!excluded.has(r.machine))}
+// Scope is reversible. Keep excluded rows intact on every save, including bulk approvals.
+function annualPlanJson(rows){
+ const excluded=annualExcluded(),saved=tpmYpRead(TPM_YP_PLAN);
+ const updates=new Map(rows.filter(r=>!excluded.has(r.machine)).map(r=>[r.id,r]));
+ const kept=saved.map(r=>{if(!r||excluded.has(r.machine)||!updates.has(r.id))return r;
+ const item=updates.get(r.id);updates.delete(r.id);return item});
+ return JSON.stringify([...kept,...updates.values()]);
+}
 // Onaylanan YP planı tek kaynak olarak korunur; ayrıca L_PLANLAR/BT görevi üretilmez.
 // Bu yüzden aynı bakım iki kez açılmaz, revizyon ve iptal kişisel listelere yansır.
 function tpmYpAssignees(r){const normalize=n=>String(n||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR');
@@ -11839,7 +11878,7 @@ function tpmYpAssignees(r){const normalize=n=>String(n||'').trim().replace(/\s+/
 function tpmYpAssignedRows(person=window.TPM_ACTIVE_USER){if(!person?.id)return [];
  return tpmYpRows().filter(r=>['Onaylandı','Tamamlandı'].includes(r.status)&&tpmYpAssignees(r).some(p=>String(p.id)===String(person.id))).sort((a,b)=>a.date.localeCompare(b.date)||String(a.machine).localeCompare(String(b.machine)));
 }
-function tpmYpViewRows(){return tpmYpDraft||tpmYpRows()}
+function tpmYpViewRows(){const off=annualExcluded();return tpmYpDraft?tpmYpDraft.filter(r=>!off.has(r.machine)):tpmYpRows()}
 function tpmYpNotify(msg,bad=false){const e=tpmYp$('yp-message');if(e){e.textContent=msg;e.classList.toggle('yp-warning',bad)}}
 function tpmYpFillMachineOptions(){const machines=tpmYpActiveMachines();const opts='<option value="">Makine seçin</option>'+machines.map(m=>'<option value="'+tpmYpEsc(m.kodu)+'">'+tpmYpEsc(tpmYpMachineName(m)+' · '+tpmYpBand(m)+' / '+tpmYpLine(m))+'</option>').join('');
  for(const id of ['yp-request-machine','yp-edit-machine']){const el=tpmYp$(id);if(el){const value=el.value;el.innerHTML=opts;el.value=value}}
@@ -11900,18 +11939,18 @@ function tpmYpOpen(){const viewYear=Number(tpmYp$('yp-year')?.value);tpmYpUiTarg
  tpmYpRefreshHolidayYears(tpmYpHolidayYears());
  const e=tpmYp$('yp-roles');if(e)e.textContent=tpmYpManager()?'✓ Planlama yetkiniz var. Kayıt ve onay sırasında gerekirse PIN sorulur.':tpmYpRoleAllowed()?'⚠ Veri tabanı bağlantısı hazır değil. Planı görüntüleyebilir, kaydetmeden önce bağlantıyı kontrol edebilirsiniz.':'ℹ Planı görüntüleyebilirsiniz. Değişiklik için Bakım Yönetimi yetkisi gerekir.';
  tpmYpRender()}
-function tpmYpPreview(){if(!tpmYpAuthor())return;try{const cfg=tpmYpGetFormCfg();if(cfg.targetYear>2035&&!confirm('2036 ve sonrası Ramazan/Kurban Bayramı günleri Hicrî takvim hesabıyla TAHMİNİ üretilir. Resmî Diyanet takvimini teyit etmeden üretim duruşunu onaylamayın. Yine de taslak oluşturulsun mu?'))return;const rows=tpmYpGenerate(tpmYpActiveMachines(),cfg,tpmYpRead(TPM_YP_REQUEST));tpmYpDraft=rows;tpmYpSelected.clear();const missing=tpmYpGenerate.lastUnscheduled,transitionMissing=tpmYpActiveMachines().length-new Set(rows.filter(r=>r.date.startsWith('2026')).map(r=>r.machine)).size;
+function tpmYpPreview(){if(!tpmYpAuthor())return;if(!tpmYpActiveMachines().length)return tpmYpNotify('Yıllık bakım için işaretli aktif makine yok. Makine envanterini kontrol edin.',true);try{const cfg=tpmYpGetFormCfg();if(cfg.targetYear>2035&&!confirm('2036 ve sonrası Ramazan/Kurban Bayramı günleri Hicrî takvim hesabıyla TAHMİNİ üretilir. Resmî Diyanet takvimini teyit etmeden üretim duruşunu onaylamayın. Yine de taslak oluşturulsun mu?'))return;const rows=tpmYpGenerate(tpmYpActiveMachines(),cfg,tpmYpRead(TPM_YP_REQUEST));tpmYpDraft=rows;tpmYpSelected.clear();const missing=tpmYpGenerate.lastUnscheduled,transitionMissing=tpmYpActiveMachines().length-new Set(rows.filter(r=>r.date.startsWith('2026')).map(r=>r.machine)).size;
  const shortfall=tpmYpGenerate.lastCoverage.missing.map(x=>tpmYpPeriodText(x.period)+' '+x.missing+' eksik çevrim').join('; ');
  tpmYpNotify('2026 geçiş + '+cfg.targetYear+' taslağı: '+rows.length+' bakım. '+(transitionMissing?transitionMissing+' makinenin ilk bakımı 2026 geçiş dönemine sığmadığı için 2027’ye kaydı. ':'')+(missing?missing+' makinenin bir sonraki bakımı '+cfg.targetYear+' sonuna sığmadı. ':'')+(shortfall?'⚠ Ekip kapasitesiyle hedef çevrimlerin bazıları takvime sığmadı: '+shortfall+'. Ekip sayısını, süreleri veya periyotları gözden geçirin. ':'')+'Günlük kontrol dahil edilmedi. Üst bakım alt periyodun yerine geçer. Taslak henüz ortak kayda yazılmadı; önceden kaydedilmiş planlar otomatik değiştirilmez.',!!missing||!!transitionMissing||!!shortfall);tpmYpRender()}catch(e){tpmYpNotify('Plan üretilemedi: '+e.message,true)}}
 async function tpmYpSavePlan(){if(!await tpmYpWriteAllowed())return;if(!tpmYpDraft?.length)return alert('Önce otomatik taslak oluşturun.');
  let cfg;try{cfg=tpmYpGetFormCfg()}catch(e){return alert(e.message)}
  const old=tpmYpRows();if(old.length&&cfg.start!==tpmYpSettings().start)return alert('Mevcut planın başlangıç tarihi değiştirilemez; önce planı dışa aktararak kontrol edin.');
  const key=r=>String(r.machine)+'#'+String(r.cycle)+'#'+tpmYpRecordPeriod(r);const existing=new Set(old.map(key));const ids=new Set(old.map(r=>r.id)),now=Date.now(),actor=window.TPM_ACTIVE_USER?.ad||'Yönetici';
- const added=tpmYpDraft.filter(r=>!existing.has(key(r))&&!ids.has(r.id)).map(r=>({...r,updatedAt:now,createdAt:now,createdBy:actor}));
+ const added=tpmYpViewRows().filter(r=>!existing.has(key(r))&&!ids.has(r.id)).map(r=>({...r,updatedAt:now,createdAt:now,createdBy:actor}));
  if(!added.length){tpmYpDraft=null;tpmYpNotify('Yeni satır yok; mevcut plan kayıtları korundu.');return tpmYpRender()}
  const beforeIssues=new Set(tpmYpPlanConflicts(old,cfg));const newlyBad=tpmYpPlanConflicts([...old,...added],cfg).filter(issue=>!beforeIssues.has(issue));if(newlyBad.length)return alert('Yeni plan mevcut kayıtlarla çakışıyor; otomatik kayıt yapılmadı. Filtreleyip revize edin:\n'+newlyBad.slice(0,7).join('\n'));
  if(!confirm(added.length+' yeni bakım satırı ortak kayda gönderilsin mi? Eski onaylı/düzenlenmiş kayıtlar korunur.'))return;
- try{localStorage.setItem(TPM_YP_SETTINGS,JSON.stringify({...cfg,updatedAt:now}));tpmYpUiTargetYear=null;localStorage.setItem(TPM_YP_PLAN,JSON.stringify([...old,...added]));tpmYpDraft=null;tpmYpSelected.clear();tpmYpNotify(added.length+' yeni plan kaydı senkronizasyon kuyruğuna eklendi. Canlı veri tabanından geri okuma doğrulanana kadar yayın tamamlandı kabul edilmez.');tpmYpRender()}catch(e){tpmYpNotify('Kayıt hatası: '+e.message,true)}
+ try{localStorage.setItem(TPM_YP_SETTINGS,JSON.stringify({...cfg,updatedAt:now}));tpmYpUiTargetYear=null;localStorage.setItem(TPM_YP_PLAN,annualPlanJson([...old,...added]));tpmYpDraft=null;tpmYpSelected.clear();tpmYpNotify(added.length+' yeni plan kaydı senkronizasyon kuyruğuna eklendi. Canlı veri tabanından geri okuma doğrulanana kadar yayın tamamlandı kabul edilmez.');tpmYpRender()}catch(e){tpmYpNotify('Kayıt hatası: '+e.message,true)}
 }
 function tpmYpApprovalPair(){
  const mechanic=tpmYp$('yp-approve-mechanic')?.value.trim()||'',electrician=tpmYp$('yp-approve-electrician')?.value.trim()||'';
@@ -11935,7 +11974,7 @@ async function tpmYpApproveAll(){
  if(!confirm(pending.length+' bakım onaylanıp sorumlu mekanik ve elektrik personellerinin Görevlerim ekranına aktarılsın mı?'))return;
  const now=Date.now(),actor=window.TPM_ACTIVE_USER?.ad||'Bakım Yönetimi',byId=new Map(next.map(r=>[r.id,r]));
  const updated=rows.map(r=>{const n=byId.get(r.id);return n?{...n,status:'Onaylandı',updatedBy:actor,updatedAt:now}:r});
- localStorage.setItem(TPM_YP_PLAN,JSON.stringify(updated));
+ localStorage.setItem(TPM_YP_PLAN,annualPlanJson(updated));
  tpmYpNotify(pending.length+' plan onaylandı; iki sorumlusu tanımlandı ve ortak kayıt eşitleme kuyruğuna aktarıldı. Personel hesabında Görevlerim → Atanmış Planlı Bakımlar bölümünde görünür.');
  tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim();if(typeof btRenderMine==='function')btRenderMine();
 }
@@ -11949,7 +11988,7 @@ async function tpmYpAssignApproved(){
  if(incomplete.length)return alert(incomplete.length+' onaylı bakımın sorumluları tamamlanamadı. Mekanik ve elektrik sorumlusu seçin. Hiçbir kayıt değiştirilmedi.');
  if(!confirm(todo.length+' onaylı plana eksik sorumlular atansın mı? Tamamlanmış işler değiştirilmeyecek.'))return;
  const byId=new Map(next.map(r=>[r.id,r])),now=Date.now(),actor=window.TPM_ACTIVE_USER?.ad||'Bakım Yönetimi';
- localStorage.setItem(TPM_YP_PLAN,JSON.stringify(rows.map(r=>{const n=byId.get(r.id);return n?{...n,updatedAt:now,updatedBy:actor}:r})));
+ localStorage.setItem(TPM_YP_PLAN,annualPlanJson(rows.map(r=>{const n=byId.get(r.id);return n?{...n,updatedAt:now,updatedBy:actor}:r})));
  tpmYpNotify(todo.length+' onaylı bakımın sorumluları atandı; personel Görevlerim listesi ortak veri senkronizasyonundan sonra güncellenecek.');
  tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim();if(typeof btRenderMine==='function')btRenderMine();
 }
@@ -12016,7 +12055,7 @@ async function tpmYpSaveEdit(e){e.preventDefault();if(!await tpmYpWriteAllowed()
  if(![1,3,6,12].includes(updated.period))return alert('Bakım periyodu geçerli değil.');
  for(const field of ['mechanicName','electricianName'])if(updated[field]){const matches=(Array.isArray(PERSONEL)?PERSONEL:[]).filter(p=>p.aktif!=='Hayır'&&String(p.ad||'').trim().toLocaleLowerCase('tr-TR')===updated[field].trim().toLocaleLowerCase('tr-TR'));if(matches.length!==1)return alert(field==='mechanicName'?'Mekanik sorumluyu mevcut personel listesinden seçin.':'Elektrik sorumluyu mevcut personel listesinden seçin.')}
  rows[i]=updated;const conflicts=tpmYpPlanConflicts(rows,tpmYpSettings());if(conflicts.length)return alert('Plan çakışması. Kaydedilmedi:\n'+conflicts.slice(0,7).join('\n'));
- try{tpmYpRecalcSlots(rows,tpmYpSettings(),[r.date,updated.date],new Set([updated.id]))}catch(err){return alert(err.message)}localStorage.setItem(TPM_YP_PLAN,JSON.stringify(rows));tpmYpEditCancel();tpmYpNotify('Bakım satırı düzeltmesi ortak kayıt kuyruğuna gönderildi; sonraki bakım çevrimlerini ayrıca kontrol edin.');tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim()
+ try{tpmYpRecalcSlots(rows,tpmYpSettings(),[r.date,updated.date],new Set([updated.id]))}catch(err){return alert(err.message)}localStorage.setItem(TPM_YP_PLAN,annualPlanJson(rows));tpmYpEditCancel();tpmYpNotify('Bakım satırı düzeltmesi ortak kayıt kuyruğuna gönderildi; sonraki bakım çevrimlerini ayrıca kontrol edin.');tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim()
 }
 function tpmYpBulkSelect(id,on){if(!tpmYpManager())return;if(on)tpmYpSelected.add(id);else tpmYpSelected.delete(id);tpmYpBulkCount()}
 function tpmYpBulkCount(){for(const id of ['yp-bulk-count','yp-selected-summary']){const n=tpmYp$(id);if(n)n.textContent=tpmYpSelected.size+' plan seçili'}}
@@ -12032,7 +12071,7 @@ async function tpmYpBulkApply(){if(!await tpmYpWriteAllowed())return;const shift
  const now=Date.now();const after=before.map(r=>!tpmYpSelected.has(r.id)||r.status==='Tamamlandı'?r:{...r,date:tpmYpAddDays(r.date,shift),duration:hours===null?r.duration:hours,period:period===null?tpmYpRecordPeriod(r):period,status:r.status==='Onaylandı'&&shift!==0?'Taslak':r.status,approvalNeedsRenewal:r.status==='Onaylandı'&&shift!==0,editReason:reason.slice(0,500),updatedAt:now,updatedBy:window.TPM_ACTIVE_USER?.ad||''});
  const oldIssues=new Set(tpmYpPlanConflicts(before,tpmYpSettings())),newIssues=tpmYpPlanConflicts(after,tpmYpSettings()).filter(x=>!oldIssues.has(x));if(newIssues.length)return alert('Toplu revizyon iptal edildi; yeni çakışmalar oluşuyor:\n'+newIssues.slice(0,8).join('\n'));
  if(!confirm(selected.length+' plan toplu revize edilecek; onaylanmış planlar da değişebilir. Devam?'))return;
- try{tpmYpRecalcSlots(after,tpmYpSettings(),[...selected.map(r=>r.date),...after.filter(r=>tpmYpSelected.has(r.id)).map(r=>r.date)],new Set(selected.map(r=>r.id)))}catch(err){return alert(err.message)}localStorage.setItem(TPM_YP_PLAN,JSON.stringify(after));tpmYpSelected.clear();tpmYpNotify(selected.length+' plan toplu revize edilip eşitleme kuyruğuna gönderildi.');tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim()
+ try{tpmYpRecalcSlots(after,tpmYpSettings(),[...selected.map(r=>r.date),...after.filter(r=>tpmYpSelected.has(r.id)).map(r=>r.date)],new Set(selected.map(r=>r.id)))}catch(err){return alert(err.message)}localStorage.setItem(TPM_YP_PLAN,annualPlanJson(after));tpmYpSelected.clear();tpmYpNotify(selected.length+' plan toplu revize edilip eşitleme kuyruğuna gönderildi.');tpmYpRender();if(typeof renderGorevlerim==='function')renderGorevlerim()
 }
 // Takvim kuralı, bakım/talep ile AYNI TABLO içinde yönetilir ve satır bazında ortak veriye eşitlenir.
 function tpmYpDayEdit(date){
@@ -12098,7 +12137,7 @@ async function tpmYpCapacityReflow(){
  const movedCount=changes.filter(x=>x.old.date!==x.updated.date).length;
  const sample=changes.slice(0,10).map(x=>(x.old.machineName||x.old.machine)+': '+tpmYpDisplayDate(x.old.date)+' → '+tpmYpDisplayDate(x.updated.date)).join('\n');
  if(!confirm(selected.length+' satır incelendi. '+changes.length+' değişiklik ('+movedCount+' tarih kayması).\nGünlük kapasite: '+cfg.mechanics+' mekanik + '+cfg.electricians+' elektrik, kişi başı 10 saat.\nOnaylı olup tarihi değişenler TASLAK durumuna döner; tamamlananlar korunur.\n\n'+sample+'\n\nUygula?'))return;
- try{localStorage.setItem(TPM_YP_SETTINGS,JSON.stringify({...cfg,updatedAt:now}));localStorage.setItem(TPM_YP_PLAN,JSON.stringify(planned));tpmYpSelected.clear();tpmYpDraft=null;
+ try{localStorage.setItem(TPM_YP_SETTINGS,JSON.stringify({...cfg,updatedAt:now}));localStorage.setItem(TPM_YP_PLAN,annualPlanJson(planned));tpmYpSelected.clear();tpmYpDraft=null;
   tpmYpNotify('Kapasiteye göre '+changes.length+' satır revize edildi; '+movedCount+' bakımın tarihi değişti. Kaydın veri tabanı eşitlemesi tamamlanana kadar işlem canlıda doğrulanmış sayılmaz.');tpmYpOpen();
  }catch(e){tpmYpNotify('Toplu kapasite revizyonu kaydedilemedi: '+e.message,true)}
 }
@@ -12163,7 +12202,7 @@ function tpmYpExportCSV(){
   ['Dönem',f.year==='all'?'2026–'+(tpmYpUiTargetYear||cfg.targetYear):f.year,'Oluşturulma',new Date().toLocaleString('tr-TR')],
   ['Makine',machines.length,'Bakım',rows.length,'Toplam duruş saat',rows.reduce((s,r)=>s+Number(r.duration||0),0)],
   ['Açıklama','Bir makineye aynı ayda tek bakım; üst periyot alt bakımın yerine geçer. Onaylanan ve iki sorumlusu tanımlanan işler personelin Görevlerim ekranında görünür.'],[],
-  ['TÜM MAKİNELER · YILLIK MATRİS'],
+  ['KAPSAMDAKİ MAKİNELER · YILLIK MATRİS'],
   ['Makine','Bölüm','Hat','Ürün',...months.map(tpmYpFormatMonth),'Bakım adedi','Toplam saat']];
  for(const m of machines){const own=rows.filter(r=>r.machine===m.kodu);
   lines.push([tpmYpMachineName(m),tpmYpBand(m),tpmYpLine(m),tpmYpProduct(m),...months.map(k=>own.filter(r=>r.date.startsWith(k)).map(r=>tpmYpCellLabel(r)+' '+r.status).join(' | ')),own.length,own.reduce((s,r)=>s+Number(r.duration||0),0)]);
