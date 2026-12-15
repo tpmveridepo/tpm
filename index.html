@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.4">
+    <meta name="tpm-build" content="2026.12.15.5">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1264,6 +1264,17 @@ body.tpm-exec-open{overflow:hidden!important}
 #page-yeni-ariza .form-grid .form-group{margin-bottom:0}
 #page-yeni-ariza select{background-color:white}
 #page-yeni-ariza label{font-size:.88rem}
+.paperHead{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.paperHead h2{margin:0 auto 0 0}
+.paperTools,.paperTools span{display:flex;align-items:center;gap:5px}
+.paperTools{flex-wrap:wrap;color:#42576b;font:600 12px system-ui}
+.paperTools span{margin-right:3px}
+.paperTools button,.paperTools select{font:inherit;width:auto;min-width:0;min-height:32px;padding:4px 10px;margin:0;border-radius:7px;background:#eff6ff;border:1px solid #bfd7fa;color:#174a98;cursor:pointer}
+.paperTools button:nth-of-type(2){background:#f6f2ff;color:#6736a7;border-color:#dfcef8}
+.paperTools button:nth-of-type(3){background:#fff8e9;color:#924407;border-color:#f5d597}
+.paperTools select{width:72px!important;min-width:0!important;max-width:72px!important;font-size:12px!important;color:#43566c;background:#fff;border-color:#ccd7e3;padding:4px}
+.paperTools button:hover,.paperTools select:hover{border-color:currentColor}
+@media(max-width:520px){.paperTools{gap:3px}.paperTools button{padding:3px 6px}.paperTools span{margin:0}.paperTools select{width:64px!important;max-width:64px!important}}
 #page-yeni-ariza #op-title{font-size:1.35rem!important}
 #page-yeni-ariza #op-clock{margin:0!important}
 #page-yeni-ariza .form-grid{gap:12px}
@@ -1472,10 +1483,15 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <!-- YENİ ARIZA EKRANI -->
             <div id="page-yeni-ariza" class="page-view">
                 <div class="form-container">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:15px"><h2 id="op-title" style="margin:0 auto 0 0">Yeni Kayıt Aç</h2>
-<button type="button" class="btn btn-primary btn-sm" id="blankSingle" onclick="printBlankA4()" title="Seçili bildirim türünün boş formunu yazdır">Boş A4 Yazdır</button>
-<button type="button" class="btn btn-secondary btn-sm" id="blankAll" onclick="printBlankA4(true)">Tüm Formları Yazdır (6)</button></div>
-                    <form id="form-yeni-ariza">
+                    <div class="paperHead"><h2 id="op-title">Yeni Kayıt Aç</h2>
+<div class="paperTools" role="group" aria-label="Boş A4 form yazdır">
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Boş A4</span>
+<button type="button" title="Boş arıza formu yazdır" onclick="printBlankA4('ariza')">Arıza</button>
+<button type="button" title="Boş kalite formu yazdır" onclick="printBlankA4('kalite')">Kalite</button>
+<button type="button" title="Boş İSG formu yazdır" onclick="printBlankA4('isg')">İSG</button>
+<select aria-label="Diğer boş formları yazdır" title="Diğer formlar" onchange="const k=this.value;this.value='';if(k)printBlankA4(k)"><option value="">Diğer</option><option value="is-talebi">İş Talebi</option><option value="otonom">Otonom Bakım</option><option value="temizlik">Temizlik</option><option value="all">Tüm formlar (6)</option></select>
+</div></div>
+<form id="form-yeni-ariza">
                         <div class="form-group" style="padding:12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe">
                             <label>Bildirim Türü *</label>
                             <select id="op-kayit-turu" onchange="opKayitTuruDegisti()">
@@ -5276,24 +5292,30 @@ function initYeniArizaForm() {crewLayout();crewDrafts={};
  const lines=(title,n)=>'<div class="write">'+title+'<br>'+'<div></div>'.repeat(n)+'</div>';
  const sheet=k=>{
  const fault=k==='ariza',act=['otonom','temizlik'].includes(k),qa=k==='kalite',safety=k==='isg';
- let s='<header><b>TPM &nbsp; / &nbsp; V8.0</b><strong>'+titles[k]+'</strong><b>Form no &nbsp; __________</b></header>';
- s+=bar('01 &nbsp; Kayıt bilgileri')+row(15,act?'Uygulayan personel':fault?'Kullanıcı / Bildiren':'Bildiren personel',(safety||qa?'Tespit':'Başlangıç')+' tarihi ve saati','Vardiya<br>'+checks('A','B','C','Diğer'))+row(15,'Bölüm / Konum','Makine kodu ve adı'+(fault||act?'':' (varsa)'));
+ let s='<header><b>TPM &nbsp; / &nbsp; V8.0</b><strong>'+titles[k]+'</strong></header>';
+ s+=bar('01 &nbsp; '+(act?'Çalışma bilgileri':'Bildirim bilgileri'))+
+ row(17,act?'Uygulayan personel':'Bildiren personel',(safety||qa?'Tespit':k==='is-talebi'?'Talep':'Başlangıç')+' tarihi ve saati','Vardiya')+
+ row(17,'Bölüm / Konum','Makine kodu ve adı'+(fault||act?'':' (varsa)'));
  if(fault){
- s+=row(10,checks('Operatör arıza bildirimi açmadı')+' &nbsp; Bildirmeyen operatör (biliniyorsa) ____________________')+
- bar('02 &nbsp; Arıza ve duruş')+row(15,'Bildirilen problem','Duruş kategorisi','Duruş nedeni')+
- row(10,checks('Faal','Yarı faal &nbsp; _____ %','Faaliyet dışı'))+lines('Arıza açıklaması',2)+
- row(10,checks('Açık','Müdahale ediliyor','Parça bekliyor','Servis bekliyor','Kalite onayı bekliyor','Kapatıldı'));
+ s+=bar('02 &nbsp; Arıza ve duruş')+row(11,'Makine durumu &nbsp; '+checks('Faal','Yarı faal','Faaliyet dışı'))+
+ lines('Arıza belirtisi / Operatörün gözlemi',3)+
+ bar('03 &nbsp; Bakım müdahalesi')+
+ row(15,'Müdahale eden personel','Başlangıç tarihi ve saati','Bitiş tarihi ve saati')+row(11,'','','')+row(11,'','','')+
+ lines('Tespit edilen neden ve yapılan işlem',3)+
+ row(17,'Değişen parça ve adet (varsa)','Bekleme nedeni ve saat aralığı (varsa)')+
+ row(17,'Makinenin yeniden çalışma tarihi ve saati','Arızanın kapanış tarihi ve saati');
  }else if(act){
- s+=bar('02 &nbsp; Faaliyet')+row(16,titles[k]+' türü','Bitiş tarihi ve saati')+row(16,'Makine durdu mu?<br>'+checks('Evet','Hayır'),'Duruş başlangıcı ve bitişi (varsa)')+lines('Çalışılan bölge ve yapılan işlem',4);
+ s+=bar('02 &nbsp; '+titles[k]+' ayrıntıları')+row(17,titles[k]+' türü','Bitiş tarihi ve saati')+row(17,'Makine durdu mu?<br>'+checks('Evet','Hayır'),'Duruş başlangıcı ve bitişi (varsa)')+lines('Çalışılan bölge ve yapılan işlem',5)+bar('03 &nbsp; Kontrol')+lines('Tespit edilen eksikler ve sonraki işlem',4)+row(17,'Diğer katılımcılar (varsa)','Kontrol eden');
  }else{
- s+=bar('02 &nbsp; Bildirim ayrıntıları')+(qa?row(16,'Ürün kodu (varsa)','Ürün adı (varsa)'):safety?row(16,'Tehlike / Risk kaynağı','Etkilenebilecek kişiler veya alan'):row(16,'İş talebi konusu','İstenen tamamlanma tarihi'))+
- lines(qa?'Hata açıklaması':safety?'Risk veya olay açıklaması':'İşin açıklaması',4)+row(16,'Önem','Öncelik','Sorumlu personel');
+ s+=bar('02 &nbsp; '+(qa?'Ürün ve hata bilgileri':safety?'Tehlike ve risk':'Talep ayrıntıları'))+
+ (qa?row(18,'Ürün kodu (varsa)','Ürün adı (varsa)'):safety?row(18,'Tehlike kaynağı','Etkilenebilecek kişiler veya alan'):row(18,'İş talebi konusu','İstenen tamamlanma tarihi'))+
+ lines(qa?'Gözlenen hata':safety?'Tehlike veya olay açıklaması':'İstenen iş',5)+
+ bar('03 &nbsp; '+(qa?'Kalite değerlendirmesi':safety?'Önlem ve takip':'Yapılan çalışma'))+
+ lines(qa?'Alınan önlem':safety?'Alınan ilk önlem':'Yapılan işlem',3)+
+ lines(qa?'Kalite kararı':safety?'Yapılması gereken işlem':'Sonuç ve kalan işler',3)+
+ row(17,qa?'Değerlendiren':safety?'Takip sorumlusu':'İşi yapan',qa?'Karar tarihi ve saati':safety?'Hedef tarih':'Başlangıç ve bitiş tarihi / saati');
  }
- s+=bar('03 &nbsp; '+(fault?'Müdahale ve vardiya devri':act?'Çalışma kaydı':'Takip ve yapılan işlem'))+
- row(14,'Personel adı ve soyadı','Fiilî başlangıç tarihi / saati','Fiilî bitiş tarihi / saati')+row(10,'','','')+row(10,'','','')+row(10,'','','');
- if(fault)s+=row(14,'Bekleme nedeni ve saat aralığı','Makine yeniden çalıştı (tarih / saat)','Arıza kapanış tarihi / saati')+row(22,'Arıza şekli / Kök neden','Yapılan işlem / Tekrarı önleme')+row(14,'Değişen parça / Adet','Parça bedeli (TL)','Servis bedeli (TL)');
- else s+=lines(act?'Tespit edilen eksikler ve sonraki işlem':qa?'Alınan önlem ve kalite kararı':safety?'Alınan önlem ve İSG değerlendirmesi':'Yapılan işlem ve sonuç',3)+row(15,act?'Kontrol eden':'Durum / Onaylayan','Tamamlanma tarihi ve saati');
- s+=bar('04 &nbsp; Programa aktarım')+row(15,'Aktaran personel / İmza','Aktarım tarihi ve saati','TPM kayıt numarası')+'<footer>Her kayıt için ayrı form kullanın. Programa girişte olayın gerçek tarih ve saatini yazın. Aktarımdan sonra kayıt numarasını ekleyin.</footer>';
+ s+='<footer>'+checks('TPM’ye aktarıldı')+' &nbsp; &nbsp; Kayıt no ____________________ &nbsp; &nbsp; Aktaran ____________________</footer>';
  return '<section>'+s+'</section>';
  };
  return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>TPM V8.0 — Boş kayıt formu</title><style>
@@ -5307,12 +5329,12 @@ function initYeniArizaForm() {crewLayout();crewDrafts={};
  .row{display:flex;align-items:stretch}.row>div{flex:1;padding:1.6mm 2mm}.row>div+div{border-left:1px solid #718291}
  span{font:normal 8.6pt Arial,sans-serif;white-space:nowrap;margin-right:2.8mm;display:inline-block;margin-top:1mm}
  i{display:inline-block;width:3.3mm;height:3.3mm;border:1px solid black;vertical-align:middle;margin-right:1mm}
- .write{padding:1.5mm 2mm 0}.write div{height:8mm}.write div+div{border-top:1px dotted #718291}
- footer{padding-top:2mm;font:normal 8pt/1.4 Arial,sans-serif}
+ .write{padding:1.5mm 2mm 0}.write div{height:10mm}.write div+div{border-top:1px dotted #718291}
+ footer{margin-top:4mm;border-top:1pt solid #193951;padding-top:2mm;font:normal 9pt/1.4 Arial,sans-serif}
  </style><body>`+Object.keys(titles).filter(k=>k===key||key==='all').map(sheet).join('')+'</body></html>';
 }
-function printBlankA4(all=false){
- const doc=blankA4Doc(all?'all':document.getElementById('op-kayit-turu').value);
+function printBlankA4(key){
+ const doc=blankA4Doc(key);
  let frame=document.getElementById('blankA4Frame');
  if(!frame){
  frame=document.createElement('iframe');frame.id='blankA4Frame';frame.title='Boş A4 formu';frame.tabIndex=-1;
