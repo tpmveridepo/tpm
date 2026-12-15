@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.14.7">
+    <meta name="tpm-build" content="2026.12.15.1">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1363,6 +1363,47 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 #crew-dialog label{display:block;margin:6px 0}
 #crew-dialog .btn{white-space:normal}
 #crew-dialog #crew-log-body p{padding:7px;background:#f2f6fb;margin:4px 0}
+#pr,#prDetail{color:#142d4b;font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+#pr{margin:22px 0;container-type:inline-size}
+#pr [hidden]{display:none!important}
+#prDetail{margin:auto;padding:20px;border:none;border-radius:15px;width:min(94vw,880px);max-height:84dvh}
+#prDetail::backdrop{background:#0a254f85}
+.prLine,.prFilters,.prTabs{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:10px;justify-content:space-between}
+.prLine h2{margin-right:auto;font-size:23px}
+#pr small{font-size:13px;color:#536782}
+#pr button,#pr select,#pr input,#prDetail button{font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #cedaea;padding:9px 11px;border-radius:8px;min-width:0;max-width:100%;width:auto}
+#pr button:hover,#prDetail button:hover{border-color:#2174cc;background:#eff7ff}
+#pr .prTabs button,.prFilters select,.prFilters button{flex:1 1 110px}
+#pr .prTabs button{font-weight:600;flex-basis:85px}
+#pr button[aria-pressed=true]{background:#075fcf;color:white;border-color:#075fcf}
+#prExtra{width:100%}
+#pr .prRange,#pr .prNote{background:#e0efff;color:#144676;padding:10px 14px;border-radius:10px}
+#pr .prRange button,#pr .prNote button{color:#0051a8;background:transparent;border:0;padding:2px;font-weight:bold}
+#pr .prNote{background:#fff3d4;color:#81430b}
+.prTiles,.prPanels{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-bottom:12px}
+#pr .prTiles button,#pr .prBox,#pr details{border:1px solid #d5e1ee;background:white;border-radius:12px;text-align:left;padding:14px;box-shadow:0 2px 4px #14395d06;min-width:0}
+#pr .prTiles button:first-child{border-left:5px solid #086ce0}
+.prTiles strong{display:block;font-size:clamp(21px,3cqw,31px);margin:4px 0}
+#pr .prTiles button:hover,#pr button.prRow:hover{background:#eef6ff}
+.prBox{margin-bottom:12px}
+.prBox h3{font-size:18px;margin-bottom:10px}
+#pr button.prBand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;background:#edf5ff;border:0;text-align:left;margin:6px 0;font-weight:bold}
+#pr button.prBand.day{background:#fff7e8}
+.prBand span{margin-left:auto}
+#pr .prRow,.prRow{display:grid;width:100%;grid-template-columns:1.5fr 1.1fr 1fr .9fr;align-items:center;text-align:left;gap:8px;padding:10px 7px;border:0;border-bottom:1px solid #e3ebf4;border-radius:0}
+#pr .prHead{color:#546782;font-size:13px;background:#f6f8fb}
+.prPanels{grid-template-columns:1fr 1fr;align-items:start}
+#pr summary{cursor:pointer;font-weight:700;color:#174976}
+#pr details[open]{grid-column:1/-1}
+#pr details[open] summary{margin-bottom:10px}
+#pr .prBar{display:grid;grid-template-columns:100px 1fr 120px;align-items:center;gap:6px;width:100%;text-align:left;padding:3px;border-color:transparent}
+.prBar i{height:9px;background:#1676dd;display:block;border-radius:6px}
+.prBar i+i{margin-top:3px;background:#6957c5}
+#prDetail article{padding:12px 0;border-bottom:1px solid #d6e4f0}
+@container(max-width:690px){.prTiles,.prPanels{grid-template-columns:1fr;gap:6px}#pr .prTiles button{padding:10px}.prTiles strong{float:right;margin:0 0 0 8px}.prTiles small{display:block}#pr .prRow{grid-template-columns:1fr 1fr}#pr .prHead{display:none}#pr .prBar{grid-template-columns:70px 1fr 90px}#pr .prBand{gap:6px}#pr .prTabs button{flex-basis:75px;padding:7px 4px}}
+@container(max-width:690px){#pr .prFilters select,#pr .prFilters button{flex-basis:44%;padding:9px 4px}#pr .prLine h2{flex-basis:100%}#pr .prLine small{font-size:12px}#pr .prLine button{font-size:13px}#pr .prTabs button{flex-basis:21%}}
+@container(max-width:355px){#pr .prFilters select{flex-basis:100%}}
+@media print{body.prPrinting>*:not(#prPrint){display:none!important}body.prPrinting,body.prPrinting #prPrint{display:block!important;overflow:visible!important;height:auto!important;width:100%!important;background:white!important;color:black!important}#prPrint *{white-space:normal;overflow-wrap:anywhere}#prPrint table{width:100%;table-layout:fixed;font-size:11px}#prPrint tr{break-inside:avoid}#prPrint td{border-bottom:1px solid #ccc;padding:6px}}
 .faultHeading strong{font-size:18px;color:#075985}
 .faultHeading .pTag{font-size:11px;padding:2px 7px;font-weight:600;line-height:1.45;border-radius:5px}
 .faultName{grid-column:1/-1;font-size:16px;line-height:1.32;font-weight:700;color:#142844;white-space:normal;overflow-wrap:anywhere}
@@ -1386,65 +1427,20 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <details id="panel-kalite" class="pPanel" style="--tone:#7e22ce" ><summary>Açık Kalite Bildirimleri <span id="count-kalite"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('kalite');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-kalite-liste"></div><div class="pMore" id="more-kalite"></div></details>
 <details id="panel-is" class="pPanel" style="--tone:#0369a1" ><summary>Açık İş Talepleri <span id="count-is"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('is');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-is-liste"></div><div class="pMore" id="more-is"></div></details>
 <details id="panel-activity" class="pPanel" style="--tone:#0f766e" ><summary>Otonom Bakım ve Temizlik · Bugün <span id="count-activity"></span></summary><div id="v8-summary"></div><div class="pGrid " id="activity-list"></div><div class="pMore" id="more-activity"></div></details>
-<!-- Üst Günlük Kartlar -->
-                <div class="grid-5">
-                    <div class="card">
-                        <div class="card-title">Açık Arıza</div>
-                        <div class="card-value" id="dash-acik-ariza">0</div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Kapatılan Arıza (Aktif Vardiya)</div>
-                        <div class="card-value" id="dash-kapatilan-ariza">0</div>
-                        <div class="card-subtext" id="dash-kapatilan-ariza-sub">Gündüz: 0 · Gece: 0</div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Bugünkü Duruş</div>
-                        <div class="card-value" id="dash-bugun-durus">0 dk</div><div class="card-subtext" id="dash-bugun-durus-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Gündüz Vardiyası (Bugün)</div>
-                        <div class="card-value" id="dash-gunduz-ariza">0</div><div class="card-subtext" id="dash-gunduz-ariza-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Gece Vardiyası (Bugün)</div>
-                        <div class="card-value" id="dash-gece-ariza">0</div><div class="card-subtext" id="dash-gece-ariza-sub"></div>
-                    </div>
-                </div>
+<section id="pr" aria-label="Pratik Raporlar">
+<div class="prLine"><h2>Pratik Raporlar</h2><small id="prClock"></small><button onclick="prPrint()">PDF / Yazdır</button><button onclick="prExport()">Excel için CSV ↓</button></div>
+<div class="prTabs" id="prTabs"></div>
+<div class="prLine" id="prDates" hidden><label>İlk üretim günü <input type="date" id="prFrom"></label><label>Son üretim günü <input type="date" id="prTo"></label><button onclick="prSelect('custom')">Uygula</button></div>
+<div class="prFilters" onchange="renderDashStats()">
+<select aria-label="Vardiya" id="prShift"><option value="">Tüm vardiyalar</option><option value="0">Gündüz</option><option value="1">Gece</option></select>
+<select id="prDept" aria-label="Bölüm"></select><select id="prMachine" aria-label="Makine"></select>
+<select id="prCompare" aria-label="Karşılaştırma"><option value="">Karşılaştır</option><option value="prev">Önceki dönem</option><option value="year">Geçen yıl</option></select>
+<button onclick="field('prExtra').hidden=!field('prExtra').hidden">Diğer filtreler ⌄</button>
+<div id="prExtra" class="prLine" hidden><select id="prRank" aria-label="Kritiklik"></select><select id="prCat" aria-label="Kategori"></select><button onclick="prClear()">Filtreleri temizle</button></div></div>
+<div id="prBody"></div></section>
+<dialog id="prDetail"><div class="prLine"><h3 id="prTitle"></h3><button onclick="field('prDetail').close()">Kapat ×</button></div><div id="prList"></div></dialog>
 
-                <!-- Alt Analiz Kartları -->
-                <div class="grid-6">
-                    <div class="card">
-                        <div class="card-title">Haftalık Duruş</div>
-                        <div class="card-value" id="dash-haftalik-sure">0 dk</div><div class="card-subtext" id="dash-haftalik-sure-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Haftalık Adet</div>
-                        <div class="card-value" id="dash-haftalik-adet">0</div><div class="card-subtext" id="dash-haftalik-adet-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Aylık Duruş</div>
-                        <div class="card-value" id="dash-aylik-sure">0 dk</div><div class="card-subtext" id="dash-aylik-sure-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Aylık Adet</div>
-                        <div class="card-value" id="dash-aylik-adet">0</div><div class="card-subtext" id="dash-aylik-adet-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">En Uzun Duruş (Kapatılan)</div>
-                        <div class="card-value" style="font-size: 1rem;" id="dash-en-uzun-makine">-</div><div class="card-subtext" id="dash-en-uzun-makine-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">En Sık Arıza (Kapatılan)</div>
-                        <div class="card-value" style="font-size: 1rem;" id="dash-en-sik-makine">-</div><div class="card-subtext" id="dash-en-sik-makine-sub"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">Ort. Fiilî Müdahaleye Kadar</div>
-                        <div class="card-value" style="font-size: 1rem;" id="dash-ort-mudahale">-</div>
-                        <div class="card-subtext">Arıza açılışından müdahaleye</div>
-                    </div>
-                </div>
-
-                <!-- Tablolar -->
+<!-- Tablolar -->
                 <details class="pPanel"><summary>Açık Arızalar · Ayrıntılı tablo <span id="open-total"></span></summary>
                 <div class="table-container">
                     <table>
@@ -3935,7 +3931,7 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         }
 
         function ortMudahaleDk() {
-            const v = ARIZA_KAYITLARI.filter(technical).map(r => mudahaleDk(r)).filter(x => x !== null);
+            const v = ARIZA_KAYITLARI.filter(r=>technical(r)&&!prInvalid(r)).map(r => mudahaleDk(r)).filter(x => x !== null);
             if(!v.length) return null;
             return Math.round(v.reduce((a, b) => a + b, 0) / v.length);
         }
@@ -4698,18 +4694,8 @@ const st=document.getElementById('it-istatistik');if(st){const counts={};isg.fil
         function renderDashboard() {
             // Açık olanlar
             const aciklar = ARIZA_KAYITLARI.filter(r => r.durum !== 'Kapatıldı');
-            // Açık arızalar tüm geçmişten devreder; kapananlar yalnızca aktif vardiyada sayılır.
-            // Gece vardiyasının 00:00 sonrasındaki kapanışları, önceki gün başlayan vardiyaya aittir.
-            const kapatilanlar = ARIZA_KAYITLARI.filter(r => r.durum === 'Kapatıldı');
-            const vardiyaKapanis = dashboardKapananVardiyaSayim(kapatilanlar.filter(technical), new Date());
-
-            document.getElementById('dash-acik-ariza').innerText = aciklar.filter(technical).length;
-            document.getElementById('dash-kapatilan-ariza').innerText = vardiyaKapanis.aktif;
-            const kapanisAlt = document.getElementById('dash-kapatilan-ariza-sub');
-            if(kapanisAlt) kapanisAlt.textContent = vardiyaKapanis.gunEtiketi + ' · Gündüz: ' + vardiyaKapanis.gunduz + ' · Gece: ' + vardiyaKapanis.gece + ' · Aktif: ' + vardiyaKapanis.aktifVardiya;
-            const omd = ortMudahaleDk();
-            document.getElementById('dash-ort-mudahale').innerText = omd === null ? '-' : fmtDk(omd);
-            renderDashStats();
+            
+renderDashStats();
 
             // Kırmızı Alan: En uzun süredir bekleyen makineler (Azalan sırada)
             v8Dash();
@@ -7015,71 +7001,231 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
         function setT(id, v) { const e = document.getElementById(id); if(e) e.innerText = v; }
         function sumDk(l) { return l.reduce((a, r) => a + gecenDk(r), 0); }
 
-        function renderDashStats() {
-            const now = new Date(), today = dkey(now), ws = weekStart(now), ms = new Date(now.getFullYear(), now.getMonth(), 1);
-            const all = ARIZA_KAYITLARI;
-            const todayStart = new Date(now.getFullYear(),now.getMonth(),now.getDate());
-            const tomorrow = new Date(todayStart);tomorrow.setDate(tomorrow.getDate()+1);
-            const gun = all.filter(r => (r.baslangic || '').slice(0, 10) === today);
-            const hf = all.filter(r => new Date(r.baslangic) >= ws), ay = all.filter(r => new Date(r.baslangic) >= ms);
-            const cfg=getShiftCfg(),dayStart=new Date(todayStart);dayStart.setMinutes(hm2min(cfg.gunduz[0]));
-            const dayEnd=new Date(todayStart);dayEnd.setMinutes(hm2min(cfg.gunduz[1]));
-            // Makine durmuşsa yalnızca başka bir duruşla örtüşmeyen ek dakikaları dahil et.
-            const tasks=itKayitlari().filter(x=>v8Task(x)&&x.makineDurdu&&new Date(x.kapatmaTarihi||Date.now())>ms.getTime()-7*86400000);
-            function taskMinutes(from,to){
-                const byMachine=new Map();
-                let added=0;
-                for(const x of tasks){
-                    const a=Math.max(+from,+new Date(x.tarih)),b=Math.min(+to,+new Date(x.kapatmaTarihi||Date.now()));
-                    if(!(b>a))continue;
-                    if(!byMachine.has(x.makine)){
-                        byMachine.set(x.makine,all.filter(r=>r.makineKodu===x.makine).map(r=>[tpmSafeTime(r.baslangic),tpmMachineReturnTime(r)??(r.durum==='Kapatıldı'?tpmSafeTime(r.bitis):+now)]).filter(([s,e])=>s!=null&&e>s&&e>+from&&s<+to));
-                    }
-                    const occupied=byMachine.get(x.makine);
-                    let pieces=[[a,b]];
-                    for(const [s,e] of occupied)pieces=pieces.flatMap(([u,v])=>e<=u||s>=v?[[u,v]]:[[u,s],[e,v]].filter(([q,z])=>z>q));
-                    added+=pieces.reduce((n,[u,v])=>n+v-u,0);occupied.push([a,b]);
-                }
-                return Math.round(added/60000);
-            }
-            const elapsed=(from,to)=>tpmWindowTotalDk(all,from,to)+taskMinutes(from,to);
-            const totalDay=elapsed(todayStart,tomorrow);
-            const dayMinutes=elapsed(dayStart,dayEnd);
-            const nightMinutes=elapsed(todayStart,dayStart)+elapsed(dayEnd,tomorrow);
-            const weekMinutes=elapsed(ws,now),monthMinutes=elapsed(ms,now);
-            const gd=gun.filter(r=>/gündüz/i.test(r.vardiya||'')),gc=gun.filter(r=>/gece/i.test(r.vardiya||''));
+        const prModes={day:'Günlük',week:'Haftalık',m1:'1 Aylık',m3:'3 Aylık',m6:'6 Aylık',year:'Yıllık',custom:'Özel tarih'};
+let prMode='day',prGroups=[],prCSV=[],prSnapshot;
+function prDate(t,days=0,months=0){
+ const d=new Date(t),n=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);
+ d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())+days);return +d;
+}
+function prStart(t){
+ const d=new Date(t);d.setHours(0,hm2min(getShiftCfg().gunduz[0]),0,0);return d>t?prDate(d,-1):+d;
+}
+function prNight(t){const d=new Date(t);d.setHours(0,hm2min(getShiftCfg().gece[0]),0,0);return +d}
+function prLabel(t){return fmtD(dkey(new Date(t)))+' '+formatDateTimeLocal(new Date(t)).slice(11,16)}
+function prRange(now,mode){
+ const day=prStart(now),d=new Date(day),months=mode==='year'?12:+mode.slice(1)||0;
+ let a=day,b=prDate(day,1);
+ if(mode==='week'){a=prDate(day,-((d.getDay()+6)%7));b=prDate(a,7)}
+ if(months){d.setDate(1);if(mode==='year')d.setMonth(0);else d.setMonth(d.getMonth()+1-months);a=+d;b=prDate(a,0,months)}
+ if(mode==='custom'){
+ const date=id=>Date.parse(valueOfField(id)+'T'+getShiftCfg().gunduz[0]);
+ a=date('prFrom');b=prDate(date('prTo'),1);
+ if(!(b>a)||a>day||b>prDate(day,1)||b-a>3660*86400000)throw Error('Geçerli bir tarih aralığı seçin. En fazla 10 yıl ve son gün olarak en geç bugünkü üretim gününü seçebilirsiniz.');
+ }
+ const days=Math.round((b-a)/86400000),year=valueOfField('prCompare')==='year';
+ const back=t=>year?prDate(t,0,-12):months?prDate(t,0,-months):prDate(t,-days);
+ const stop=Math.min(b,now),prevA=back(a),prevB=stop===b?back(b):Math.min(back(b),prevA+stop-a);
+ return {a,b,stop,prevA,prevB,days};
+}
+function prWindows(a,b,shift){
+ const out=[];
+ for(let t=a;t<b;t=prDate(t,1)){
+ const n=prNight(t),end=prDate(t,1);
+ for(const [i,start,finish] of [[0,t,n],[1,n,end]])if((!shift||+shift===i)&&start<b)out.push({i,t,start,end:Math.min(b,finish)});
+ }return out;
+}
+function prInvalid(r){
+ const a=tpmSafeTime(r.baslangic),b=tpmSafeTime(r.bitis),c=tpmSafeTime(r.fiiliMudahaleBaslangic),d=tpmSafeTime(r.fiiliMudahaleBitis),u=tpmSafeTime(r.ustlenmeZamani),m=tpmSafeTime(r.makineDonusZamani);
+ if(r.fiiliMudahaleBaslangic&&!c||r.fiiliMudahaleBitis&&!d||d&&!c)return 'Geçersiz müdahale zamanı';
+ if(!a||a>Date.now()||r.durum==='Kapatıldı'&&!b)return 'Başlangıç veya kapanış geçersiz';
+ if([b,c,d,u,m].some(x=>x&&(x<a||x>Date.now())))return 'Kayıt aralığı dışında saat';
+ if(b&&c&&c>b)return 'Müdahale saati kapanıştan sonra';
+ if(b&&[d,u,m].some(x=>x>b)||c&&u&&c<u||d&&c&&d<c)return 'İşlem sırası hatalı';
+ return '';
+}
+function prCollect(now){
+ const machines=new Map(MAKINELER.map(m=>[m.kodu,m])),dept=valueOfField('prDept'),code=valueOfField('prMachine'),rank=valueOfField('prRank'),category=valueOfField('prCat');
+ const accept=(k,cat,bolum)=>{const m=machines.get(k);return (!dept||dept===(m?.bolum||bolum))&&(!code||code===k)&&(!rank||rank===ranks[machineRank(m)])&&(!category||cat===category)};
+ const out=[];
+ for(const r of ARIZA_KAYITLARI){
+ const k=r.makineKodu;if(!accept(k,kategoriOf(r),r.bolum))continue;
+ const a=tpmSafeTime(r.baslangic),closed=r.durum==='Kapatıldı',b=closed?tpmSafeTime(r.bitis):Infinity,back=tpmMachineReturnTime(r);
+ out.push({r,k,a,b,stop:Math.min(now,back??b??0),tech:technical(r),err:prInvalid(r),kind:r.durusNedeni||'Arıza',mola:isMola(r)});
+ }
+ for(const r of itKayitlari())if(v8Task(r)&&r.makineDurdu&&accept(r.makine,r.tip)){
+ const a=tpmSafeTime(r.tarih),b=tpmSafeTime(r.kapatmaTarihi)??(crewClosed(r)?0:Infinity);
+ out.push({r,k:r.makine,a,b,stop:Math.min(b,now),kind:r.tip,err:!a||b<a?'Faaliyet zamanı geçersiz':''});
+ }
+ return out;
+}
+function prSum(rows,windows){
+ const totals=new Map(),items=new Map(),newFault=[],closed=[],open=[],response=[],repair=[],cost=[],waits=new Map(),series=[];
+ let mins=0;
+ const last=windows.at(-1)?.end;
+ for(const w of windows){
+ const {start,end}=w,used=new Map();let sum=0;
+ for(const x of rows){
+ if(!x.a||x.a>=end||x.b==null||x.b<start)continue;
+ const r=x.r,opened=x.a>=start,done=x.b>=start&&x.b<end,active=x.b>=last&&end===last;
+ if(x.tech){
+ if(opened){newFault.push(x);if(!x.err&&mudahaleDk(r)!=null)response.push({...x,value:mudahaleDk(r)})}
+ if(done){closed.push(x);if(!x.err&&ruleFor(r).mttr)repair.push({...x,value:Math.max(0,gecenDk(r)-waitMinutes(r))})}
+ if(active)open.push(x);
+ }
+ if(done&&maliyetOf(r)>0)cost.push({...x,value:maliyetOf(r)});
+ let u=Math.max(start,x.a),v=Math.min(end,x.stop);
+ if(v<=u)continue;
+ let pieces=[[u,v]];
+ for(const [l,h] of used.get(x.k)||[])pieces=pieces.flatMap(([a,b])=>l>=b||h<=a?[[a,b]]:[[a,l],[h,b]].filter(([s,e])=>e>s));
+ if(!used.has(x.k))used.set(x.k,[]);
+ used.get(x.k).push([u,v]);
+ const n=pieces.reduce((s,[l,h])=>s+netDk(new Date(l),new Date(h),x.mola),0);
+ sum+=n;
+ if(n||items.has(x))items.set(x,(items.get(x)||0)+n);
+ if(n)totals.set(x.k,(totals.get(x.k)||0)+n);
+ const addWait=(name,val)=>{if(!val)return;if(!waits.has(name))waits.set(name,[]);waits.get(name).push({...x,value:val})};
+ if(r.kategori==='Kalite Bekleme'||r.kayip?.ref==='C04')addWait('Kalite',n);
+ else for(const p of r.beklemeler||[]){
+ const l=Math.max(u,Date.parse(p.bas)),h=Math.min(v,Date.parse(p.son));
+ if(h>l)addWait(({E04:'Bakım',E05:'Yedek parça',E06:'Dış servis'})[p.ref]||p.neden||'Diğer',netDk(new Date(l),new Date(h),false))}
+ }
+ mins+=sum;series.push({...w,sum});
+ }
+ const list=[...items].map(([x,value])=>({...x,value})).sort((a,b)=>b.value-a.value);
+ return {mins,list,totals,windows,newFault,closed,open,response,repair,cost,waits,series};
+}
+function prSelect(mode){prMode=mode;field('prDates').hidden=mode!=='custom';renderDashStats()}
+function prClear(){field('prFrom').dataset.ready='';field('prExtra').hidden=true;for(const id of ['prShift','prDept','prRank','prCat','prMachine','prCompare'])field(id).value='';prSelect('day')}
+function prPrevious(){
+ const now=Date.now(),step=prMode==='custom'&&valueOfField('prShift')&&prSnapshot?.range.days===1,d=step?prSnapshot.range.a:prStart(now),night=step?valueOfField('prShift')==='1':now>=prNight(d),dt=dkey(new Date(night?d:prDate(d,-1)));
+ field('prFrom').value=field('prTo').value=dt;field('prShift').value=night?'0':'1';prSelect('custom')
+}
+function prMachineName(k){const m=tpmMakineBul(k);return [m?.yeniKodu||k,m?.grubu].filter(Boolean).join(' · ')}
+function prLink(title,list,html,cls='',money=false){
+ const id=prGroups.push({title,list,money})-1;return '<button class="'+cls+'" onclick="prOpen('+id+')">'+html+'</button>';
+}
+function prOpen(i){
+ const {title,list,money}=prGroups[i];field('prTitle').textContent=title;
+ field('prList').innerHTML=list.map(({r,k,a,b,kind,value,err})=>'<article><b>'+escH(prMachineName(k))+'</b> · '+escH(kind)+' · '+escH(r.id)+'<br>Başlangıç '+(a?prLabel(a):'—')+' · Kapanış '+(b&&isFinite(b)?prLabel(b):'—')+(r.makineDonusZamani?' · Makine dönüşü '+escH(fmtDT(r.makineDonusZamani)):'')+(value!=null?'<br><b>'+(money?fmtTL(value)+' TL':fmtDk(value))+'</b>':'')+(err?'<br>⚠ '+escH(err):'')+(r.makineKodu&&tpmTekArizaIslemYetkisi(r)?' <button data-id="'+escH(r.id)+'" onclick="field(\'prDetail\').close();tpmTekArizaDuzenle(this.dataset.id)">Kaydı incele</button>':'')+'</article>').join('')||'Bu seçimde kayıt yok.';
+ field('prDetail').showModal();field('prDetail').scrollTop=0;
+}
+function prExport(){if(prCSV.length)indirMetin('Pratik-Raporlar-'+dkey(new Date())+'.csv',csvMetni(prCSV))}
 
-            setT('dash-bugun-durus',totalDay+' dk');
-            setT('dash-bugun-durus-sub',(totalDay/60).toFixed(2)+' saat · '+gun.filter(technical).length+' teknik arıza');
-            setT('dash-gunduz-ariza',dayMinutes+' dk');
-            setT('dash-gunduz-ariza-sub',(dayMinutes/60).toFixed(2)+' saat · '+gd.length+' gündüz başlayan');
-            setT('dash-gece-ariza',nightMinutes+' dk');
-            setT('dash-gece-ariza-sub',(nightMinutes/60).toFixed(2)+' saat · '+gc.length+' gece başlayan');
-            setT('dash-haftalik-sure',weekMinutes+' dk');
-            setT('dash-haftalik-sure-sub',(weekMinutes/60).toFixed(2)+' saat');
-            setT('dash-haftalik-adet',hf.filter(technical).length);
-            setT('dash-haftalik-adet-sub','Dönem içi duruş: '+dkSaat(weekMinutes));
-            setT('dash-aylik-sure',monthMinutes+' dk');
-            setT('dash-aylik-sure-sub',(monthMinutes/60).toFixed(2)+' saat');
-            setT('dash-aylik-adet',ay.filter(technical).length);
-            setT('dash-aylik-adet-sub','Dönem içi duruş: '+dkSaat(monthMinutes));
+function prPrint(){
+ if(!prCSV.length)return;
+ const box=document.createElement('section');box.id='prPrint';
+ box.innerHTML='<h2>TPM · Pratik Raporlar</h2>'+prCSV.slice(0,prCSV.findIndex(x=>x[0]==='Gösterge')).map(row=>'<p>'+row.map(escH).join(' · ')+'</p>').join('')+'<table>'+prCSV.slice(prCSV.findIndex(x=>x[0]==='Gösterge')).map(row=>'<tr>'+row.map(v=>'<td>'+escH(v)+'</td>').join('')+'</tr>').join('')+'</table>';
+ document.body.appendChild(box);document.body.classList.add('prPrinting');
+ try{window.print()}finally{document.body.classList.remove('prPrinting');box.remove()}
+}
+function prOptions(id,label,values){
+ const el=field(id),old=el.value,stamp=JSON.stringify(values);
+ if(el.dataset.options===stamp)return;
+ el.dataset.options=stamp;el.replaceChildren(new Option(label,''),...values.map(([v,t])=>new Option(t,v)));el.value=values.some(x=>x[0]===old)?old:'';
+}
+function prTrend(s,range,rows,prev){
+ const group=range.days<=31?'day':range.days<=100?'week':'month';
+ function series(data){
+ const bins=new Map();
+ for(const w of data.series){
+ const day=new Date(w.t),key=group==='month'?dkey(day).slice(0,7):group==='week'?dkey(new Date(prDate(data.windows[0].t,7*Math.floor((w.t-data.windows[0].t)/604800000)))):dkey(day);
+ if(!bins.has(key))bins.set(key,{key,total:[0,0],windows:[]});
+ const g=bins.get(key);g.total[w.i]+=w.sum;g.windows.push(w)
+ }return [...bins.values()]
+ }
+ const arr=series(s),before=prev?series(prev):[];
+ prSnapshot.bins=arr;const peak=Math.max(1,...arr.concat(before).flatMap(o=>o.total.concat(o.total[0]+o.total[1])));
+ return '<div class="prBox"><h3>'+({day:'Günlük',week:'Haftalık',month:'Aylık'})[group]+' duruş eğilimi</h3><small>🔵 '+(prev?'Seçilen dönem　🟣 Karşılaştırılan dönem':'Gündüz　🟣 Gece')+' · Süreler makine toplamıdır.</small>'+arr.map((g,i)=>{
+ const label=group==='month'?g.key:fmtD(g.key).slice(0,5)+(group==='week'?' – '+fmtD(dkey(new Date(g.windows.at(-1).t))).slice(0,5):''),val=g.total[0]+g.total[1],old=before[i]?.total.reduce((a,b)=>a+b,0);
+ const pair=prev?[val,old]:g.total;
+ return '<button class="prBar" onclick="prTrendDetail('+i+')"><b>'+label+'</b><span>'+pair.map(v=>'<i style="width:'+((v||0)*100/peak)+'%"></i>').join('')+'</span><span>'+fmtDk(val)+(prev?'<br><small>'+(old==null?'—':fmtDk(old))+'</small>':'')+'</span></button>';
+ }).join('')+'</div>';
+ 
+}
+function prTrendDetail(i){
+ const {rows,bins}=prSnapshot,g=bins[i];
+ prGroups.push({title:'Duruş · '+g.key,list:prSum(rows,g.windows).list});prOpen(prGroups.length-1)
+}
+function renderDashStats(){
+ const host=field('prBody'),now=Date.now(),cfg=getShiftCfg();
+ const expanded=new Set([...host.querySelectorAll('details[open]')].map(d=>d.id));
+ const unique=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(x=>[x,x]);
+ prOptions('prDept','Tüm bölümler',unique(MAKINELER.map(m=>m.bolum)));
+ prOptions('prMachine','Tüm makineler',MAKINELER.filter(m=>!valueOfField('prDept')||m.bolum===valueOfField('prDept')).map(m=>[m.kodu,prMachineName(m.kodu)]).sort((a,b)=>a[1].localeCompare(b[1],'tr')));
+ prOptions('prRank','Tüm kritiklikler',ranks.map((v,i)=>[v,rankLabel(i)]));
+ prOptions('prCat','Tüm kategoriler',unique([...ARIZA_KAYITLARI.map(kategoriOf),...Object.values(v8Tasks)]));
+ if(!field('prFrom').dataset.ready){field('prFrom').dataset.ready='1';field('prFrom').value=field('prTo').value=dkey(new Date(prStart(now)))}
+ field('prClock').textContent='Güncellendi · '+prLabel(now);
+ field('prTabs').innerHTML=Object.entries(prModes).map(([k,v])=>'<button aria-pressed="'+(k===prMode)+'" onclick="prSelect(\''+k+'\')">'+v+'</button>').join('');
+ prGroups=[];prCSV=[];
+ let range;try{range=prRange(now,prMode)}catch(err){host.textContent=err.message;return}
+ const {a,b,stop,prevA,prevB}=range,shift=valueOfField('prShift'),cmp=valueOfField('prCompare'),rows=prCollect(now),windows=prWindows(a,stop,shift),s=prSum(rows,windows);
+ const hasHistory=rows.some(x=>x.a&&x.a<=prevA&&!x.err)&&prevB>prevA&&prWindows(prevA,prevB,shift).length>0,prev=cmp&&hasHistory?prSum(rows,prWindows(prevA,prevB,shift)):null;
+ prSnapshot={s,rows,range,prev};
+ const period=prLabel(a)+' → '+prLabel(b),empty='Yetersiz veri';
+ let html='<div class="prLine prRange"><b>'+ (range.days===1?'Üretim günü':'Üretim dönemi')+' · '+period+'</b><button onclick="prPrevious()">Önceki vardiyayı gör ↗</button></div>';
+ const tile=(title,n,sub,list)=>prLink(title,list,'<span style="float:right">↗</span><b>'+title+'</b><strong>'+n+'</strong><small>'+sub+'</small>');
+ const carried=s.open.filter(x=>!s.newFault.includes(x)).length;
+ if(windows.length)html+='<div class="prTiles">'+tile('Toplam makine duruşu',fmtDk(s.mins),s.totals.size+' makinenin toplamı · Net süre',s.list)+tile(windows.at(-1).end===now?'Açık arıza':'Dönem sonunda açık arıza',s.open.length,carried+' devreden · '+(s.open.length-carried)+' yeni',s.open)+tile('Kapatılan arıza',s.closed.length,'Dönemde açılan '+s.newFault.length+' arıza',s.closed)+'</div>';
+ else html+='<div class="prBox">Seçilen vardiya henüz başlamadı.</div>';
+ const header=(...labels)=>'<div class="prRow prHead">'+labels.map(l=>'<b>'+l+'</b>').join('')+'</div>';
+ const line=(title,list,values,money=false)=>prLink(title,list,values.map(v=>'<span>'+escH(v)+'</span>').join(''),'prRow',money);
+ const sum=l=>l.reduce((v,x)=>v+x.value,0),mean=l=>l.length?sum(l)/l.length:null;
+ const metrics=z=>{
+ const workers=z.windows.reduce((n,w)=>n+netDk(new Date(w.start),new Date(w.end),false),0);
+ const machines=MAKINELER.filter(m=>m.durum==='Aktif'&&(!valueOfField('prDept')||m.bolum===valueOfField('prDept'))&&(!valueOfField('prRank')||ranks[machineRank(m)]===valueOfField('prRank'))&&(!valueOfField('prMachine')||m.kodu===valueOfField('prMachine')));
+ const failures=z.newFault.filter(x=>ruleFor(x.r).mtbf&&!x.err);
+ return [
+ ['Toplam duruş',z.mins,z.list],['Yeni arıza',z.newFault.length,z.newFault,'count'],['Kapatılan',z.closed.length,z.closed,'count'],
+ ['İlk müdahaleye kadar',mean(z.response),z.response],['MTTR',mean(z.repair),z.repair],
+ ['MTBF (tahmini)',failures.length&&machines.length&&!valueOfField('prCat')?Math.max(0,workers*machines.length-z.mins)/failures.length:null,failures],
+ ['Kayıtlı maliyet',z.cost.length?sum(z.cost):null,z.cost,'money']];
+ };
+ const fmt=(n,type)=>n==null?empty:type==='money'?fmtTL(n)+' TL':type==='count'?String(n):fmtDk(n);
+ const curr=metrics(s),old=prev?metrics(prev):[];
+ const diff=(v,p)=>v==null||p==null?'—':p===0?(v===0?'%0':'İlk değer'):((v-p)>0?'+':'')+((v-p)*100/p).toLocaleString('tr-TR',{maximumFractionDigits:1})+'%';
+ if(cmp){
+ html+='<div class="prBox"><h3>'+field('prCompare').selectedOptions[0].textContent+' · '+prLabel(prevA)+' → '+prLabel(prevB)+'</h3>';
+ html+=!prev?'Yetersiz veri · Seçilen filtrelerle karşılaştırma dönemini kapsayan geçmiş bulunamadı.':header('Gösterge','Seçilen dönem','Karşılaştırma','Değişim')+curr.map(([name,n,list,type],i)=>line(name,list,[name,fmt(n,type),fmt(old[i][1],type),diff(n,old[i][1])],type==='money')).join('');
+ html+='</div>';
+ }
+ if(range.days>1&&windows.length)html+=prTrend(s,range,rows,prev);
+ html+='<div class="prBox"><h3>Vardiya özeti</h3>';
+ for(const i of [0,1]){
+ if(shift&&+shift!==i)continue;
+ const title=(i?'☾ Gece  ':'☀ Gündüz  ')+(i?cfg.gece:cfg.gunduz).join(' – '),ww=windows.filter(w=>w.i===i),z=prSum(rows,ww);
+ const status=!ww.length?'Henüz başlamadı':range.days===1&&stop< (i?b:prNight(a))?'Devam ediyor':'';
+ html+=prLink(title,z.list,title+' <small>'+status+'</small><span>'+(ww.length?fmtDk(z.mins)+' ›':'')+'</span>','prBand '+(i?'':'day'));
+ if(!ww.length)continue;
+ const machines=[...z.totals].sort((a,b)=>b[1]-a[1]);
+ html+='<small>'+z.newFault.length+' yeni arıza · '+z.closed.length+' kapanış · '+machines.length+' makinede duruş</small>';
+ if(machines.length)html+=header('Makine',range.days===1?status?'Durum':'Vardiya sonunda':'Duruş kaydı','Net duruş','Başlangıç')+machines.slice(0,5).map(([k,n])=>{
+ const list=z.list.filter(x=>x.k===k),x=list[0],end=ww.at(-1).end;
+ return line(prMachineName(k),list,[prMachineName(k),list.length>1||range.days>1?list.length+' kayıt':x.b<end?'Kapatıldı':x.stop<end?'Devrede':end<now?'Açık':x.r.durum,fmtDk(n),list.length>1?'Ayrıntılar ›':x.a<ww[0].start?'Devreden ›':prLabel(x.a)+' ›']);
+ }).join('');
+ if(machines.length>5)html+=prLink(title,z.list,'Tümünü gör ('+machines.length+') ›');
+ }
+ html+='</div>';
+ const errors=rows.filter(x=>x.err),missing=s.newFault.filter(x=>!x.err&&mudahaleDk(x.r)==null);
+ if(errors.length)html+='<div class="prLine prNote">⚠ Geçmiş veri kontrolü · '+errors.length+' kayıt · '+escH(tpmMakineBul(errors[0].k)?.yeniKodu||errors[0].k)+' · '+escH(errors[0].err)+prLink('Tarih kontrolü',errors,'İncele ›')+'</div>';
+ const panel=(id,title,body)=>'<details id="'+id+'" '+(expanded.has(id)?'open':'')+'><summary>'+title+'</summary>'+body+'</details>';
+ const ranking=(title,list,mode)=>{
+ const g=new Map();for(const x of list){if(!g.has(x.k))g.set(x.k,[]);g.get(x.k).push(x)}
+ const val=l=>mode==='count'?l.length:sum(l);
+ const order=[...g].sort((a,b)=>val(b[1])-val(a[1]));
+ return '<h4>'+title+'</h4>'+(order.length?order.slice(0,5).map(([k,l])=>line(prMachineName(k),l,[prMachineName(k),rankLabel(machineRank(tpmMakineBul(k))),fmt(val(l),mode),'İncele ›'],mode==='money')).join('')+(order.length>5?prLink(title,order.flatMap(x=>x[1]),'Tüm kayıtlar ›','',mode==='money'):''):empty);
+ };
+ const wait=[...s.waits].map(([name,l])=>line(name,l,[name,l.length+' aralık',fmtDk(sum(l)),'Detay ›'])).join('');
+ html+='<div class="prPanels">'+panel('prStats','Süreler ve bakım maliyeti',curr.map(([name,n,l,type])=>line(name,l,[name,fmt(n,type),l.length+' kayıt','Detay ›'],type==='money')).join('')+
+ '<small>İlk müdahale, açılıştan fiilî başlangıca kadar geçen süredir. MTTR kapanan teknik arızaların kayıtlı beklemeler hariç ortalama net duruşudur. MTBF, aktif makinelerin vardiya süresinden duruşlar çıkarılarak tahmin edilir. Kategori seçiliyken hesaplanmaz. Eksik ve geçersiz müdahale saatleri ortalamaya katılmaz. Maliyet, dönem içinde kapatılan kayıtlardaki girilmiş tutarları kapsar.</small>')+
+ panel('prWait','Bekleme süreleri',wait||'Bu dönemde süresi kaydedilmiş bekleme yok.')+
+ panel('prRankList','Makine sıralaması',ranking('Toplam duruş',s.list)+ranking('Arıza sayısı',s.newFault,'count')+ranking('Maliyet',s.cost,'money'))+
+ panel('prData','Veri kontrolü',prLink('Eksik başlangıç',missing,'Fiilî başlangıcı eksik · '+missing.length)+' '+prLink('Tarih kontrolü',errors,'Geçmiş tarih hatası · '+errors.length))+'</div>';
+ host.innerHTML=html;
+ prCSV=[['Pratik Raporlar',period,prLabel(now)],['Hesaplanan aralık',prLabel(a),prLabel(stop)],...(cmp?[["Karşılaştırılan aralık",prLabel(prevA),prLabel(prevB)]]:[]),['Filtreler',...['prShift','prDept','prMachine','prRank','prCat','prCompare'].map(id=>field(id).selectedOptions[0]?.textContent)],['Gösterge','Seçili dönem',cmp?'Karşılaştırma':''],...curr.map(([name,n,l,type],i)=>[name,fmt(n,type),prev?fmt(old[i][1],type):cmp?empty:'']),['Vardiya','Başlangıç','Bitiş','Net dakika'],...s.series.map(w=>[w.i?'Gece':'Gündüz',prLabel(w.start),prLabel(w.end),w.sum]),['Kayıt','Makine','Neden','Dakika'],...s.list.map(x=>[x.r.id,prMachineName(x.k),x.kind,x.value])];
+}
 
-            const kap = all.filter(r => technical(r)&&r.durum === 'Kapatıldı');
-            if(!kap.length) {
-                ['dash-en-uzun-makine', 'dash-en-sik-makine'].forEach(i => { setT(i, '-'); setT(i + '-sub', 'Kapatılmış arıza yok'); });
-                return;
-            }
-            const m = kap.reduce((a, b) => gecenDk(b) > gecenDk(a) ? b : a);
-            setT('dash-en-uzun-makine', tpmMakineKayitEtiketi(m.makineKodu));
-            setT('dash-en-uzun-makine-sub', dkSaat(gecenDk(m)) + ' · ' + m.durusNedeni);
-            const g = {};
-            kap.forEach(r => { const x = g[r.makineKodu] = g[r.makineKodu] || { n: 0, dk: 0 }; x.n++; x.dk += gecenDk(r); });
-            const k = Object.keys(g).sort((a, b) => g[b].n - g[a].n || g[b].dk - g[a].dk)[0];
-            setT('dash-en-sik-makine', k);
-            setT('dash-en-sik-makine-sub', g[k].n + ' arıza · ' + dkSaat(g[k].dk));
-        }
-
-        // ===== TPM BAKIM RAPORLAMA =====
+// ===== TPM BAKIM RAPORLAMA =====
         // cost = { arz: arıza maliyeti, pm: PM maliyeti, gec: geç bildirim adedi, gecDk: toplam gecikme dk, kayit: dönemdeki toplam kayıt }
         function veriBaslangic() {
             let m = null;
