@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.7">
+    <meta name="tpm-build" content="2026.12.15.8">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -8521,6 +8521,7 @@ function pgWeekCopy(){
 }
 function rangeForPgWeek(key){const mon=pgDayFromKey(key),end=pgPlusDays(mon,6);return pgDayKey(mon)+' – '+pgDayKey(end)}
 function pgWeekValidate(){
+ let noLeave=0;
  const problems=[],warnings=[],people=pgWeekPeople();
  if(!pgWeekWorkingKey||!pgWeekWorking)return {problems:['Önce hafta seçiniz.'],warnings};
  if(!people.length)problems.push('Aktif bakım personeli bulunamadı. Boş vardiya planı kaydedilemez.');
@@ -8528,6 +8529,7 @@ function pgWeekValidate(){
   const days=pgWeekWorking[p.id];
   if(!Array.isArray(days)||days.length!==7||days.some(k=>!pgWeekChoices.includes(k))){problems.push(p.ad+': yedi gün için geçerli vardiya girilmeli.');continue;}
   const shifts=days.filter(k=>!['izinli','disi'].includes(k)).length;
+  if(shifts===7)noLeave++;
   if(shifts===7)warnings.push(p.ad+': yedi günün tamamında çalışma görünüyor.');
   if(pgIsIntern(p)){
    if(days[3]!=='izinli')warnings.push(p.ad+': stajyerin normal perşembe izni değiştirilmiş.');
@@ -8538,13 +8540,23 @@ function pgWeekValidate(){
    if(days.slice(0,5).some(k=>k!=='memur')||days.slice(5).some(k=>k!=='izinli'))warnings.push(p.ad+': sabit 07:30 / 17:00 çalışma düzeni dışında atama var.');
   }
  }
- return {problems,warnings};
+ return {problems,warnings,noLeave};
 }
 function pgWeekShowValidation(){
  const el=document.getElementById('pg-week-validation');if(!el)return;
- const v=pgWeekValidate();
- const lines=[...v.problems.map(t=>'⛔ '+t),...v.warnings.map(t=>'⚠ '+t)];
- el.innerHTML=lines.length?'<div style="padding:10px;border:1px solid #fcd34d;background:#fffbeb;border-radius:8px"><b>Vardiya kontrolü</b><div>'+lines.map(t=>'<div>'+escH(t)+'</div>').join('')+'</div></div>':'<div style="color:#166534;font-size:12px">✓ Seçili hafta: eksik veya olağandışı atama kontrolünde sorun görünmüyor.</div>';
+ const {problems,warnings,noLeave=0}=pgWeekValidate();
+ const lines=[...problems.map(t=>'⛔ '+t),...warnings.map(t=>'⚠ '+t)];
+ el.hidden=!lines.length;
+ if(el.hidden){el.replaceChildren();return}
+ const label=problems.length?'⛔ Vardiya kontrolü · '+problems.length+' hata'+(warnings.length?' · '+warnings.length+' uyarı':''):
+  noLeave?'⚠️ '+noLeave+' personelin haftalık izin günü tanımlanmamış.'+(warnings.length>noLeave?' + '+(warnings.length-noLeave)+' diğer uyarı':''):
+  '⚠️ Vardiya kontrolü · '+warnings.length+' uyarı';
+ const expanded=el.querySelector('details')?.open&&el.dataset.week===String(pgWeekWorkingKey);
+ el.dataset.week=String(pgWeekWorkingKey);
+ el.innerHTML='<details '+(expanded?'open':'')+' style="padding:9px 12px;border:1px solid #fcd34d;background:#fffbeb;color:#78350f;border-radius:8px;font-size:13px"><summary style="cursor:pointer;font-weight:600">'+escH(label)+' <span style="display:inline-block;text-decoration:underline;margin-left:6px"></span></summary><div style="margin-top:8px;line-height:1.6">'+lines.map(t=>'<div>'+escH(t)+'</div>').join('')+'</div></details>';
+ const details=el.querySelector('details');
+ const update=()=>{details.querySelector('summary span').textContent=details.open?'Detayları Gizle':'Detayları Göster'};
+ details.ontoggle=update;update();
 }
 function pgWeekSave(publish){
  if(!pgShiftManagementAllowed())return alert('Yönetici yetkisi gerekiyor.');
@@ -9002,8 +9014,8 @@ function machine(){
  html+=hint(shown.length+' makine · '+counts.filter(x=>!x.activity&&!x.plan).length+' arıza · '+counts.filter(x=>x.plan).length+' planlı bakım · '+counts.filter(x=>x.activity).length+' otonom bakım / temizlik · Brüt duruş, molalar dahil. Aynı makinede çakışan süreler bir kez sayılır.')+
  legend(['stop','ask','makine','quality','plan','part','service','operatorTask','half','running'])+hint('Gri zemin kayıt dışındaki zamanı, koyu zemin geceyi gösterir. Çalışma PLC ile doğrulanmadı. Tekrar = seçili dönemde aynı duruş kodu birden fazla kez kaydedildi.');
  const active=shown.filter(x=>x.hasStop),empty=shown.filter(x=>!x.hasStop);
- html+=group('Duruş Kaydı Olan Makineler ('+active.length+')','— Toplam Duruş: '+dur(totalShown),active.length?chart(active,a,b):hint('Seçili aralıkta duruş kaydı yok.'),true);
- html+=group('Duruş Kaydı Olmayan Makineler ('+empty.length+')','',empty.length?chart(empty,a,b):hint('Bu grupta makine yok.'),!active.length);
+ html+=group('🔴 Duruş Kaydı Olan Makineler ('+active.length+')',' — Toplam Duruş: '+dur(totalShown),active.length?chart(active,a,b):hint('Seçili aralıkta duruş kaydı yok.'),true);
+ html+=group('🟢 Duruş Kaydı Olmayan Makineler ('+empty.length+')','',empty.length?chart(empty,a,b):hint('Bu grupta makine yok.'),!active.length);
  sheets.M=[['Makine','Bölüm','Sınıf','Kayıt','Tür','Başlangıç','Bitiş / kesim','Makine toplamı (dk)'],...shown.flatMap(x=>(x.rows.length?x.rows:[null]).map((v,i)=>[x.name,x.m.bolum,ranks[x.rank],v?.r.id||'',v?(v.activity?v.r.tip:v.plan?'Planlı bakım':'Arıza'):'',time(v?.a),time(v?.b),i?'':Math.round(x.total/min)]))];
  show('wM',html)
 }
