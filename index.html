@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.8">
+    <meta name="tpm-build" content="2026.12.15.9">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1177,6 +1177,25 @@ button.wName{cursor:pointer}.wName small,.wTable small{display:block;font-weight
 .wWarn{background:#fff5d9;border-radius:8px;color:#85460a;padding:9px;font-size:13px}
 @media(max-width:740px){.wView .wFilters>*{flex:1 1 42%;min-width:0}.wTab button,.wTools button{padding:7px;font-size:12px}.wView .wChart{display:none}.wMini{display:grid;padding:6px;gap:5px}.wMini button{text-align:left;white-space:normal}.wGroup summary span{display:block;margin:4px 0}.wCards{grid-template-columns:1fr 1fr}.wCard{padding:9px}.wTable td:first-child{position:sticky;left:0;background:white}.wHead h2{font-size:18px}}
 
+</style><style id="calStyle">#page-l-plan [hidden]{display:none!important}
+#page-l-plan>div:first-child{flex-wrap:wrap;gap:9px}
+#calBar,#calDialog{background:white;padding:16px;border-radius:12px;border:1px solid #dbe4ed;color:#173654;margin-bottom:10px}
+#calDialog{width:min(460px,94vw);margin:auto;line-height:1.7;overflow-wrap:anywhere;padding:22px}
+#calDialog p{margin:10px 0}#calDialog::backdrop{background:#10283d77}
+.calFlex,#calStats{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#calBar .calFlex :is(button,input,select){padding:8px 11px;border:1px solid #d6e1ea;border-radius:7px;background:#f7fafc;color:#254365;font:600 13px system-ui;width:auto;max-width:100%;margin:0}
+#calBar .calFlex select{flex:1 1 145px;min-width:0}
+#calBar button{cursor:pointer}#calBar .calFlex button:is([aria-pressed=true],:hover){background:#03699d;color:white}
+#calStats{margin:12px 0;font:12px system-ui;color:#94440d}#calStats span{padding:5px 9px;border-radius:15px}
+#calPanel{overflow:auto;border:1px solid #dae4ef;border-radius:9px}
+.calTable{width:100%;min-width:780px;table-layout:fixed;border-collapse:collapse}
+.calTable :is(td,th){padding:6px;white-space:normal;overflow-wrap:anywhere;border:1px solid #e1e9f1;font-size:12px;vertical-align:top;height:50px;color:#244361}
+.calTable th{background:#eff5fa;height:auto;text-align:left}.calTable tbody th{position:sticky;left:0;background:#f7fafc}
+.calTable .calNow{background:#e0f2fe;box-shadow:inset 0 3px #0284c7}
+.calChip{display:block;font:12px/1.45 system-ui;padding:6px;width:100%;text-align:left;border:none;border-left:3px solid;border-radius:6px;cursor:pointer;margin:3px 0;white-space:normal;overflow-wrap:anywhere}
+.calChip:hover{outline:1px solid}
+.cs0{background:#e0efff;color:#154e94}.cs1{background:#ffedd5;color:#983c0b}.cs2{background:#ffe4e6;color:#a31333}.cs3{background:#d1fae5;color:#056043}
+@media(max-width:650px){#calBar{padding:8px}#calBar .calFlex select{flex-basis:42%}}
 </style></head>
 <body>
 <div id="tpm-login-gate">
@@ -1862,11 +1881,16 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
             <!-- BAKIM TAKVİMİ (L-PLAN) -->
             <div id="page-l-plan" class="page-view">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3>Makine Bazlı Planlı Bakım Takvimi (L-Plan)</h3>
+                    <h3>Planlı Bakım Takvimi</h3>
                     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary tpm-exec-launch" onclick="tpmExecOpen()" title="Canlı Supabase verilerinden tüm bakım planı ve görevleri PDF / toplu rapor olarak hazırla">📊 Üst Yönetim Toplu Rapor</button><button class="btn btn-primary" onclick="openLPlanModal()">+ Yeni Bakım Planı Ekle</button></div>
                 </div>
 
-                <div class="table-container">
+                <section id="calBar" onchange="renderLPlanListesi()">
+<div class="calFlex"><div id="calTabs" class="calFlex"></div><button style="margin-left:auto" onclick="calPrint()">A4 yatay çıktı</button></div>
+<div class="calFlex" style="margin:12px 0"><select id="cf0" aria-label="Bölüm"></select><select id="cf1" aria-label="Personel"></select><select id="cf2" aria-label="Makine"></select><select id="cf3" aria-label="Periyot"></select><button onclick="this.parentNode.querySelectorAll('select').forEach(e=>e.value='');renderLPlanListesi()">Sıfırla</button></div>
+<div class="calFlex"><b id="calTitle"></b><div class="calFlex" id="calPeriod"><button aria-label="Önceki" onclick="calNav(-1)">‹</button><input type="date" id="calDate" data-tpm-calendar="1" aria-label="Takvim tarihi"><button aria-label="Sonraki" onclick="calNav(1)">›</button><button onclick="calNav(0)">Bugün</button></div><small style="margin-left:auto">YP · Yıllık plan &nbsp; LP · L-Plan</small></div>
+<div id="calStats"></div><div id="calPanel"></div></section><dialog id="calDialog"></dialog>
+<div id="calList" class="table-container" hidden>
                     <table>
                         <thead>
                             <tr>
@@ -6595,32 +6619,139 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
             const planHost=document.getElementById('gm-lplan'),isgHost=document.getElementById('gm-isg');
             if(!planHost||!isgHost)return;
             if(!own){planHost.innerHTML='<tr><td colspan="6">Önce personel seçerek giriş yapın.</td></tr>';isgHost.innerHTML='<tr><td colspan="6">Personel girişi gerekli.</td></tr>';return;}
-            const annual=(typeof tpmYpAssignedRows==='function'?tpmYpAssignedRows(window.TPM_ACTIVE_USER):[]).filter(r=>!(Array.isArray(L_PLANLAR)?L_PLANLAR:[]).some(p=>p.atananPersonel===own&&String(p.makineKodu||'')===String(r.machine)&&String(p.tarih||'').slice(0,10)===r.date));
+ const annual=tpmYpAssignedRows(window.TPM_ACTIVE_USER);
             const plans=L_PLANLAR.filter(p=>p.atananPersonel===own||p.crew?.parts?.some(z=>z.person===own&&!z.end)).sort((a,b)=>(a.durum==='Tamamlandı')-(b.durum==='Tamamlandı')||String(a.tarih||'').localeCompare(String(b.tarih||'')));
             const tasks=itKayitlari().filter(j=>j.ustlenen===own||j.crew?.parts.some(z=>z.person===own&&!z.end)).sort((a,b)=>(a.durum==='Kapatıldı')-(b.durum==='Kapatıldı')||new Date(b.tarih||0)-new Date(a.tarih||0));
             const faults=ARIZA_KAYITLARI.filter(r=>r.bakimci===own||r.crew?.parts.some(p=>!p.end&&p.person===own));
  mineBase=[...plans,...annual,...tasks,...faults];
  field('myFaults').innerHTML= faults.some(mineMatch)?'<div class="card"><h3>Arızalarım</h3>'+faults.filter(mineMatch).map(r=>'<div class="vLine"><b>'+escH(prMachineName(r.makineKodu))+'</b> '+escH(r.durum)+' '+islemButonlari(r)+'</div>').join('')+'</div>':'';
- planHost.innerHTML=plans.filter(mineMatch).map(p=>`<tr><td>${escH(p.id)}</td><td>${tpmMakineHucre(p.makineKodu)}</td><td>${escH(p.tarih?fmtD(p.tarih):'-')}</td><td>${escH(p.periyot||'')} · ${escH(p.tur||'')}</td><td><span class="tpm-tag">${escH(p.durum||'Planlandı')}</span></td><td>${crewLink('plan',p)}${p.durum==='Tamamlandı'?'Tamamlandı':p.crew?.pending?'':`<button type="button" class="btn btn-primary btn-sm" onclick="completeLPlan('${jsArg(p.id)}')">Tamamla</button>`}</td></tr>`).join('')+annual.filter(mineMatch).map(r=>'<tr><td>'+escH('YP-'+r.id)+'</td><td>'+escH(r.machineName||r.machine)+'</td><td>'+escH(tpmYpDisplayDate(r.date))+'</td><td>'+escH(tpmYpPeriodText(tpmYpRecordPeriod(r)))+' · '+escH(r.duration)+' saat</td><td><span class="tpm-tag">'+escH(r.status)+'</span></td><td><button type="button" class="btn btn-secondary btn-sm" onclick="switchPage(\'yillik-bakim\')">Planı Gör</button></td></tr>').join('');if(!planHost.innerHTML)planHost.innerHTML='<tr><td colspan="6">Size atanmış planlı bakım bulunmuyor.</td></tr>';
+ planHost.innerHTML=plans.filter(mineMatch).map(p=>`<tr><td>${escH(p.id)}</td><td>${tpmMakineHucre(p.makineKodu)}</td><td>${escH(p.tarih?fmtD(p.tarih):'-')}</td><td>${escH(p.periyot||'')} · ${escH(p.tur||'')}</td><td><span class="tpm-tag">${escH(p.durum||'Planlandı')}</span></td><td>${crewLink('plan',p)}${p.durum==='Tamamlandı'?'Tamamlandı':p.crew?.pending?'':`<button type="button" class="btn btn-primary btn-sm" onclick="completeLPlan('${jsArg(p.id)}')">Tamamla</button>`}</td></tr>`).join('')+annual.filter(mineMatch).map(r=>'<tr><td>'+escH('YP · '+r.id)+'</td><td>'+escH(r.machineName||r.machine)+'</td><td>'+escH(tpmYpDisplayDate(r.date))+'</td><td>'+escH(tpmYpPeriodText(tpmYpRecordPeriod(r)))+' · '+escH(r.duration)+' saat</td><td><span class="tpm-tag">'+escH(r.status)+'</span></td><td>'+annualButton(r)+'<button type="button" class="btn btn-secondary btn-sm" onclick="switchPage(\'yillik-bakim\')">Planı Gör</button></td></tr>').join('');if(!planHost.innerHTML)planHost.innerHTML='<tr><td colspan="6">Size atanmış planlı bakım bulunmuyor.</td></tr>';
             isgHost.innerHTML=tasks.filter(mineMatch).map(j=>{const pending=j.durum==='İSG Onayı Bekliyor',closed=j.durum==='Kapatıldı';const actions=j.crew&&j.ustlenen!==own&&!itYonetici(window.TPM_ACTIVE_USER)?'':closed?'Tamamlandı':pending?'İSG onayı bekleniyor':(j.crew||j.calismaAktifBas?'':`<button type="button" class="btn btn-secondary btn-sm" onclick="pgStartJob('${jsArg(j.id)}')">İşe Başladım</button> `)+`<button type="button" class="btn btn-primary btn-sm" onclick="itDuzenleKapat('${jsArg(j.id)}')">Düzenle / Kapat</button>`;return `<tr><td>${escH(j.tarih||'-')}</td><td>${escH(j.tip||'İş')}</td><td>${escH(opLocation(j))}</td><td style="white-space:normal;min-width:190px">${escH(j.aciklama||'-')}</td><td><span class="tpm-tag">${escH(j.durum||'-')}</span></td><td>${crewLink('job',j)}${v8Task(j)?'':actions}</td></tr>`}).join('')||'<tr><td colspan="6">Size atanmış İSG / kalite / iş talebi / 5S bulunmuyor.</td></tr>';
             const summary=document.getElementById('gm-ozet');if(summary)summary.textContent=own+' · '+(plans.filter(p=>p.durum!=='Tamamlandı').length+annual.filter(r=>r.status!=='Tamamlandı').length)+' açık bakım planı · '+tasks.filter(j=>j.durum!=='Kapatıldı').length+' açık İSG / kalite / iş talebi';
             mineRefresh([]);if(typeof btRenderMine==='function')btRenderMine();
         }
 
         // L-PLAN / BAKIM TAKVİMİ
-        function renderLPlanListesi() {
+        
+function combinedPlans(manual=L_PLANLAR,annual=tpmYpRows()){
+ const byKey=new Map();
+ function add(p){
+  const key=(p.yp?'Y:':'L:')+p.id;
+  if(!byKey.has(key)||Number(p.updatedAt)>Number(byKey.get(key).updatedAt))byKey.set(key,p)
+ }
+ for(const p of manual)if(p?.id)add({...p,yp:false});
+ for(const r of annual)if(r?.id&&['Onaylandı','Tamamlandı'].includes(r.status)){
+  const names=[...new Set([r.mechanicName,r.electricianName].filter(Boolean))];
+  add({...r,yp:true,makineKodu:r.machine,tarih:r.date,tur:'Yıllık plan',periyot:tpmYpPeriodText(tpmYpRecordPeriod(r)),durum:r.status,atananPersonel:names.join(' / '),aciklama:[r.line,r.time,r.duration&&r.duration+' saat'].filter(Boolean).join(' · '),sonGuncelleme:r.updatedAt?new Date(r.updatedAt).toLocaleDateString('tr-TR'):''})
+ }
+ return [...byKey.values()]
+}
+function calMine(r){return tpmYpAssignees(r).some(p=>String(p.id)===String(window.TPM_ACTIVE_USER?.id))}
+function calAllowed(r){return r?.status==='Onaylandı'&&tpmYpActive()&&(tpmYpRoleAllowed()||calMine(r))}
+function annualButton(r){return calAllowed(r)?`<button type="button" class="btn btn-primary btn-sm" onclick="calStart('${jsArg(r.id)}')">Tamamla</button> `:''}
+function calStart(id){
+ const r=tpmYpRows().find(p=>p.id===id);
+ if(!calAllowed(r))return alert('Planın durumunu ve yetkinizi kontrol edin.');
+ const el=field('lt-id');el.value=id;el.dataset.source='yp';el.dataset.snapshot=JSON.stringify(r);el.dataset.user=window.TPM_ACTIVE_USER.id;
+ field('lt-bilgi').textContent='Yıllık plan · '+prMachineName(r.machine)+' · '+fmtD(r.date)+' · '+tpmYpPeriodText(tpmYpRecordPeriod(r));
+ field('lt-tarih').value=dkey(new Date());field('lt-iscilik').readOnly=false;
+ for(const key of ['iscilik','parca','servis'])field('lt-'+key).value=r[key]??'';
+ field('modal-lp-tamam').classList.add('active')
+}
+async function calFinish(){
+ const el=field('lt-id'),id=el.value,snap=el.dataset.snapshot;
+ const read=()=>tpmYpRows().find(x=>x.id===id);
+ const valid=r=>calAllowed(r)&&el.dataset.source==='yp'&&el.value===id&&el.dataset.user===String(window.TPM_ACTIVE_USER.id)&&snap===JSON.stringify(r)&&field('modal-lp-tamam').classList.contains('active');
+ let r=read();
+ if(!valid(r))return alert('Plan veya oturum değişti. Kaydı yeniden açın.');
+ if(!calMine(r)&&!await tpmYpWriteAllowed())return;
+ r=read();if(!valid(r))return alert('Plan değişti. Kaydı yeniden açın.');
+ const t=field('lt-tarih').value;
+ if(!t||t>dkey(new Date()))return alert('Bugün veya daha önceki bir tarihi seçin.');
+ const u=window.TPM_ACTIVE_USER.ad,change={...r,status:'Tamamlandı',tamamlanma:t,completedBy:u,updatedBy:u,updatedAt:Math.max(Date.now(),(+r.updatedAt||0)+1)};
+ for(const key of ['iscilik','parca','servis']){const n=Number(field('lt-'+key).value);if(!Number.isFinite(n)||n<0)return alert('Maliyet geçersiz.');change[key]=n}
+ if(!lsSet(TPM_YP_PLAN,annualPlanJson([change])))return alert('Plan kaydedilemedi.');
+ closeModal('modal-lp-tamam');renderLPlanListesi();renderGorevlerim();tpmYpRender()
+}
+const calTabs=['Haftalık','Aylık','Liste','Gecikenler','Tamamlananlar'],calLabels=['Planlandı','Bugün','Gecikti','Tamamlandı'],calDays=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+let calMode=0,calRows=[];
+function calNav(dir){
+ const date=field('calDate'),d=new Date(date.value+'T12:00');
+ if(!dir)date.value=dkey(new Date());
+ else{if(calMode===1)d.setMonth(d.getMonth()+dir,1);else d.setDate(d.getDate()+7*dir);date.value=dkey(d)}
+ renderLPlanListesi()
+}
+function calDetail(i){
+ const p=calRows[i],dlg=field('calDialog');
+ dlg.innerHTML=`<button class="btn btn-secondary btn-sm" style="float:right" onclick="this.closest('dialog').close()">Kapat</button>
+ <small>${p.yp?'Yıllık bakım planı':'L-Plan'} · ${escH(p.id)}</small><h3>${escH(prMachineName(p.makineKodu))}</h3>
+ <p>${escH(fmtD(p.tarih))} · ${escH(p.periyot)} · ${escH(p.tur)}</p>
+ <p>${escH(p.atananPersonel||'Atanmadı')}<br>${escH(p.aciklama||'')}</p>
+ <b>${calLabels[p.state]} ${p.tamamlanma?escH(fmtD(p.tamamlanma)):''}</b> ${p.state===3?fmtTL(maliyetOf(p)):''}
+ <p>${escH(p.warn)}</p><div>${field('tbl-lplan-listesi').rows[i].lastElementChild.innerHTML}</div>`;
+ dlg.querySelectorAll(':scope > div button').forEach(b=>b.addEventListener('click',()=>dlg.close(),true));dlg.showModal()
+}
+function renderLPlanListesi(){
+ const date=field('calDate');if(!date)return;
+ const today=dkey(new Date());if(!date.value)date.value=today;
+ const d=new Date(date.value+'T12:00'),month=calMode===1,grid=calMode<2;
+ if(month)d.setDate(1);
+ const first=d.getMonth(),count=month?Math.ceil(((d.getDay()+6)%7+new Date(d.getFullYear(),first+1,0).getDate())/7)*7:7;
+ d.setDate(d.getDate()-(d.getDay()+6)%7);
+ const days=Array.from({length:count},()=>{let k=month&&d.getMonth()!==first?'':dkey(d);d.setDate(d.getDate()+1);return k});
+ const rows=combinedPlans(),slots=new Map();
+ for(const p of rows){
+  p.state=p.durum==='Tamamlandı'?3:p.tarih===today?1:p.tarih<today?2:0;
+  p.unit=tpmMakineBul(p.makineKodu)?.bolum||p.department||'';
+  p.people=[...new Set((p.yp?[p.mechanicName,p.electricianName]:[p.atananPersonel,p.refakatciStajyer,...(p.crew?.parts||[]).filter(x=>!x.end).map(x=>x.person)]).filter(Boolean))];
+  p.keys=p.state===3?[]:['Makine · '+p.makineKodu,...p.people.map(x=>'Personel · '+x)];
+  for(const k of p.keys)slots.set(p.tarih+k,(slots.get(p.tarih+k)||0)+1)
+ }
+ const lists=[rows.map(p=>p.unit),rows.flatMap(p=>p.people),rows.map(p=>p.makineKodu),rows.map(p=>p.periyot)];
+ const filters=lists.map((a,i)=>{prOptions('cf'+i,['Tüm bölümler','Tüm personel','Tüm makineler','Tüm periyotlar'][i],[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr',{numeric:true})).map(v=>[v,i===2?prMachineName(v):v]));return field('cf'+i).value});
+ const [unit,who,mk,period]=filters;
+ const list=rows.filter(p=>(!unit||p.unit===unit)&&(!who||p.people.includes(who))&&(!mk||p.makineKodu===mk)&&(!period||p.periyot===period));
+ field('calTabs').innerHTML=calTabs.map((t,i)=>`<button aria-pressed="${i===calMode}" onclick="calMode=${i};renderLPlanListesi()">${t}${i>1?' · '+list.filter(p=>i===2||p.state===i-1).length:''}</button>`).join('');
+ field('calPeriod').hidden=!grid;field('calPanel').hidden=!grid;field('calList').hidden=grid;
+ field('calTitle').textContent=month?new Date(date.value+'T12:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'}):grid?fmtD(days[0])+' – '+fmtD(days[6]):calTabs[calMode]+' · Tüm tarihler';
+ calRows=list.filter(p=>grid?days.includes(p.tarih):calMode===2||p.state===calMode-1).sort((a,b)=>String(a.tarih).localeCompare(String(b.tarih))||String(a.time||'').localeCompare(String(b.time||'')));
+ const groups=new Map();
+ calRows.forEach((p,i)=>{
+  const conflicts=p.keys.filter(k=>slots.get(p.tarih+k)>1);
+  p.warn=conflicts.length?'Aynı gün birden fazla açık bakım var. '+conflicts.join(', '):'';
+  const key=p.tarih+(month?'':p.makineKodu);
+  groups.set(key,(groups.get(key)||'')+`<button class="calChip cs${p.state}" onclick="calDetail(${i})" title="${escH(p.warn||p.atananPersonel||p.tur)}"><b>${p.warn?'⚠ ':''}${escH(month?p.makineKodu:p.periyot)} · ${p.yp?'YP':'LP'}</b><br>${calLabels[p.state]}${month?'':'<br>'+escH(p.atananPersonel||'Atanmadı')}</button>`)
+ });
+ renderPlanListRows(calRows);
+ const warnings=calRows.filter(p=>p.warn).length;
+ field('calStats').innerHTML=calLabels.map((t,i)=>`<span class="cs${i}">${t} <b>${calRows.filter(p=>p.state===i).length}</b></span>`).join('')+(warnings?`<strong>⚠ ${warnings} kayıtta aynı gün ortak makine veya personel</strong>`:'');
+ if(!grid)return;
+ const machines=[...new Set(calRows.map(p=>p.makineKodu))].sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}));
+ const line=(keys,m='')=>'<tr>'+(month?'':'<th>'+escH(prMachineName(m))+'</th>')+keys.map(k=>`<td class="${k===today?'calNow':''}">${month&&k?Number(k.slice(-2)):''}${groups.get(k+m)||''}</td>`).join('')+'</tr>';
+ field('calPanel').innerHTML='<table class="calTable"><thead><tr>'+(month?'':'<th>Makine</th>')+calDays.map((day,i)=>'<th class="'+(!month&&days[i]===today?'calNow':'')+'">'+day+(month?'':' '+days[i].slice(-2))+'</th>').join('')+'</tr></thead><tbody>'+(month?Array.from({length:days.length/7},(_,i)=>line(days.slice(i*7,i*7+7))).join(''):machines.map(m=>line(days,m)).join(''))+'</tbody></table>'+(!calRows.length?'<p style="padding:18px">Bu dönemde seçime uygun bakım yok. Diğer tarihler için Liste’yi açın.</p>':'')
+}
+function calPrint(){
+ const win=window.open('','_blank');if(!win)return alert('Çıktı için açılır pencereye izin verin.');
+ const table=field(calMode<2?'calPanel':'calList').cloneNode(true);
+ if(calMode>=2)table.querySelectorAll('tr').forEach(tr=>{if(tr.cells.length>1)tr.lastElementChild.remove()});
+ const labels=[...document.querySelectorAll('#calBar select')].filter(e=>e.value).map(e=>e.selectedOptions[0].textContent).join(' · ');
+ win.document.write('<!doctype html><meta charset="utf-8"><title>Planlı Bakım Takvimi</title><style>'+field('calStyle').textContent+'@page{size:A4 landscape;margin:9mm}body{font:10pt Arial}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #cbd5e1;padding:4px;font-size:8pt;overflow-wrap:anywhere}tr,.calChip{break-inside:avoid}#calPanel,.calTable{overflow:visible;min-width:0}*{print-color-adjust:exact}</style><h2>Planlı Bakım Takvimi · '+escH(field('calTitle').textContent)+'</h2>'+escH(labels)+'<p>YP · Yıllık plan &nbsp; LP · L-Plan</p>'+field('calStats').outerHTML+table.outerHTML);win.document.close();win.focus();win.print()
+}
+
+
+function renderPlanListRows(items) {
             const tbody = document.getElementById('tbl-lplan-listesi');
-            if(!L_PLANLAR.length) {
-                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);">Henüz bakım planı bulunmuyor.</td></tr>';
+            if(!items.length) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);">Bu seçimde bakım kaydı yok.</td></tr>';
                 return;
             }
-            tbody.innerHTML = L_PLANLAR.map(p => {
+            tbody.innerHTML = items.map(p => {
                 const tam = p.durum === 'Tamamlandı', pd = pmDurum(p);
                 const rozet = tam ? 'badge-closed' : (pd === 'Geciken' ? 'badge-open' : 'badge-waiting');
-                const etiket = tam ? 'Tamamlandı (' + fmtD(p.tamamlanma) + ')' + (pd === 'Geciken' ? ' · geç' : '') : (pd === 'Geciken' ? 'Gecikti' : escH(p.durum));
+                const etiket = tam ? 'Tamamlandı' + (p.tamamlanma?' (' + fmtD(p.tamamlanma) + ')':'') + (pd === 'Geciken' ? ' · geç' : '') : (pd === 'Geciken' ? 'Gecikti' : escH(p.durum));
                 return `
                     <tr>
-                        <td>${escH(p.id)}</td>
+                        <td>${p.yp?'YP':'LP'} · ${escH(p.id)} ${p.warn?'⚠ '+escH(p.warn):''}</td>
                         <td>${tpmMakineHucre(p.makineKodu)}</td>
                         <td>${escH(p.periyot)}</td>
                         <td>${escH(fmtD(p.tarih))}</td>
@@ -6631,9 +6762,9 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
                         <td>${tam ? (maliyetOf(p) > 0 ? '<strong>' + fmtTL(maliyetOf(p)) + '</strong>' : '-') : '-'}</td>
                         <td>${escH(p.sonGuncelleme || '-')}</td>
                         <td>
-                            ${crewLink('plan',p)}${tam ? `<button class="btn btn-secondary btn-sm" onclick="openMaliyetModal('lplan','${jsArg(p.id)}')">💰 Maliyet</button>` : `<button class="btn btn-primary btn-sm" onclick="completeLPlan('${jsArg(p.id)}')">Tamamla</button>`}
+                            ${p.yp?annualButton(p)+`<button class="btn btn-secondary btn-sm" onclick="switchPage('yillik-bakim')">Yıllık plan</button>`:`${crewLink('plan',p)}${tam ? `<button class="btn btn-secondary btn-sm" onclick="openMaliyetModal('lplan','${jsArg(p.id)}')">💰 Maliyet</button>` : `<button class="btn btn-primary btn-sm" onclick="completeLPlan('${jsArg(p.id)}')">Tamamla</button>`}
                             <button class="btn btn-secondary btn-sm" onclick="editLPlanWithPin('${jsArg(p.id)}')">Düzenle</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteLPlanWithPin('${jsArg(p.id)}')">Sil</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteLPlanWithPin('${jsArg(p.id)}')">Sil</button>`}
                         </td>
                     </tr>`;
             }).join('');
@@ -6686,7 +6817,7 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
         function saveLPlan(e) {
             e.preventDefault();
             const eskiId = document.getElementById('lp-id').value;
-            const id = eskiId || 'LP-' + Date.now().toString().slice(-5);
+            const id = eskiId || 'LP-' + Date.now().toString(36).toUpperCase();
             const tarih = /^\d{4}-\d{2}-\d{2}$/.test(document.getElementById('lp-tarih').value) ? document.getElementById('lp-tarih').value : null;
             if(!tarih) { alert('Lütfen takvimden geçerli bir planlanan tarih seçiniz.'); return; }
 
@@ -6711,7 +6842,12 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
                 updatedAt: Date.now()
             };
 
-            const idx = L_PLANLAR.findIndex(p => p.id === id);
+            if(eski&&eski.tarih!==tarih){
+ if(!adminOturumAcik())return alert('Yönetici onayı için düzenlemeyi yeniden açın.');
+ const reason=prompt('Plan tarihi değişiklik gerekçesi')?.trim();if(!reason)return alert('Değişiklik gerekçesi zorunlu.');
+ data.dateHistory=[...(eski.dateHistory||[]),{from:eski.tarih,to:tarih,reason,by:data.atayan,at:data.updatedAt}];
+ }
+ const idx = L_PLANLAR.findIndex(p => p.id === id);
             if(idx !== -1) {
                 L_PLANLAR[idx] = data;
             } else {
@@ -6720,7 +6856,7 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
 
             localStorage.setItem('TPM_L_PLANLAR', JSON.stringify(L_PLANLAR));
             if(data.atananPersonel && data.durum !== 'Tamamlandı' && data.atananPersonel !== eski?.atananPersonel && typeof pgEndStatus==='function')pgEndStatus(data.atananPersonel,Date.now());
-            alert('✅ Bakım planı (L-Plan) kaydedildi.');
+            if(calMode!==2){calMode=0;field('calDate').value=tarih} alert('✅ Bakım planı (L-Plan) kaydedildi.');
             closeModal('modal-lplan');
             renderLPlanListesi();
             if(typeof renderGorevlerim==='function')renderGorevlerim();
@@ -6792,15 +6928,15 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
         function completeLPlan(id) {
             const p = L_PLANLAR.find(x => x.id === id); if(!p) return;
             if(!lPlanCompletionAllowed(p)){alert('Bu planı yalnızca atanan personel veya yetkili yönetici tamamlayabilir.');return;}
-            document.getElementById('lt-id').value = p.id;field('lt-iscilik').readOnly=!!p.crew?.autoCost;
+            field('lt-id').dataset.source='lp';field('lt-id').dataset.snapshot=JSON.stringify(p);document.getElementById('lt-id').value = p.id;field('lt-iscilik').readOnly=!!p.crew?.autoCost;
             document.getElementById('lt-bilgi').innerHTML = '<div><strong>Makine:</strong> ' + escH(tpmMakineKayitEtiketi(p.makineKodu)) + '</div><div><strong>Bakım:</strong> ' + escH(p.tur) + '</div><div><strong>Planlanan:</strong> ' + escH(fmtD(p.tarih)) + '</div>';
             document.getElementById('lt-tarih').value = dkey(new Date());
             ['lt-iscilik', 'lt-parca', 'lt-servis'].forEach(i => document.getElementById(i).value = '');
             document.getElementById('modal-lp-tamam').classList.add('active');
         }
         function saveLPlanTamam(e) {
-            e.preventDefault();
-            const p = L_PLANLAR.find(x => x.id === document.getElementById('lt-id').value); if(!p) return;
+            e.preventDefault();if(field('lt-id').dataset.source==='yp')return calFinish();
+            const p = L_PLANLAR.find(x => x.id === document.getElementById('lt-id').value); if(!p||p.durum==='Tamamlandı'||JSON.stringify(p)!==field('lt-id').dataset.snapshot)return alert('Plan değişti. Kaydı tekrar açın.');
             if(!lPlanCompletionAllowed(p)){alert('Bu plan için tamamlama yetkiniz yok.');return;}
             const t = /^\d{4}-\d{2}-\d{2}$/.test(document.getElementById('lt-tarih').value) ? document.getElementById('lt-tarih').value : null;
             if(!t) { alert('Tarih biçimi hatalı. Örnek: 25.12.2026'); return; }
@@ -7427,7 +7563,7 @@ function renderDashStats(){
         // Maliyet: planlı bakım/duruş tipindeki arıza kayıtları DAHİL tüm kayıtların maliyeti + tamamlanan L-Plan maliyetleri.
         function tpmMaliyetVeri(bs, be, mk) {
             const arzL = ARIZA_KAYITLARI.filter(r => { const d = new Date(r.baslangic); return (!mk || r.makineKodu === mk) && d >= bs && d < be; });
-            const pmL = L_PLANLAR.filter(p => (!mk || p.makineKodu === mk) && p.tamamlanma && p.tamamlanma >= dkey(bs) && p.tamamlanma < dkey(be));
+            const pmL = combinedPlans().filter(p => (!mk || p.makineKodu === mk) && p.tamamlanma && p.tamamlanma >= dkey(bs) && p.tamamlanma < dkey(be));
             const gecL = arzL.filter(r => r.gecBildirim);
             return {
                 arz: arzL.reduce((a, r) => a + maliyetOf(r), 0), pm: pmL.reduce((a, p) => a + maliyetOf(p), 0),
@@ -7482,7 +7618,7 @@ function renderDashStats(){
         }
         function pmDurum(p) {
             if(p.tamamlanma) return p.tamamlanma <= p.tarih ? 'Zamanında' : 'Geciken';
-            return p.tarih < dkey(new Date()) ? 'Geciken' : 'Bekliyor';
+            if(p.durum==='Tamamlandı')return 'Tarih yok';return p.tarih < dkey(new Date()) ? 'Geciken' : 'Bekliyor';
         }
         function maliyetOf(r) { return (r.crew?.autoCost?crewCharge(r.crew):+r.iscilik || 0) + (+r.parca || 0) + (+r.servis || 0); }
 
@@ -7502,7 +7638,7 @@ function renderDashStats(){
             const fleetSet = new Set(MAKINELER.filter(m => m.durum === 'Aktif').map(m => m.kodu));
             arz.forEach(r => fleetSet.add(r.makineKodu));
             const nM = mk ? 1 : Math.max(1, fleetSet.size);
-            const pmAll = L_PLANLAR.filter(p => !mk || p.makineKodu === mk);
+            const pmAll = combinedPlans().filter(p => !mk || p.makineKodu === mk);
             const pm = pmAll.filter(p => p.tarih >= dkey(fromD) && p.tarih <= dkey(toD));
             const cv = tpmMaliyetVeri(fromD, toEnd, mk);
 
@@ -9347,7 +9483,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
   const PERSON_KEY = 'TPM_SECILI_PERSONEL_SEKME_V1';
   const PAGE_KEY = 'TPM_ACIK_MENU_SEKME_V1';
   const LIST_KEYS = [
-    'TPM_ARIZA_KAYITLARI', 'TPM_L_PLANLAR',
+    'TPM_ARIZA_KAYITLARI', 'TPM_L_PLANLAR','TPM_YILLIK_BAKIM_PLANLARI',
     'TPM_IS_TALEPLERI', 'TPM_KULLANICI_SORUNLARI', 'TPM_PERSONEL_DURUMLARI'
   ];
   const LIST_SET = new Set(LIST_KEYS);
@@ -9531,6 +9667,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
         case 'page-durus-zaman-cizelgesi': renderDurusZamanCizelgesi(); break;
         case 'page-ariza-kapatma': renderArizaKapatmaListesi(); break;
         case 'page-ariza-kayitlari': renderArizaKayitlari(); break;
+        case 'page-yillik-bakim': if(!tpmYpDraft&&field('yp-edit-wrap').hidden)tpmYpRender();break;
         case 'page-l-plan': renderLPlanListesi(); break;
         case 'page-personel-gantt':
           // Ortak veriden yeni vardiya geldiğinde seçili haftanın kayıtlı planını yeniden al.
@@ -9877,7 +10014,7 @@ ZORUNLU ÇIKTI VE KONTROLLER:
     const rawFaults=ARIZA_KAYITLARI.filter(r=>r&&technical(r)&&included(r.makineKodu));
     const faults=rawFaults.filter(r=>inRange(r.baslangic,start,end)&&(!person||who(r).includes(person)));
     const downtime=rawFaults.filter(r=>!person||who(r).includes(person)).reduce((s,r)=>s+stopMinutes(r,start,end),0);
-    const plans=L_PLANLAR.filter(p=>p&&included(p.makineKodu)&&(!person||p.atananPersonel===person)&&inRange(p.tarih,start,end));
+    const plans=combinedPlans().filter(p=>p&&included(p.makineKodu)&&(!person||p.atananPersonel===person||p.yp&&[p.mechanicName,p.electricianName].includes(person))&&inRange(p.tarih,start,end));
     const completed=plans.filter(isDone).length;
     const requestRows=typeof itKayitlari==='function'?itKayitlari():[];
     const isg=requestRows.filter(x=>x&&/İSG|ISG/i.test(x.tip||'')&&inRange(x.tarih||x.createdAt,start,end)&&(!machine||String(x.makineKodu||x.makine||'')===machine)&&(!person||[x.bildiren,x.atananPersonel,x.atanan].includes(person)));
@@ -11392,8 +11529,8 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
  const colors={teal:'#059669',blue:'#0284c7',orange:'#d97706',red:'#dc2626',slate:'#64748b'};
  let snapshot=null, busy=false;
  function allowed(){const u=window.TPM_ACTIVE_USER;return !!u&&['Üst Yönetim','Yönetici','Bakım Yönetici'].includes(String(u.rol||''))&&$('tpm-login-gate')?.style.display==='none'&&!tpmDemoMode;}
- function plansFromRows(rows){
-   const k='TPM_L_PLANLAR',found=new Map(),deleted=new Map();
+ function plansFromRows(rows,k='TPM_L_PLANLAR'){
+   const found=new Map(),deleted=new Map();
    const legacy=rows.find(r=>r.id===k);
    if(legacy){let a;try{a=JSON.parse(legacy.data)}catch(_){a=[]}for(const r of (Array.isArray(a)?a:[]))if(r&&r.id!=null)found.set(String(r.id),{data:r,ts:typeof recordStamp==='function'?recordStamp(r):0});}
    for(const row of rows){const item=typeof parseItemRow==='function'?parseItemRow(row,k):null;if(!item)continue;
@@ -11452,7 +11589,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
    const plansLate=finishedPlans.filter(p=>dayDiff(p.tamamlanma,p.tarih)>0);
    const doneCount=finishedPlans.length+finishedTasks.length,openCount=openPlans.length+openTasks.length;
    const rate=doneCount+openCount?doneCount/(doneCount+openCount)*100:0;
-   const critical=[...overduePlans.map(p=>({type:'L-PLAN',id:p.id,desc:p.tur||p.aciklama||'Bakım',unit:p.makineKodu||'—',who:p.atananPersonel||'Atanmadı',due:p.tarih,late:dayDiff(today,p.tarih),priority:'Gecikmiş'})),...overdueTasks.map(t=>({type:'GÖREV',id:t.id,desc:t.title||'—',unit:t.department||'Bakım',who:t.assigneeName||'Atanmadı',due:t.dueDate,late:dayDiff(today,t.dueDate),priority:t.priority||'Normal'}))].sort((a,b)=>b.late-a.late||String(a.id).localeCompare(String(b.id)));
+   const critical=[...overduePlans.map(p=>({type:p.yp?'Yıllık plan':'L-PLAN',id:p.id,desc:p.tur||p.aciklama||'Bakım',unit:p.makineKodu||'—',who:p.atananPersonel||'Atanmadı',due:p.tarih,late:dayDiff(today,p.tarih),priority:'Gecikmiş'})),...overdueTasks.map(t=>({type:'GÖREV',id:t.id,desc:t.title||'—',unit:t.department||'Bakım',who:t.assigneeName||'Atanmadı',due:t.dueDate,late:dayDiff(today,t.dueDate),priority:t.priority||'Normal'}))].sort((a,b)=>b.late-a.late||String(a.id).localeCompare(String(b.id)));
    const highNotLate=urgentTasks.filter(t=>!overdueTasks.includes(t)).sort((a,b)=>a.priority==='Acil'?-1:b.priority==='Acil'?1:String(a.dueDate).localeCompare(String(b.dueDate)));
    const planMachine=topBy(inPlans,p=>p.makineKodu||'Tanımsız',5),planTypes=topBy(inPlans,p=>p.tur||p.periyot||'Diğer',5);
    const personnelOpen=topBy([...openPlans.map(p=>({who:p.atananPersonel})),...openTasks.map(t=>({who:t.assigneeName}))],t=>t.who,5);
@@ -11463,7 +11600,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
    const taskHeaders=['Görev No','Aksiyon / İş','Alan','Sorumlu','Öncelik','Başlangıç','İlk Hedef','Güncel Hedef','Bitiş','Durum','Firma'];
    const closingRows=closedInPeriod.sort((a,b)=>String(b.completedAt||'').localeCompare(String(a.completedAt||''))).map(t=>[t.id||'—',clip(t.title,68),t.assigneeName||'Atanmadı',date(t.startDate),date(t.completedAt),dayDiff(t.completedAt,t.dueDate)>0?'Gecikerek':dayDiff(t.completedAt,t.dueDate)!==null?'Zamanında':'Hedef bilinmiyor',dayDiff(t.completedAt,t.startDate)===null?'—':dayDiff(t.completedAt,t.startDate)+' gün']);
    const criticalRows=critical.map(x=>[x.type,x.id||'—',clip(x.desc,70),x.unit,x.who,date(x.due),x.late+' gün',x.priority]);
-   const upcoming=[...soonPlans.map(p=>['L-Plan',p.makineKodu||'—',clip(p.tur||p.aciklama,70),date(p.tarih),p.atananPersonel||'Atanmadı']),...soonTasks.map(t=>['Görev',t.department||'—',clip(t.title,70),date(t.dueDate),t.assigneeName||'Atanmadı'])].sort((a,b)=>a[3].localeCompare(b[3]));
+   const upcoming=[...soonPlans.map(p=>[p.yp?'Yıllık plan':'L-Plan',p.makineKodu||'—',clip(p.tur||p.aciklama,70),date(p.tarih),p.atananPersonel||'Atanmadı']),...soonTasks.map(t=>['Görev',t.department||'—',clip(t.title,70),date(t.dueDate),t.assigneeName||'Atanmadı'])].sort((a,b)=>a[3].localeCompare(b[3]));
    const pct=rate.toLocaleString('tr-TR',{maximumFractionDigits:1});
    const capture='Rapor dönemi: '+range.label+' · Hazırlayan: '+actor+' · Kayıtlar rapor anında sunucudan okunmuştur.';
    const pg1='<div class="tx-paper tx-page" data-page="1">'+
@@ -11475,7 +11612,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
      '<section class="tx-report-grid"><div class="tx-panel"><h2>Toplam tamamlanma görünümü</h2><div class="tx-pie-row"><div class="tx-donut" style="background:conic-gradient('+colors.teal+' 0 '+rate.toFixed(2)+'%,'+colors.blue+' '+rate.toFixed(2)+'% 100%)"><div><b>%'+e(pct)+'</b><small>Tamamlanan</small></div></div><div class="tx-legend"><p><i style="background:'+colors.teal+'"></i>Tamamlanan: <b>'+nf(doneCount)+'</b></p><p><i style="background:'+colors.blue+'"></i>Açık: <b>'+nf(openCount)+'</b></p><small>Plan tarihi / görev başlangıç tarihi dönemi</small></div></div></div><div class="tx-panel"><h2>Yönetim için öncelikler</h2><div class="tx-mini-grid"><div><small>Gecikmiş kayıtlar</small><b>'+nf(critical.length)+'</b><span>Plan ve görev</span></div><div><small>Acil / yüksek</small><b>'+nf(urgentTasks.length)+'</b><span>Açık görev</span></div><div><small>Dönemde kapanan</small><b>'+nf(closedInPeriod.length)+'</b><span>Kapanış tarihi bazlı</span></div></div><div class="tx-report-note">'+e(capture)+'</div></div></section>'+ 
      '<section><h2>Öncelikli gecikmeler · İlk 4</h2>'+table(['Tür','No','İş / Plan','Makine / Alan','Sorumlu','Gecikme'],criticalRows.slice(0,4).map(x=>[x[0],x[1],x[2],x[3],x[4],x[6]]),'Gecikme yok')+'</section>'+ 
      foot(1,'Tüm satırlar CSV çıktısında yer alır; bu sayfa yönetim özetidir')+'</div>';
-   const pg2='<div class="tx-paper tx-page" data-page="2">'+pageHead(2,'Bakım Planları / L-Plan',range,now)+
+   const pg2='<div class="tx-paper tx-page" data-page="2">'+pageHead(2,'Bakım Planları · Yıllık ve L-Plan',range,now)+
      '<div class="tx-stats tx-quad">'+kpi('Dönemdeki plan',inPlans.length,'Plan tarihine göre')+kpi('Tamamlanan',finishedPlans.length,plansOnTime.length+' zamanında','green')+kpi('Açık / Bekleyen',openPlans.length,soonPlans.length+' yaklaşıyor')+kpi('Geciken açık plan',overduePlans.length,plansLate.length+' geçmişte geç bitti','red')+'</div>'+ 
      '<section class="tx-report-grid"><div class="tx-panel"><h2>Makine bazlı plan yoğunluğu · İlk 5</h2>'+(planMachine.length?planMachine.map(x=>bar(x[0],x[1],planMachine[0][1],colors.blue)).join(''):'<p class="tx-empty">Plan yok</p>')+'</div><div class="tx-panel"><h2>Bakım türü dağılımı · İlk 5</h2>'+(planTypes.length?planTypes.map(x=>bar(x[0],x[1],planTypes[0][1],colors.teal)).join(''):'<p class="tx-empty">Plan yok</p>')+'</div></section>'+ 
      '<section><h2>Takip gerektiren açık planlar · İlk 8</h2>'+table(['Plan','Makine','Bakım türü','Sorumlu','Hedef','Durum'],[...openPlans].sort((a,b)=>String(a.tarih).localeCompare(String(b.tarih))).slice(0,8).map(p=>[p.id||'—',p.makineKodu||'—',clip(p.tur||p.aciklama,64),p.atananPersonel||'Atanmadı',date(p.tarih),dayDiff(today,p.tarih)>0?'Gecikmiş':'Bekliyor']),'Açık plan yok')+'</section>'+ 
@@ -11499,7 +11636,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
      '<section class="tx-report-grid"><div class="tx-panel"><h2>Yaklaşan hedefler · İlk 4</h2>'+table(['Tür','Makine / Alan','İş','Hedef','Sorumlu'],next7.slice(0,4),'7 günde yaklaşan hedef yok')+'</div><div class="tx-panel"><h2>Gecikmemiş yüksek öncelikli işler · İlk 4</h2>'+table(['Görev','İş / Aksiyon','Sorumlu','Öncelik'],highNotLate.slice(0,4).map(t=>[t.id||'—',clip(t.title,48),t.assigneeName||'Atanmadı',t.priority||'—']),'Ek kritik görev bulunmuyor')+'</div></section>'+ 
      '<div class="tx-action-grid">'+actions.map(([title,body])=>'<div class="tx-action"><strong>'+e(title)+'</strong><p>'+e(body)+'</p></div>').join('')+'</div>'+ 
      foot(4,'Bu öneriler mevcut kayıt sayılarından otomatik çıkarılır; yönetim onayı veya görev kapama işlemi değildir')+'</div>';
-   const csv=[['TPM Üst Yönetim 4 Sayfa · Anlık Rapor'],['Üretim tarihi',now.toLocaleString('tr-TR')],['Rapor dönemi',range.label],['Hazırlayan',actor],['Kaynak','Supabase GET (salt okunur)'],['Filtre','L-Plan plan tarihi; görev başlangıç tarihi; kapanış tamamlanma tarihi'],[],['GÖSTERGE','DEĞER'],['Plan sayısı',inPlans.length],['Tamamlanan plan',finishedPlans.length],['Geciken açık plan',overduePlans.length],['Dönemde açılan görev',inTasks.length],['Açık görev',openTasks.length],['Dönemde kapanan görev',closedInPeriod.length],['Zamanında kapanan',ontimeClose.length],['Geç kapanan',lateClose.length],['Ortalama kapama süresi',avgClose],[],['TÜM BAKIM PLANLARI'],planHeaders,...planRows,[],['TÜM GÖREVLER'],taskHeaders,...taskRows,[],['DÖNEMDE KAPANAN GÖREVLER'],['Görev No','İş / Aksiyon','Sorumlu','Başlangıç','Kapanış','Hedef uyumu','Kapama süresi'],...closingRows,[],['TÜM GECİKMELER'],['Tür','No','İş/Plan','Makine/Alan','Sorumlu','Hedef','Gecikme','Öncelik'],...criticalRows];
+   const csv=[['TPM Üst Yönetim 4 Sayfa · Anlık Rapor'],['Üretim tarihi',now.toLocaleString('tr-TR')],['Rapor dönemi',range.label],['Hazırlayan',actor],['Kaynak','Supabase GET (salt okunur)'],['Filtre','Yıllık ve L-Plan bakım tarihi; görev başlangıç tarihi; kapanış tamamlanma tarihi'],[],['GÖSTERGE','DEĞER'],['Plan sayısı',inPlans.length],['Tamamlanan plan',finishedPlans.length],['Geciken açık plan',overduePlans.length],['Dönemde açılan görev',inTasks.length],['Açık görev',openTasks.length],['Dönemde kapanan görev',closedInPeriod.length],['Zamanında kapanan',ontimeClose.length],['Geç kapanan',lateClose.length],['Ortalama kapama süresi',avgClose],[],['TÜM BAKIM PLANLARI'],planHeaders,...planRows,[],['TÜM GÖREVLER'],taskHeaders,...taskRows,[],['DÖNEMDE KAPANAN GÖREVLER'],['Görev No','İş / Aksiyon','Sorumlu','Başlangıç','Kapanış','Hedef uyumu','Kapama süresi'],...closingRows,[],['TÜM GECİKMELER'],['Tür','No','İş/Plan','Makine/Alan','Sorumlu','Hedef','Gecikme','Öncelik'],...criticalRows];
    return {html:pg1+pg2+pg3+pg4,csv,stats:{plan:inPlans.length,donePlan:finishedPlans.length,latePlan:overduePlans.length,task:inTasks.length,openTask:openTasks.length,doneTask:finishedTasks.length,lateTask:overdueTasks.length,closedInPeriod:closedInPeriod.length,lateClosed:lateClose.length,critical:critical.length},generatedAt:now.toISOString(),range};
  }
  function fileName(ext){return 'TPM-Ust-Yonetim-Bakim-Gorev-'+new Date(snapshot?.generatedAt||Date.now()).toISOString().replace(/[:.]/g,'-')+'.'+ext;}
@@ -11518,7 +11655,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
      const [rows,events]=await Promise.all([cloudGetRows(),btFetchEvents()]);
      if(events.length>=50000)throw new Error('Görev olay sayısı mevcut okuma sınırına ulaştı; eksik rapor oluşturmamak için işlem durduruldu.');
      if(!allowed())throw new Error('Rapor hazırlanırken yönetici oturumu kapatıldı.');
-     const plans=plansFromRows(rows),tasks=[...btDerive(events).tasks.values()];
+     const plans=combinedPlans(plansFromRows(rows),plansFromRows(rows,TPM_YP_PLAN).filter(r=>!annualExcluded().has(r.machine))),tasks=[...btDerive(events).tasks.values()];
      snapshot=build(plans,tasks,new Date(),window.TPM_ACTIVE_USER?.ad||'Yönetici');
      $('tpm-exec-paper').innerHTML=snapshot.html;
      $('tpm-exec-modal').hidden=false;
@@ -12272,6 +12409,7 @@ async function tpmYpSaveEdit(e){e.preventDefault();if(!await tpmYpWriteAllowed()
  const r=rows[i],reason=tpmYp$('yp-edit-reason').value.trim();if(!reason)return alert('Değişiklik gerekçesi zorunlu.');if(r.status==='Tamamlandı')return alert('Tamamlanan bakım doğrudan değiştirilemez.');
  const updated={...r,date:tpmYp$('yp-edit-date').value,duration:Number(tpmYp$('yp-edit-duration').value),period:Number(tpmYp$('yp-edit-period').value),line:tpmYp$('yp-edit-line').value.trim().slice(0,140),product:tpmYp$('yp-edit-product').value.trim().slice(0,140),mechanicName:tpmYp$('yp-edit-mechanic').value.trim().slice(0,80),electricianName:tpmYp$('yp-edit-electrician').value.trim().slice(0,80),status:tpmYp$('yp-edit-status').value,editReason:reason.slice(0,500),updatedBy:window.TPM_ACTIVE_USER?.ad||'',updatedAt:Date.now()};
  if(r.status==='Onaylandı'&&updated.date!==r.date){updated.status='Taslak';updated.approvalNeedsRenewal=true;}
+ if(updated.status==='Tamamlandı'){if(r.status!=='Onaylandı')return alert('Önce planı onaylayın.');updated.tamamlanma=dkey(new Date());updated.completedBy=window.TPM_ACTIVE_USER.ad}
  if(![1,3,6,12].includes(updated.period))return alert('Bakım periyodu geçerli değil.');
  for(const field of ['mechanicName','electricianName'])if(updated[field]){const matches=(Array.isArray(PERSONEL)?PERSONEL:[]).filter(p=>p.aktif!=='Hayır'&&String(p.ad||'').trim().toLocaleLowerCase('tr-TR')===updated[field].trim().toLocaleLowerCase('tr-TR'));if(matches.length!==1)return alert(field==='mechanicName'?'Mekanik sorumluyu mevcut personel listesinden seçin.':'Elektrik sorumluyu mevcut personel listesinden seçin.')}
  rows[i]=updated;const conflicts=tpmYpPlanConflicts(rows,tpmYpSettings());if(conflicts.length)return alert('Plan çakışması. Kaydedilmedi:\n'+conflicts.slice(0,7).join('\n'));
@@ -12405,7 +12543,7 @@ function tpmYpRender(){tpmYpHolidayStatusRender();const machines=tpmYpMachines()
  const counter=tpmYp$('yp-daily-count');if(counter)counter.textContent=merged.length+' kayıt';
  allTable.innerHTML=merged.slice(0,500).map(({kind,record:r,date})=>{
   const day=tpmYpDayInfo(date,cfg),dayTitle=tpmYpEsc(day.label);
-  if(kind==='plan')return '<tr><td>'+(tpmYpManager()&&!tpmYpDraft&&r.status!=='Tamamlandı'?'<input aria-label="Planı seç" type="checkbox" data-yp-select="'+tpmYpEsc(r.id)+'" '+(tpmYpSelected.has(r.id)?'checked':'')+'>':'')+'</td><td class="yp-date">'+tpmYpEsc(tpmYpDisplayDate(date))+'<small title="'+dayTitle+'">'+(tpmYpHolidayName(date)?'🇹🇷 Tatil / istisna':tpmYpEsc(day.status||''))+'</small></td><td><b>'+tpmYpEsc(r.machineName||r.machine)+'</b><small>'+tpmYpEsc((r.department||'')+' · '+(r.line||''))+'</small></td><td><b>'+tpmYpEsc(tpmYpPeriodText(tpmYpRecordPeriod(r)))+'</b><small>'+tpmYpEsc(r.duration)+' saat · '+tpmYpEsc(r.time||'Saat belirlenmedi')+'</small></td><td>'+tpmYpEsc(r.status)+'</td><td class="yp-table-actions">'+(tpmYpManager()&&!tpmYpDraft?'<button type="button" class="btn btn-secondary btn-sm" data-yp-edit="'+tpmYpEsc(r.id)+'">Düzenle</button>':'—')+'</td></tr>';
+  if(kind==='plan')return '<tr><td>'+(tpmYpManager()&&!tpmYpDraft&&r.status!=='Tamamlandı'?'<input aria-label="Planı seç" type="checkbox" data-yp-select="'+tpmYpEsc(r.id)+'" '+(tpmYpSelected.has(r.id)?'checked':'')+'>':'')+'</td><td class="yp-date">'+tpmYpEsc(tpmYpDisplayDate(date))+'<small title="'+dayTitle+'">'+(tpmYpHolidayName(date)?'🇹🇷 Tatil / istisna':tpmYpEsc(day.status||''))+'</small></td><td><b>'+tpmYpEsc(r.machineName||r.machine)+'</b><small>'+tpmYpEsc((r.department||'')+' · '+(r.line||''))+'</small></td><td><b>'+tpmYpEsc(tpmYpPeriodText(tpmYpRecordPeriod(r)))+'</b><small>'+tpmYpEsc(r.duration)+' saat · '+tpmYpEsc(r.time||'Saat belirlenmedi')+'</small></td><td>'+tpmYpEsc(r.status)+'</td><td class="yp-table-actions">'+(!tpmYpDraft?annualButton(r):'')+(tpmYpManager()&&!tpmYpDraft&&r.status!=='Tamamlandı'?'<button type="button" class="btn btn-secondary btn-sm" data-yp-edit="'+tpmYpEsc(r.id)+'">Düzenle</button>':'—')+'</td></tr>';
   return '<tr class="yp-request-row"><td>📨</td><td class="yp-date">'+tpmYpEsc(tpmYpDisplayDate(date))+'</td><td><b>'+tpmYpEsc(r.machine)+'</b><small>'+tpmYpEsc((r.line||'')+' · '+(r.product||''))+'</small></td><td><b>'+tpmYpEsc(tpmYpPeriodText(r.period||3))+' talebi</b><small>'+tpmYpEsc(r.duration)+' saat</small></td><td>'+tpmYpEsc(r.status)+'</td><td class="yp-table-actions">'+(tpmYpManager()?'<button type="button" class="btn btn-secondary btn-sm" data-yp-request-edit="'+tpmYpEsc(r.id)+'">Düzenle</button><button type="button" class="btn btn-danger btn-sm" data-yp-request-delete="'+tpmYpEsc(r.id)+'">Sil</button> '+(r.status==='Bekliyor'?'<button type="button" class="btn btn-primary btn-sm" data-yp-decide="'+tpmYpEsc(r.id)+'" data-yp-yes="1">Onayla</button><button type="button" class="btn btn-secondary btn-sm" data-yp-decide="'+tpmYpEsc(r.id)+'" data-yp-yes="0">Reddet</button>':r.status==='Onaylandı'?'<button type="button" class="btn btn-secondary btn-sm" data-yp-apply="'+tpmYpEsc(r.id)+'">Plana Öner</button>':''):'Talep')+'</td></tr>';
  }).join('')||'<tr><td colspan="6">Seçilen filtrede bakım veya talep bulunamadı.</td></tr>';
  if(!allTable.dataset.wired){allTable.dataset.wired='1';allTable.addEventListener('click',e=>{const b=e.target.closest('[data-yp-edit],[data-yp-request-edit],[data-yp-request-delete],[data-yp-decide],[data-yp-apply],[data-yp-day-edit]');if(!b)return;if(b.dataset.ypDayEdit)tpmYpDayEdit(b.dataset.ypDayEdit);else if(b.dataset.ypEdit)tpmYpEdit(b.dataset.ypEdit);else if(b.dataset.ypRequestEdit)tpmYpEditRequest(b.dataset.ypRequestEdit);else if(b.dataset.ypRequestDelete)tpmYpDeleteRequest(b.dataset.ypRequestDelete);else if(b.dataset.ypDecide)tpmYpDecideRequest(b.dataset.ypDecide,b.dataset.ypYes==='1');else if(b.dataset.ypApply)tpmYpApplyRequest(b.dataset.ypApply)});allTable.addEventListener('change',e=>{const b=e.target.closest('[data-yp-select]');if(b)tpmYpBulkSelect(b.dataset.ypSelect,b.checked)})}}
