@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.6">
+    <meta name="tpm-build" content="2026.12.15.7">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1134,7 +1134,50 @@ body.tpm-exec-open{overflow:hidden!important}
 @media(min-width:1081px){.vRow{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr 80px}#page-is-talep details:not(#qualityPanel) .vRow{grid-template-columns:1.15fr 1.7fr 1fr 1fr 1.15fr 80px}}
 #it-liste .pBox>details:not([open]){padding:3px 8px;background:white}#it-liste .pBox>details>summary{font-size:12px;margin:0;padding:3px}
 </style>
-</head>
+<style id="styleWatch">
+.wView{--ink:#142f50;--accent:#0964c4;color:var(--ink);min-width:0}
+.wView [hidden],#sourceTime[hidden],#qaBegin[hidden]{display:none!important}
+.wHead,.wLine,.wTools,.wFilters,.wLegend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wHead{margin-bottom:12px;justify-content:space-between}.wHead h2{font-size:21px;margin:0}
+.wTools button,.wBtn,.wFilters button,.wTab button,.wView .pg-work-actions button{cursor:pointer;background:white;color:#244367;font:600 13px system-ui;padding:7px 11px;border:1px solid #d4deea;border-radius:7px}
+.wView button:hover,.wBtn:hover{border-color:#2581d9;color:#085aa1}
+.wView button:focus-visible,.wBtn:focus-visible{outline:3px solid #2581d9}
+.wTab{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.wTab button{border:0;background:transparent;padding:9px 12px}
+.wView button[aria-pressed=true],.wTab button[aria-pressed=true]{background:#e1efff;color:#064fa8;box-shadow:inset 0 -3px #126ce5}
+.wPanel,.wFilters,.wCard,.wGroup{background:white;border:1px solid #dae3ed;border-radius:11px;padding:12px;margin:10px 0;min-width:0;box-shadow:0 2px 4px #12365c06}
+.wFilters{align-items:end}.wFilters label,.wFilters>div{flex:1 1 115px;font-size:12px;font-weight:600;color:#445a71;margin:0;min-width:0}
+.wFilters :is(input,select){font:13px system-ui;width:100%;min-width:0;padding:7px 6px;margin:3px 0 0;background:white;border:1px solid #ccd8e8;border-radius:7px;color:#142f50;height:35px}
+.wFilters label:has(input[type=datetime-local]){flex-basis:185px}
+.wCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+.wCards .wCard{margin:0;border-left:4px solid var(--wc);text-align:left;color:#405979;font:600 13px system-ui}
+button.wCard{cursor:pointer}.wCard b{display:block;color:#102e55;font-size:21px;margin-top:3px}
+.wList{overflow:auto;max-height:62vh}.wView table.wTable,.wTable{min-width:620px;width:100%;border-collapse:separate;border-spacing:0}
+.wTable td,.wTable th{font-size:13px;text-align:left;padding:10px 9px;border-bottom:1px solid #e5ebf2;white-space:normal}
+.wTable th{position:sticky;top:0;background:#edf4fb;color:#2e506d;z-index:2}
+.wTable tr:hover td{background:#f5faff}
+.wFlag{display:inline-block;background:color-mix(in srgb,var(--wc) 11%,white);color:color-mix(in srgb,var(--wc) 72%,black);border-radius:7px;font-size:12px;padding:4px 7px;font-weight:700}
+.wLegend,.wHint{font:13px/1.5 system-ui;color:#425d75;margin:8px 0}.wLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.wGroup{padding:0;overflow:hidden}.wGroup summary{cursor:pointer;padding:12px;font-weight:700;font-size:14px}.wGroup summary span{font-size:13px;color:#46617a;margin-left:10px;font-weight:500}
+.wChart{overflow:auto;max-height:56vh;background:white}.wAxis,.wTrack{display:grid;grid-template-columns:210px 1fr;align-items:stretch;border-bottom:1px solid #dae4f0}
+.wAxis{position:sticky;top:0;background:#f0f6fd;z-index:5;color:#304f78;font-size:12px}
+.wName{position:sticky;left:0;z-index:3;padding:9px;background:white;border:0;border-right:1px solid #dde6f1;font:650 13px system-ui;text-align:left;color:#163861;overflow-wrap:anywhere}
+button.wName{cursor:pointer}.wName small,.wTable small{display:block;font-weight:500;color:#526783;margin-top:3px;font-size:12px}
+.wRail{position:relative;min-height:40px;background:#f1f4f8;overflow:hidden}
+.wRail>*{position:absolute;top:0;bottom:0}
+.wTick{border-left:1px solid #c7d3e4;z-index:1;pointer-events:none;padding:10px 3px;white-space:nowrap}
+.wRail .wNow{border-left:2px solid #142f50;z-index:2;pointer-events:none}
+.wRail .wBar{cursor:pointer;min-width:3px;border:0;box-shadow:inset 0 0 0 1px #ffffff6b;border-radius:4px;padding:0;z-index:2}
+.wRail .wBar:hover{outline:2px solid #11325c;z-index:4}
+.wMini{display:none}.wDist{display:flex;height:11px;border-radius:6px;overflow:hidden;background:#e5edf5;margin:6px 0}
+.wSheet{margin:0 0 0 auto;padding:20px;width:min(470px,100vw);max-width:100%;max-height:100dvh;height:100dvh;border:0;color:#17314d;overflow:auto;box-shadow:-8px 0 40px #0e25472b}
+.wSheet::backdrop{background:#12233f66}.wSheet h3{font-size:18px}.wSheet p{margin:10px 0;overflow-wrap:anywhere}.wSheet .wLine{justify-content:space-between;border-bottom:1px solid #d8e4ef;padding:9px 0;font-size:14px}
+.wSheet .wCards{grid-template-columns:1fr 1fr}.wSheet .wCard b{font-size:17px}
+.wView.wMax{position:fixed;inset:0;background:#f5f8fc;z-index:9999;overflow:auto;padding:18px}
+.wWarn{background:#fff5d9;border-radius:8px;color:#85460a;padding:9px;font-size:13px}
+@media(max-width:740px){.wView .wFilters>*{flex:1 1 42%;min-width:0}.wTab button,.wTools button{padding:7px;font-size:12px}.wView .wChart{display:none}.wMini{display:grid;padding:6px;gap:5px}.wMini button{text-align:left;white-space:normal}.wGroup summary span{display:block;margin:4px 0}.wCards{grid-template-columns:1fr 1fr}.wCard{padding:9px}.wTable td:first-child{position:sticky;left:0;background:white}.wHead h2{font-size:18px}}
+
+</style></head>
 <body>
 <div id="tpm-login-gate">
   <div class="login-card">
@@ -1184,7 +1227,7 @@ body.tpm-exec-open{overflow:hidden!important}
             <button type="button" id="tpm-mobile-info-toggle" onclick="tpmToggleMobileInfo()" aria-controls="tpm-version-controls tpm-current-user" aria-expanded="false" title="Fabrika, sürüm ve vardiya ayrıntıları">Bilgi ▾</button>
             <button type="button" id="menu-toggle" onclick="toggleMenu()" aria-label="Menü" aria-controls="tpm-sidebar-nav" aria-expanded="false">☰</button>
         </div>
-        <ul class="sidebar-menu" id="tpm-sidebar-nav"><li><small>GÜNLÜK İŞLEMLER</small></li><li  class="active"><a href="#" id="nav-dashboard" data-label="Ana Panel" onclick="switchPage('dashboard');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10L12 2L21 10V21H15V14H9V21H3Z"/></svg>Ana Panel</a></li><li ><a href="#" id="nav-yeni-ariza" data-label="Yeni Kayıt Aç" onclick="switchPage('yeni-ariza');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M3 12H21"/></svg>Yeni Kayıt Aç</a></li><li ><a href="#" id="nav-ariza-kayitlari" data-label="Arıza Takibi" onclick="switchPage('ariza-kayitlari');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L22 21H2ZM12 9V14M12 17V18"/></svg>Arıza Takibi</a></li><li ><a href="#" id="nav-is-talep" data-label="Bildirim ve İş Takibi" onclick="switchPage('is-talep');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V17H10L5 21V17H3ZM8 9H16M8 13H14"/></svg>Bildirim ve İş Takibi</a></li><li ><a href="#" id="nav-gorevlerim" data-label="Görevlerim" onclick="switchPage('gorevlerim');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V21H4ZM8 12L11 15L17 9"/></svg>Görevlerim<span id="navCount">0</span></a></li><li><details><summary>Bakım Yönetimi</summary><ul><li id="bt-menu-item" style="display:none"><a href="#" id="nav-bakim-is-takip" data-label="Bakım İş Takip Çizelgesi" onclick="switchPage('bakim-is-takip');return false">Bakım İş Takip Çizelgesi</a></li><li ><a href="#" id="nav-l-plan" data-label="Planlı Bakım Takvimi" onclick="switchPage('l-plan');return false">Planlı Bakım Takvimi</a></li><li ><a href="#" id="nav-yillik-bakim" data-label="Yıllık Bakım Planı" onclick="switchPage('yillik-bakim');return false">Yıllık Bakım Planı</a></li><li ><a href="#" id="nav-activity" data-label="Otonom Bakım ve Temizlik" onclick="switchPage('activity');return false">Otonom Bakım ve Temizlik</a></li></ul></details></li><li><details><summary>İzleme ve Performans</summary><ul><li ><a href="#" id="nav-durus-zaman-cizelgesi" data-label="Makine Gantt Diyagramı" onclick="switchPage('durus-zaman-cizelgesi');return false">Makine Gantt Diyagramı</a></li><li ><a href="#" id="nav-personel-gantt" data-label="Personel Gantt ve Performans" onclick="switchPage('personel-gantt');return false">Personel Gantt ve Performans</a></li><li ><a href="#" id="nav-op-uyum" data-label="Operatör Bildirim Uyumu" onclick="switchPage('op-uyum');return false">Operatör Bildirim Uyumu</a></li></ul></details></li><li><details><summary>Raporlar ve Analiz</summary><ul><li ><a href="#" id="nav-tpm-rapor" data-label="TPM Bakım Raporları" onclick="switchPage('tpm-rapor');return false">TPM Bakım Raporları</a></li><li id="tpm-grafik-menu"><a href="#" id="nav-tpm-grafik" data-label="Grafik Oluşturma" onclick="switchPage('tpm-grafik');return false">Grafik Oluşturma</a></li><li ><a href="#" id="nav-raporlar" data-label="Raporlar ve Dışa Aktarım" onclick="switchPage('raporlar');return false">Raporlar ve Dışa Aktarım</a></li></ul></details></li><li><details><summary>Sistem</summary><ul><li ><a href="#" id="nav-kullanici-sorunlari" data-label="Kullanıcı Geri Bildirimleri" onclick="switchPage('kullanici-sorunlari');return false">Kullanıcı Geri Bildirimleri</a></li><li id="tpm-help-menu"><a href="#" id="nav-help" data-label="Kullanım Kılavuzu" onclick="tpmOpenHelp();return false">Kullanım Kılavuzu</a></li><li ><a href="#" id="nav-yonetim" data-label="Yönetim" onclick="switchPage('yonetim');return false">Yönetim</a></li></ul></details></li></ul></div>
+        <ul class="sidebar-menu" id="tpm-sidebar-nav"><li><small>GÜNLÜK İŞLEMLER</small></li><li  class="active"><a href="#" id="nav-dashboard" data-label="Ana Panel" onclick="switchPage('dashboard');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10L12 2L21 10V21H15V14H9V21H3Z"/></svg>Ana Panel</a></li><li ><a href="#" id="nav-yeni-ariza" data-label="Yeni Kayıt Aç" onclick="switchPage('yeni-ariza');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M3 12H21"/></svg>Yeni Kayıt Aç</a></li><li ><a href="#" id="nav-ariza-kayitlari" data-label="Arıza Takibi" onclick="switchPage('ariza-kayitlari');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L22 21H2ZM12 9V14M12 17V18"/></svg>Arıza Takibi</a></li><li ><a href="#" id="nav-is-talep" data-label="Bildirim ve İş Takibi" onclick="switchPage('is-talep');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V17H10L5 21V17H3ZM8 9H16M8 13H14"/></svg>Bildirim ve İş Takibi</a></li><li ><a href="#" id="nav-gorevlerim" data-label="Görevlerim" onclick="switchPage('gorevlerim');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V21H4ZM8 12L11 15L17 9"/></svg>Görevlerim<span id="navCount">0</span></a></li><li><details><summary>Bakım Yönetimi</summary><ul><li id="bt-menu-item" style="display:none"><a href="#" id="nav-bakim-is-takip" data-label="Bakım İş Takip Çizelgesi" onclick="switchPage('bakim-is-takip');return false">Bakım İş Takip Çizelgesi</a></li><li ><a href="#" id="nav-l-plan" data-label="Planlı Bakım Takvimi" onclick="switchPage('l-plan');return false">Planlı Bakım Takvimi</a></li><li ><a href="#" id="nav-yillik-bakim" data-label="Yıllık Bakım Planı" onclick="switchPage('yillik-bakim');return false">Yıllık Bakım Planı</a></li><li ><a href="#" id="nav-activity" data-label="Otonom Bakım ve Temizlik" onclick="switchPage('activity');return false">Otonom Bakım ve Temizlik</a></li></ul></details></li><li><details><summary>İzleme ve Performans</summary><ul><li ><a href="#" id="nav-durus-zaman-cizelgesi" data-label="Makine Gantt Diyagramı" onclick="switchPage('durus-zaman-cizelgesi');return false">Makine Gantt Diyagramı</a></li><li ><a href="#" id="nav-personel-gantt" data-label="Personel Gantt ve Performans" onclick="switchPage('personel-gantt');return false">Personel Gantt ve Performans</a></li><li ><a href="#" id="nav-op-uyum" data-label="Operatör Bildirim ve Uyum Analizi" onclick="switchPage('op-uyum');return false">Operatör Bildirim Uyumu</a></li></ul></details></li><li><details><summary>Raporlar ve Analiz</summary><ul><li ><a href="#" id="nav-tpm-rapor" data-label="TPM Bakım Raporları" onclick="switchPage('tpm-rapor');return false">TPM Bakım Raporları</a></li><li id="tpm-grafik-menu"><a href="#" id="nav-tpm-grafik" data-label="Grafik Oluşturma" onclick="switchPage('tpm-grafik');return false">Grafik Oluşturma</a></li><li ><a href="#" id="nav-raporlar" data-label="Raporlar ve Dışa Aktarım" onclick="switchPage('raporlar');return false">Raporlar ve Dışa Aktarım</a></li></ul></details></li><li><details><summary>Sistem</summary><ul><li ><a href="#" id="nav-kullanici-sorunlari" data-label="Kullanıcı Geri Bildirimleri" onclick="switchPage('kullanici-sorunlari');return false">Kullanıcı Geri Bildirimleri</a></li><li id="tpm-help-menu"><a href="#" id="nav-help" data-label="Kullanım Kılavuzu" onclick="tpmOpenHelp();return false">Kullanım Kılavuzu</a></li><li ><a href="#" id="nav-yonetim" data-label="Yönetim" onclick="switchPage('yonetim');return false">Yönetim</a></li></ul></details></li></ul></div>
 <!-- Ana İçerik -->
     <div id="main-content">
         <header>
@@ -1208,20 +1251,22 @@ body.tpm-exec-open{overflow:hidden!important}
 
 
             <!-- GANTT DİYAGRAMI -->
-            <div id="page-durus-zaman-cizelgesi" class="page-view">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><div><h2 style="margin-bottom:4px">Gantt Diyagramı</h2><p class="card-subtext">Makine çalışma/duruş durumunu seçilen zaman aralığında izleyin. Çubukların üzerine gelerek kayıt ayrıntılarını görün.</p></div><span class="tpm-tag" id="gantt-live-badge">SON 24 SAAT</span></div>
-              <div class="card" style="border:1px solid #cbd5e1;background:linear-gradient(135deg,#ffffff,#f0f9ff)"><div class="form-grid">
-                <div class="form-group"><label>Başlangıç tarih / saat</label><input id="gantt-baslangic" type="datetime-local" onchange="ganttSabitAralikSec()"></div>
-                <div class="form-group"><label>Bitiş tarih / saat</label><input id="gantt-bitis" type="datetime-local" onchange="ganttSabitAralikSec()"></div>
-                <div class="form-group"><label>Makine</label><select id="gantt-makine" onchange="renderDurusZamanCizelgesi()"><option value="*">Tüm makineler</option></select></div>
-                <div class="form-group" style="display:flex;align-items:end"><button type="button" class="btn btn-primary" onclick="ganttSon24Saat()">↻ Son 24 saat</button></div>
-              </div><div id="gantt-ozet" style="margin:12px 0 14px"></div><div id="gantt-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:12px"><span>🟢 Çalışıyor</span><span>🔴 Duruş</span><span>🔵 Şu an</span></div><div id="gantt-govde" style="overflow:auto"></div></div>
-            </div>
-
-            
-<div id="page-personel-gantt" class="page-view"><h2>Personel Gantt ve Performans</h2>
-<p class="card-subtext">Makine Gantt görünümüne benzer yatay zaman akışı kullanılır. Vardiya, mola, makine arızası, İSG, İş Talebi, 5S, İş İstiyorum kaydı, başlatıldığı ve bitirildiği zamanlarla gösterilir.</p><div class="card" style="margin:12px 0"><div class="form-grid"><div><label>Başlangıç</label><input type="date" id="pg-bas" onchange="pgRender()"></div><div><label>Bitiş</label><input type="date" id="pg-bit" onchange="pgRender()"></div><div><label>Rapor</label><select id="pg-periyot" onchange="pgPeriod()"><option value="gun">Günlük</option><option value="hafta">Haftalık</option><option value="ay">Aylık</option><option value="ozel">Özel aralık</option></select></div><div><label>Grup</label><select id="pg-grup" onchange="pgRender()"><option value="">Tüm personel</option><option value="bakim">Bakım</option><option value="uretim">Üretim</option></select></div><div><label>Hat / Alan</label><select id="pg-hat" onchange="pgRender()"><option value="">Tüm hatlar</option></select></div><div><label>Personel</label><select id="pg-kisi" onchange="pgRender()"><option value="">Tüm yetkili personel</option></select></div></div><div class="pg-work-actions" style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-primary" id="pg-istek-basla" onclick="pgRequestStart()">🙋 İş İstiyorum — Başlat</button><button type="button" class="btn btn-secondary" id="pg-istek-bitir" onclick="pgRequestFinish()">■ İş İstiyorum — Bitir</button><span id="pg-istek-durum" class="card-subtext" aria-live="polite"></span><button type="button" class="btn btn-secondary" onclick="pgRender()">↻ Gantt'ı Yenile</button></div></div>
-<details id="pg-shift-planner-details" class="card" style="margin-top:12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#fff,#f0f9ff)"><summary style="cursor:pointer;font-size:17px;font-weight:700;padding:5px 0">📅 Haftalık Vardiya Çizelgesi — Aç / Kapat</summary><div id="pg-shift-planner" style="margin-top:12px">
+            <dialog id="wSheet" class="wSheet"></dialog><div id="page-durus-zaman-cizelgesi" class="page-view wView"><div class="wHead"><h2>Makine Gantt Diyagramı</h2><div class="wTools" id="toolsM"><button onclick="watch.clear('M')">Sıfırla</button><button onclick="watch.output('M',false)">CSV ↓</button><button onclick="watch.output('M',true)">Yazdır</button><button onclick="watch.max('M')">⛶ Tam ekran</button></div></div>
+<div class="wTab" id="mTabs"></div><div class="wFilters">
+<label>Başlangıç<input type="datetime-local" id="gantt-baslangic" onchange="ganttSabitAralikSec()"></label>
+<label>Bitiş<input type="datetime-local" id="gantt-bitis" onchange="ganttSabitAralikSec()"></label>
+<label>Bölüm<select id="wDept" onchange="watch.machine()"></select></label>
+<label>Makine<select id="gantt-makine" onchange="watch.machine()"></select></label>
+<label>Kritiklik<select id="wRank" onchange="watch.machine()"></select></label></div>
+<div id="wM"></div></div>
+<div id="page-personel-gantt" class="page-view wView"><div class="wHead"><h2>Personel Gantt ve Performans</h2><div class="wTools" id="toolsP"><button onclick="watch.clear('P')">Sıfırla</button><button onclick="watch.output('P',false)">CSV ↓</button><button onclick="watch.output('P',true)">Yazdır</button><button onclick="watch.max('P')">⛶ Tam ekran</button></div></div><div class="wTab" id="pTabs"></div>
+<div id="workFilters"><div class="wFilters"><div id="pDates" style="display:contents"><label>Dönem<select id="pg-periyot" onchange="watch.chooseDate('P')"><option value="day">Bugün</option><option value="yesterday">Dün</option><option value="week">Bu hafta</option><option value="month">Bu ay</option><option value="custom">Özel aralık</option></select></label><label>İlk üretim günü<input type="date" id="pg-bas" onchange="watch.manualDate('P')"></label><label>Son üretim günü<input type="date" id="pg-bit" onchange="watch.manualDate('P')"></label></div>
+<label>Grup<select id="pg-grup" onchange="pgRender()"><option value="">Tüm personel</option><option value="bakim">Bakım</option><option value="uretim">Üretim</option><option value="kalite">Kalite</option></select></label>
+<label>Hat / Alan<select id="pg-hat" onchange="pgRender()"></select></label>
+<label>Personel<select id="pg-kisi" onchange="pgRender()"></select></label>
+<label>Vardiya<select id="pOnly" onchange="pgRender()"><option value="">Tümü</option><option value="yes">Şu an vardiyada</option></select></label></div>
+<div class="pg-work-actions" style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-primary" id="pg-istek-basla" onclick="pgRequestStart()">🙋 İş İstiyorum — Başlat</button><button type="button" class="btn btn-secondary" id="pg-istek-bitir" onclick="pgRequestFinish()">■ İş İstiyorum — Bitir</button><span id="pg-istek-durum" class="card-subtext" aria-live="polite"></span><button type="button" class="btn btn-secondary" onclick="pgRender()">↻ Yenile</button></div></div>
+<div id="wP"></div><div id="shiftBox" hidden><details id="pg-shift-planner-details" class="card" style="margin-top:12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#fff,#f0f9ff)"><summary style="cursor:pointer;font-size:17px;font-weight:700;padding:5px 0">📅 Haftalık Vardiya Çizelgesi — Aç / Kapat</summary><div id="pg-shift-planner" style="margin-top:12px">
   <h3>Bakım Ekibi Vardiya Planı</h3>
   <p class="card-subtext">Her satır bir personel, her sütun bir gündür. <b>Taslağı Kaydet</b> seçili haftanın yedi günlük saatlerini TPM içinde saklar, çalışanlara uygulamaz. <b>Planı TPM Programına Yükle</b> seçili haftanın saatlerini çalışanların Gantt ve vardiya bilgilerine uygular. Geçerli haftanın üzerinde yeni bir taslak oluşturursanız mevcut vardiya planı değişmez. <b>CSV İndir</b> bilgisayara dosya indirir. <b>🖨️ Yazdır / PDF</b> A4 yatay, belirgin çizgili ve renkli haftalık vardiya formunu açar.</p>
   <div id="pg-shift-admin" style="display:none;margin-top:12px">
@@ -1249,7 +1294,8 @@ body.tpm-exec-open{overflow:hidden!important}
 <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">🕒 Kendi vardiyam / ek mesai bildirimi</summary><div id="pg-self-shift" style="margin-top:12px"></div></details>
 <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">🔔 Vardiya ve mesai bildirimleri</summary><div id="pg-shift-notifications" style="margin-top:12px"></div></details>
 
-<div class="card" style="margin-top:12px"><h3>Personel Gantt renkleri</h3><div id="pg-legend" style="display:flex;gap:12px;flex-wrap:wrap"></div><div class="card-subtext" style="margin-top:8px">Şu an çizgisi mümkün olduğunca görünümün ortasında tutulur. Grafik açıkken dakikalık olarak kendini günceller.</div></div><details id="pg-chart-details" class="card" style="margin-top:12px" ontoggle="if(this.open)pgRender()"><summary style="cursor:pointer;font-size:17px;font-weight:700;padding:6px 0">📊 Personel Gantt — Aç / Kapat</summary><div id="pg-chart" style="overflow:auto;margin-top:12px"></div></details><details id="pg-summary-details" class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700;padding:6px 0">📋 Personel Performans Tablosu — Aç / Kapat</summary><div id="pg-summary" style="overflow:auto;margin-top:12px"></div></details><details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">Yönetici Notu / İş İstekleri</summary><div id="pg-requests" style="margin-top:12px"></div></details><details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">Kapalı İşler Arşivi</summary><div id="pg-archive" style="margin-top:12px"></div></details></div>
+</div>
+<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">Yönetici Notu / İş İstekleri</summary><div id="pg-requests" style="margin-top:12px"></div></details><details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-size:17px;font-weight:700">Kapalı İşler Arşivi</summary><div id="pg-archive" style="margin-top:12px"></div></details></div>
 <!-- DASHBOARD -->
             <div id="page-dashboard" class="page-view active">
                 
@@ -1464,6 +1510,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <details id="panel-kalite" class="pPanel" style="--tone:#7e22ce" ><summary>Açık Kalite Bildirimleri <span id="count-kalite"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('kalite');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-kalite-liste"></div><div class="pMore" id="more-kalite"></div></details>
 <details id="panel-is" class="pPanel" style="--tone:#0369a1" ><summary>Açık İş Talepleri <span id="count-is"></span></summary><button class="btn btn-secondary btn-sm" onclick="selectTrack('is');switchPage('is-talep')">Takibe Git</button><div class="pGrid " id="dash-is-liste"></div><div class="pMore" id="more-is"></div></details>
 <details id="panel-activity" class="pPanel" style="--tone:#0f766e" ><summary>Otonom Bakım ve Temizlik · Bugün <span id="count-activity"></span></summary><div id="v8-summary"></div><div class="pGrid " id="activity-list"></div><div class="pMore" id="more-activity"></div></details>
+<details class="pPanel" id="centerBox" ontoggle="if(this.open)watch.center()"><summary>İzleme Merkezi</summary><div id="centerBody"></div></details>
 <details class="pPanel" id="prPanel" style="--tone:#0759a8" ontoggle="if(this.open)renderDashStats()">
 <summary>Pratik Raporlar</summary>
 <section id="pr" aria-label="Pratik Raporlar">
@@ -1570,7 +1617,9 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                             <div class="form-group full-width">
                                 <label>Hesaplanan Duruş Süresi</label>
                                 <div id="op-süre-display" style="font-weight: bold; color: var(--primary);">0 dk / 0 saat</div>
-                                <div id="op-gec-uyari" style="display:none;margin-top:8px;padding:8px 10px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:0.8rem;font-weight:600;"></div>
+                                <details id="sourceDetails" class="full-width" style="padding:8px;border:1px solid #dce4ef;border-radius:8px"><summary style="cursor:pointer;font-weight:600">Kayıt kaynağı · <span id="sourceLabel">Normal giriş</span></summary>
+<label>Kayıt kaynağı<select id="sourceKind" onchange="sourceUI()"><option value="normal">Normal giriş</option><option value="paper">A4 form</option><option value="outage">Sistem kesintisi</option><option value="maintenance">Bakım tespiti</option></select></label><label id="sourceTime" hidden>Gerçek bildirim tarihi ve saati (biliniyorsa)<input id="realNotice" type="datetime-local"></label></details>
+<div id="op-gec-uyari" style="display:none;margin-top:8px;padding:8px 10px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:0.8rem;font-weight:600;"></div>
                             </div>
 
                             <div class="form-group full-width">
@@ -1634,7 +1683,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <div class="vLine"><span id="qaTarget"></span><select id="qaOrder" style="width:auto" onchange="renderIsTalepleri()"><option value="long">En uzun bekleyen</option><option value="short">En kısa bekleyen</option></select></div>
 <div class="vRow vHead"><span>Makine</span><span>Onay türü</span><span>Talep saati</span><span>Bekleme</span><span>Durum</span><span>İşlem</span></div><div id="qaRows"></div></details>
 <dialog id="qualityReview"><div class="vLine"><h3>Kalite incelemesi</h3><button class="btn btn-secondary" onclick="field('qualityReview').close()">Kapat ×</button></div><div id="qaInfo"></div>
-<div id="qaAction"><textarea id="qaNote" placeholder="İnceleme notu veya iade gerekçesi"></textarea><p>Karar, yalnızca kalite beklemesini sonlandırır. Makine dönüşü ve arıza kapanışı ayrıca kaydedilir.</p><button class="btn btn-primary" onclick="qaResolve('Onaylandı')">Onayla</button><button class="btn btn-secondary" onclick="qaResolve('İade')">İade et</button></div>
+<div id="qaAction"><button class="btn btn-secondary" id="qaBegin" onclick="qaResolve('Başlat')">İncelemeye başla</button><span id="qaStarted"></span><textarea id="qaNote" placeholder="İnceleme notu veya iade gerekçesi"></textarea><p>Karar, yalnızca kalite beklemesini sonlandırır. Makine dönüşü ve arıza kapanışı ayrıca kaydedilir.</p><button class="btn btn-primary" onclick="qaResolve('Onaylandı')">Onayla</button><button class="btn btn-secondary" onclick="qaResolve('İade')">İade et</button></div>
 <button class="btn btn-secondary" id="qaWork" onclick="field('qualityReview').close();openMudahaleModal(qaFocus.id)">Arızayı incele</button></dialog><div role="status" id="rank-saved"></div>
 <details open class="pPanel"><summary><span id="track-title"></span> <span id="count-track"></span></summary>
 <div class="card-subtext">Sıralama · Önem → Öncelik → En yeni</div><div class="vRow vHead"><span>Kayıt / Açılış</span><span>Bildirim / Konum</span><span>Sorumlu</span><span>Önem / Öncelik</span><span>Durum</span><span>İşlem</span></div><div class="vList" id="it-liste"></div><div id="more-track" class="pMore"></div></details>
@@ -1650,33 +1699,11 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 
             
 <!-- OPERATÖR ARIZA BİLDİRİM UYUM RAPORU -->
-            <div id="page-op-uyum" class="page-view">
-                <h3>Operatör Arıza Bildirim Uyum Raporu</h3>
-                <div class="card" style="margin:12px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
-                    <div><label>Başlangıç</label><input type="date" id="ou-bas" onchange="renderOpUyum()"></div>
-                    <div><label>Bitiş</label><input type="date" id="ou-bit" onchange="renderOpUyum()"></div>
-                    <div><label>Vardiya</label><select id="ou-vardiya" onchange="renderOpUyum()"><option value="">Tümü</option><option value="Gündüz">Gündüz</option><option value="Gece">Gece</option></select></div>
-                    <div><label>Operatör</label><select id="ou-op" onchange="renderOpUyum()"></select></div>
-                    <button type="button" class="btn btn-secondary" onclick="opUyumCsv()">CSV İndir</button>
-                </div>
-                <div class="grid-5" id="ou-kartlar" style="margin-bottom:15px;"></div>
-                <h4 style="margin:10px 0 6px;">Operatör Bazlı Özet</h4>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Operatör</th><th>Gündüz: Bildirmedi</th><th>Gece: Bildirmedi</th><th>Toplam Bildirmedi</th><th>Bildirdiği</th><th>Uyum (%)</th><th>Bildirilmeyen Duruş (dk)</th></tr></thead>
-                        <tbody id="ou-ozet"></tbody>
-                    </table>
-                </div>
-                <h4 style="margin:15px 0 6px;">Bildirim Açılmayan Arıza Detayı</h4>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Kayıt No</th><th>Tarih / Saat</th><th>Makine</th><th>Operatör</th><th>Vardiya</th><th>Duruş Nedeni</th><th>Bakımcı</th><th>Süre (dk)</th></tr></thead>
-                        <tbody id="ou-detay"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- TÜM KAYITLAR (eski: Arıza Kayıtları) -->
+            <div id="page-op-uyum" class="page-view wView"><div class="wHead"><h2>Operatör Bildirim ve Uyum Analizi</h2><div class="wTools" id="toolsO"><button onclick="watch.clear('O')">Sıfırla</button><button onclick="watch.output('O',false)">CSV ↓</button><button onclick="watch.output('O',true)">Yazdır</button><button onclick="watch.max('O')">⛶ Tam ekran</button></div></div><div id="oTabs" class="wTab"></div><div class="wFilters"><div id="oDates" style="display:contents"><label>Dönem<select id="ou-period" onchange="watch.chooseDate('O')"><option value="day">Bugün</option><option value="yesterday">Dün</option><option value="week">Bu hafta</option><option value="month">Bu ay</option><option value="custom">Özel aralık</option></select></label><label>İlk üretim günü<input type="date" id="ou-bas" onchange="watch.manualDate('O')"></label><label>Son üretim günü<input type="date" id="ou-bit" onchange="watch.manualDate('O')"></label></div>
+<label>Vardiya<select id="ou-vardiya" onchange="renderOpUyum()"><option value="">Tümü</option><option>Gündüz</option><option>Gece</option></select></label>
+<label>Bölüm<select id="ouDept" onchange="renderOpUyum()"></select></label><label>Makine<select id="ouMach" onchange="renderOpUyum()"></select></label>
+<label>Operatör<select id="ou-op" onchange="renderOpUyum()"></select></label></div><div id="wO"></div></div>
+<!-- TÜM KAYITLAR (eski: Arıza Kayıtları) -->
             <div id="page-ariza-kayitlari" class="page-view">
                 <h3>Arıza Takibi</h3>
 <div class="vTabs" id="faultTabs"></div>
@@ -2199,7 +2226,7 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
                                     <option value="3">3 Vardiya</option>
                                 </select>
                             </div>
-                            <div class="form-group"><label for="fb-quality">Kalite onay hedefi (dakika)</label><input id="fb-quality" type="number" min="1" max="10080" required value="20"></div><div id="fb-durum" class="card-subtext" style="margin-bottom:10px;"></div>
+                            <div class="form-group"><label for="fb-quality">Kalite onay hedefi (dakika)</label><input id="fb-quality" type="number" min="1" max="10080" required value="20"></div><div class="form-group"><label>Bildirim hedefi (dk)</label><input type="number" min="1" required id="fb-warn"></div><div class="form-group"><label>Geç bildirim sınırı (dk)</label><input type="number" min="2" required id="fb-late"></div><div id="fb-durum" class="card-subtext" style="margin-bottom:10px;"></div>
                             <button type="submit" id="fb-kaydet" class="btn btn-primary btn-sm">Kaydet</button>
                             <button type="button" id="fb-degistir" class="btn btn-secondary btn-sm" style="display:none;" onclick="unlockFabrika()">Ayarı Değiştir</button>
                         </form>
@@ -3507,7 +3534,7 @@ function v8Show(id,show,required=false){
  f.closest('.form-group').style.display=show?'':'none';
  f.disabled=!show;f.required=show&&required;
 }
-function v8FaultUI(event){qaForm('op');
+function v8FaultUI(event){qaForm('op');sourceUI();
  if(valueOfField('op-kayit-turu')!=='ariza')return;
  const closed=valueOfField('hz-kayit-durum')==='Kapatıldı',miss=field('hz-op-yok').checked;
  const change=event?.target?.id;
@@ -3551,7 +3578,11 @@ function v8FaultData(){
   yapilanIslem:get('hz-islem'),degisenParca:get('hz-parca-ad'),kokNeden:get('hz-kok'),
   iscilik:+get('hz-iscilik'),parca:+get('hz-parca'),servis:+get('hz-servis')};
 }
-function v8SkipDelay(){
+function sourceUI(){
+ const e=field('sourceKind');field('sourceLabel').textContent=e.selectedOptions[0].textContent;
+ field('sourceTime').hidden=e.value==='maintenance'||field('hz-op-yok').checked;
+}
+function v8SkipDelay(){if(valueOfField('sourceKind')!=='normal')return true;
  return field('hz-op-yok').checked||v8Staff(window.TPM_ACTIVE_USER)||valueOfField('op-durus-tipi')!=='Plansız Duruş';
 }
 const v8Tasks={otonom:'Otonom Bakım',temizlik:'Temizlik'};
@@ -3705,7 +3736,7 @@ function qaUpdate(r,status,end,type,form){
  if(status===qaState&&!live)rows.push({bas:r.durum===qaState&&form!=='op'?'':crewNow(),oncelik:valueOfField((form||'b')+'-qpriority')&&form?valueOfField(form+'-qpriority'):urgency[2],tur:type||'Üretime dönüş',isteyen:navUser().ad});
  if(status!==qaState&&r.durum===qaState&&!live)rows.push({bas:'',tur:'Onay',son:end||crewNow(),sonuc:'Durum değişti',kisi:navUser().ad});
  if(status!==qaState&&live){
- const at=end||crewNow();if(at<live.bas)throw Error('Kapanış, kaliteye gönderimden önce olamaz.');
+ const at=end||crewNow();if(at<(live.incelemeBas||live.bas))throw Error('Kapanış, kaliteye gönderimden önce olamaz.');
  Object.assign(live,{son:at,sonuc:'Durum değişti',kisi:navUser().ad});
  }
  return rows;
@@ -3720,8 +3751,8 @@ function qaTime(q){
 function qaReview(id){
  const r=crewFetch('fault',id);if(!r)return;
  qaFocus={id,stamp:r.updatedAt,user:navUser().id};
- field('qaInfo').innerHTML='<b>'+escH(prMachineName(r.makineKodu))+'</b> · '+tpmKayitEtiketi(id)+'<p>'+escH(r.durusNedeni)+' · '+escH(r.aciklama)+'</p>'+[...(r.kaliteOnaylari||[])].reverse().map(q=>'<hr><b>'+escH(q.tur)+'</b> · '+escH(q.bas?fmtDT(q.bas):'Saat bilinmiyor')+' · '+qaTime(q)+'<br>'+escH([q.sonuc||'Onay bekliyor',q.kisi,q.not].filter(Boolean).join(' · '))).join('');
- field('qaAction').hidden=!(r.durum===qaState&&qaAllowed());field('qaNote').value='';
+ field('qaInfo').innerHTML='<b>'+escH(prMachineName(r.makineKodu))+'</b> · '+tpmKayitEtiketi(id)+'<p>'+escH(r.durusNedeni)+' · '+escH(r.aciklama)+'</p>'+[...(r.kaliteOnaylari||[])].reverse().map(q=>'<hr><b>'+escH(q.tur)+'</b> · '+escH(q.bas?fmtDT(q.bas):'Saat bilinmiyor')+' · '+qaTime(q)+'<br>'+escH([q.sonuc||'Onay bekliyor',q.incelemeBas?'İnceleme · '+q.inceleyen+' · '+fmtDT(q.incelemeBas):'',q.kisi,q.not].filter(Boolean).join(' · '))).join('');
+ field('qaAction').hidden=!(r.durum===qaState&&qaAllowed());field('qaNote').value='';const liveQ=qaCurrent(r);field('qaBegin').hidden=!!liveQ?.incelemeBas;field('qaStarted').textContent=liveQ?.incelemeBas?liveQ.inceleyen+' · '+fmtDT(liveQ.incelemeBas):'Başlatılmazsa fiilî inceleme süresi hesaplanmaz.';
  field('qaWork').hidden=crewClosed(r)||!v8MayClose(r);
  document.body.append(field('qualityReview'));field('qualityReview').showModal();
 }
@@ -3731,11 +3762,14 @@ function qaResolve(result){
  if(result==='İade'&&!note)return alert('İade gerekçesini yazın.');
  const copy=structuredClone(r),q=qaCurrent(copy)||{bas:'',tur:'Üretime dönüş'};
  if(!qaCurrent(copy))(copy.kaliteOnaylari??=[]).push(q);
- Object.assign(q,{son:crewNow(),kisi:navUser().ad,sonuc:result,not:note});
- copy.durum='Müdahale Ediliyor';copy.updatedAt=Math.max(Date.now(),Number(r.updatedAt||0)+1);
+ if(q.bas&&Date.parse(q.bas)>Date.parse(crewNow()))return alert('Talep saati gelecekte görünüyor. Saatleri kontrol edin.');
+ if(result==='Başlat'){
+ if(q.incelemeBas)return;Object.assign(q,{incelemeBas:crewNow(),inceleyen:navUser().ad});
+ }else{Object.assign(q,{son:crewNow(),kisi:navUser().ad,sonuc:result,not:note});
+ copy.durum='Müdahale Ediliyor';}copy.updatedAt=Math.max(Date.now(),Number(r.updatedAt||0)+1);
  const list=ARIZA_KAYITLARI.map(x=>x.id===r.id?copy:x);
  if(!lsSet('TPM_ARIZA_KAYITLARI',JSON.stringify(list)))return alert('Kaydedilemedi.');
- ARIZA_KAYITLARI=list;field('qualityReview').close();renderIsTalepleri();renderDashboard();renderArizaKayitlari();renderGorevlerim();
+ ARIZA_KAYITLARI=list;if(result==='Başlat'){qaFocus.stamp=copy.updatedAt;field('qaBegin').hidden=true;field('qaStarted').textContent=q.inceleyen+' · '+fmtDT(q.incelemeBas)}else field('qualityReview').close();renderIsTalepleri();renderDashboard();renderArizaKayitlari();renderGorevlerim();
 }
 function qaTick(){
  const el=field('trackClock');if(!el)return;
@@ -3750,7 +3784,7 @@ function qaList(rows){
  const host=field('qualityPanel');field('qaHeading').textContent=trackView==='done'?'Tamamlanan kalite incelemeleri':'Kalite onayı bekleyen makineler';host.hidden=activeTab!=='kalite'||!rows.length;
  field('qaCount').textContent=rows.length;field('qaTarget').textContent='Hedef '+qaLimit()+' dk';
  const dir=valueOfField('qaOrder')==='long'?-1:1;
- field('qaRows').innerHTML=rows.sort((a,b)=>dir*((qaMinutes(a.q)??-1)-(qaMinutes(b.q)??-1))).map(({r,q})=>'<div class="vRow"><b>'+escH(prMachineName(r.makineKodu))+'</b><span>'+escH(q.tur||'Onay')+'<small>'+urgency[orderOf(q)]+'</small></span><span>'+escH(q.bas?fmtDT(q.bas):'—')+'</span><b class="vPill" '+(!q.son?'data-qclock="'+escH(r.id)+'"':'')+'>'+qaTime(q)+'</b><span>'+escH(q.sonuc||'Bekliyor')+'</span><button class="btn btn-primary btn-sm" data-id="'+escH(r.id)+'" onclick="qaReview(this.dataset.id)">İncele ›</button></div>').join('');
+ field('qaRows').innerHTML=rows.sort((a,b)=>dir*((qaMinutes(a.q)??-1)-(qaMinutes(b.q)??-1))).map(({r,q})=>'<div class="vRow"><b>'+escH(prMachineName(r.makineKodu))+'</b><span>'+escH(q.tur||'Onay')+'<small>'+urgency[orderOf(q)]+'</small></span><span>'+escH(q.bas?fmtDT(q.bas):'—')+'</span><b class="vPill" '+(!q.son?'data-qclock="'+escH(r.id)+'"':'')+'>'+qaTime(q)+'</b><span>'+escH(q.sonuc||(q.incelemeBas?'İnceleniyor':'Bekliyor'))+'</span><button class="btn btn-primary btn-sm" data-id="'+escH(r.id)+'" onclick="qaReview(this.dataset.id)">İncele ›</button></div>').join('');
  qaTick()
 }
 function shortTicket(x){return String(x.id).length<=12?String(x.id):tpmEskiKayitNo(x.id)}function trackRows(all){
@@ -4737,6 +4771,7 @@ function originalDurumBadge(r){
         // SAYFA GEÇİŞLERİ
         let yonetimUnlocked = false, currentAdmin = null, _pinRes = null;
         function switchPage(pageId) {
+ document.querySelector('.wMax')?.classList.remove('wMax');
  if(pageId==='ariza-kapatma'){pageId='ariza-kayitlari';faultView='live';vReset('faultFilters');field('ariza-kayit-ara').value=''}
  if(pageId==='isg-is-kapatma'){pageId='is-talep';selectTrack('isg')}
  if(pageId==='activity')activityList();
@@ -4854,7 +4889,7 @@ function originalDurumBadge(r){
         }
 
         // DASHBOARD
-        function renderDashboard() {if(window.TPM_ACTIVE_USER?.ad)renderGorevlerim();
+        function renderDashboard() {if(field("centerBox").open)watch.center();if(window.TPM_ACTIVE_USER?.ad)renderGorevlerim();
             // Açık olanlar
             const aciklar = ARIZA_KAYITLARI.filter(r => r.durum !== 'Kapatıldı');
             
@@ -5082,7 +5117,7 @@ function crewLayout(){
  left.append(g('op-operator'),g('op-vardiya'),field('hz-op-yok').parentElement.parentElement,g('op-symptom'),g('op-kategori'),g('op-neden'),g('op-mode'),g('op-aciklama'));
  g('op-symptom').classList.add('full-width');g('op-mode').classList.add('full-width');
  const button=id=>{const b=document.createElement('button');b.type='button';b.className='crewLink full-width';b.id=id;b.onclick=()=>crewOpen('fault','new');return b};
- right.append(g('op-baslangic'),g('hz-kayit-durum'),g('hz-faaliyet'),g('op-capacity'),field('op-clock'),button('crew-new'),field('op-extra'));
+ right.append(g('op-baslangic'),field('sourceDetails'),g('hz-kayit-durum'),g('hz-faaliyet'),g('op-capacity'),field('op-clock'),button('crew-new'),field('op-extra'));
  field('op-clock').querySelector('summary').textContent='Personel ve zaman';
  const sel=field('hz-faaliyet');sel.hidden=true;g(sel.id).classList.add('full-width');
  const row=document.createElement('div');row.id='crew-switch';sel.after(row);
@@ -5146,7 +5181,7 @@ function crewReport(from,to,mk){
 function initYeniArizaForm() {crewLayout();crewDrafts={};
             const user=window.TPM_ACTIVE_USER||{};
             const opSelect=document.getElementById('op-operator');
-            field('form-yeni-ariza').reset();
+            field('form-yeni-ariza').reset();field('sourceDetails').open=false;sourceUI();
             field('op-extra').open=false;field('op-clock').open=true;
             field('hz-faaliyet').value='Faaliyet Dışı';
             v8People('op-operator',user.ad);opSelect.disabled=false;
@@ -5459,17 +5494,20 @@ const opTypes={
             const gecDk = Math.max(0, Math.floor((simdiZ - basZ) / 60000));
             let extras;
             try{extras=v8FaultData()}catch(err){alert(err.message);return;}
-            const gecMi = gecDk > GEC_TOLERANS_DK&&!v8SkipDelay();
+            const kaynak=valueOfField('sourceKind'),bildirimSaati=field('sourceTime').hidden?'':valueOfField('realNotice');
+ if(kaynak==='maintenance'&&field('hz-op-yok').checked)return alert('Bakım tespiti ile operatör bildirmedi seçenekleri birlikte kullanılamaz.');
+ if(bildirimSaati&&(new Date(bildirimSaati)<basZ||new Date(bildirimSaati)>simdiZ))return alert('Bildirim saati arıza başlangıcı ile şu an arasında olmalıdır.');
+ const gecMi = gecDk > GEC_TOLERANS_DK&&!v8SkipDelay();
 
             const newRecord = {
                 id: createUniqueRecordId(),
                 // İşlemi yapan hesap: operatör/bakımcı seçimi kayıt sahibi kanıtı değildir.
                 kaydiAcanPersonelId: window.TPM_ACTIVE_USER?.id != null ? String(window.TPM_ACTIVE_USER.id) : null,
                 kaydiAcanPersonelAdi: window.TPM_ACTIVE_USER?.ad || '',
-                kayitZamani: formatDateTimeLocal(simdiZ),
+                kayitZamani: formatDateTimeLocal(simdiZ),kaynak,bildirimSaati,adinaGiris:valueOfField('op-operator')!==window.TPM_ACTIVE_USER.ad,
                 gecBildirim: gecMi,
                 gecBildirimDk: gecMi ? gecDk : 0,
-                bakimBildirimi:v8Staff(window.TPM_ACTIVE_USER)&&!field('hz-op-yok').checked&&valueOfField('op-operator')===window.TPM_ACTIVE_USER.ad,
+                bakimBildirimi:kaynak==="maintenance"||kaynak==="normal"&&v8Staff(window.TPM_ACTIVE_USER)&&!field('hz-op-yok').checked&&valueOfField('op-operator')===window.TPM_ACTIVE_USER.ad,
 
                 vardiya: document.getElementById('op-vardiya').value,
                 makineKodu: document.getElementById('op-makine-kodu').value,
@@ -5766,59 +5804,10 @@ let teamFinal;
 
 
         // ===== OPERATÖR ARIZA BİLDİRİM UYUM RAPORU =====
-        let _ouCsv = [];
-        function initOpUyum() {
-            const bas = document.getElementById('ou-bas'), bit = document.getElementById('ou-bit');
-            if(!bas.value) { const n = new Date(); bit.value = dkey(n); bas.value = dkey(new Date(n.getFullYear(), n.getMonth(), 1)); }
-            const os = document.getElementById('ou-op'), cur = os.value, adlar = new Set();
-            PERSONEL.filter(p => p.rol === 'Operatör').forEach(p => adlar.add(p.ad));
-            ARIZA_KAYITLARI.forEach(r => { if(r.operatorBildirmedi && r.operator) adlar.add(r.operator); });
-            os.innerHTML = '<option value="">Tüm Operatörler</option>' + [...adlar].sort((x, y) => x.localeCompare(y, 'tr')).map(a => `<option value="${escH(a)}">${escH(a)}</option>`).join('');
-            os.value = cur;
-            renderOpUyum();
-        }
-        function renderOpUyum() {
-            const a = new Date(document.getElementById('ou-bas').value + 'T00:00'), b = new Date(document.getElementById('ou-bit').value + 'T00:00');
-            if(isNaN(a) || isNaN(b) || b < a) return;
-            b.setDate(b.getDate() + 1);
-            const vf = document.getElementById('ou-vardiya').value, of = document.getElementById('ou-op').value;
-            // Operatörün bildirmesi beklenen kayıtlar: plansız arıza; bakımcının operatör bildirimi olmadan açtığı hızlı kayıtlar "bildirmedi" sayılır.
-            const liste = ARIZA_KAYITLARI.filter(r => {
-                const d = new Date(r.baslangic);
-                if(!(d >= a && d < b) || planliKayit(r)) return false;
-                if((r.hizliAriza||r.bakimBildirimi) && !r.operatorBildirmedi) return false;
-                if(vf && !new RegExp(vf, 'i').test(r.vardiya || '')) return false;
-                if(of && r.operator !== of) return false;
-                return true;
-            });
-            const ozet = {};
-            liste.forEach(r => {
-                const o = ozet[r.operator] = ozet[r.operator] || { gunduz: 0, gece: 0, bildirdi: 0, dk: 0 };
-                if(r.operatorBildirmedi) { /gece/i.test(r.vardiya || '') ? o.gece++ : o.gunduz++; o.dk += gecenDk(r); } else o.bildirdi++;
-            });
-            const kaydi = Object.keys(ozet).filter(k=>k!=="Operatör bilinmiyor").sort((x, y) => (ozet[y].gunduz + ozet[y].gece) - (ozet[x].gunduz + ozet[x].gece) || x.localeCompare(y, 'tr'));
-            const miss = liste.filter(r => r.operatorBildirmedi).sort((x, y) => new Date(y.baslangic) - new Date(x.baslangic));
-            const top = liste.length, mN = miss.length, uyum = top ? (top - mN) / top * 100 : null;
-            const kart = (t, v, sub) => `<div class="card"><div class="card-title">${t}</div><div class="card-value">${v}</div><div class="card-subtext">${sub || ''}</div></div>`;
-            document.getElementById('ou-kartlar').innerHTML = kart('Toplam Arıza Kaydı', top, 'Seçili dönem') + kart('Operatör Bildirdi', top - mN, '') +
-                kart('Bildirim Açılmadı', mN, 'Operatörü bilinmeyen kayıt: '+miss.filter(r=>r.operator==='Operatör bilinmiyor').length) + kart('Uyum Oranı', uyum == null ? '-' : '%' + fx(uyum), '');
-            document.getElementById('ou-ozet').innerHTML = kaydi.length ? kaydi.map(k => {
-                const o = ozet[k], m = o.gunduz + o.gece, t = m + o.bildirdi;
-                return `<tr><td><strong>${escH(k)}</strong></td><td>${o.gunduz}</td><td>${o.gece}</td><td><strong>${m}</strong></td><td>${o.bildirdi}</td><td>${fx(t ? o.bildirdi / t * 100 : null)}</td><td>${Math.round(o.dk)}</td></tr>`;
-            }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Kayıt bulunamadı.</td></tr>';
-            document.getElementById('ou-detay').innerHTML = miss.length ? miss.map(r => `<tr><td>${tpmKayitEtiketi(r.id)}</td><td>${escH(fmtDT(r.baslangic))}</td><td>${tpmMakineHucre(r.makineKodu)}</td><td>${escH(r.operator)}</td><td>${escH(r.vardiya)}</td><td>${escH(r.durusNedeni)}</td><td>${escH(r.bakimci || '-')}</td><td>${tpmFaultDurationMarkup(r, 'number')}</td></tr>`).join('')
-                : '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Bildirim açılmayan arıza yok.</td></tr>';
-            _ouCsv = [['Operatör', 'Gündüz Bildirmedi', 'Gece Bildirmedi', 'Toplam Bildirmedi', 'Bildirdiği', 'Uyum (%)', 'Bildirilmeyen Duruş (dk)']]
-                .concat(kaydi.map(k => { const o = ozet[k], m = o.gunduz + o.gece, t = m + o.bildirdi; return [k, o.gunduz, o.gece, m, o.bildirdi, fcsv(t ? o.bildirdi / t * 100 : null), Math.round(o.dk)]; }))
-                .concat([[], ['Kayıt ID', 'Tarih / Saat', 'Makine', 'Operatör', 'Vardiya', 'Duruş Nedeni', 'Bakımcı', 'Süre (dk)']])
-                .concat(miss.map(r => [r.id, fmtDT(r.baslangic), r.makineKodu, r.operator, r.vardiya, r.durusNedeni, r.bakimci || '', gecenDk(r)]));
-        }
-        function opUyumCsv() {
-            if(_ouCsv.length < 2) { alert('Rapor için kayıt bulunamadı.'); return; }
-            indirMetin('operator_bildirim_uyum_' + dkey(new Date()) + '.csv', csvMetni(_ouCsv));
-        }
-
-        // YÖNETİM - DURUŞ KODU İŞLEMLERİ
+        function initOpUyum(){watch.operator()}
+function renderOpUyum(){watch.operator()}
+function opUyumCsv(){watch.output('O',false)}
+// YÖNETİM - DURUŞ KODU İŞLEMLERİ
         function tpmMakineYonetimFiltreliListe() {
             const q=String(document.getElementById('yonetim-makine-ara')?.value||'').trim().toLocaleLowerCase('tr-TR');
             const status=document.getElementById('yonetim-makine-durum')?.value||'';
@@ -6381,7 +6370,7 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
             ad.value = FABRIKA.ad || '';
             v.value = String(FABRIKA.vardiya);
             const kilit = !!FABRIKA.kayitli && !fbEditMode;
-            ad.disabled = kilit; v.disabled = kilit;field('fb-quality').value=qaLimit();field('fb-quality').disabled=kilit;
+            ad.disabled = kilit; v.disabled = kilit;field('fb-quality').value=qaLimit();field('fb-quality').disabled=kilit;field('fb-warn').value=FABRIKA.bildirimHedef||5;field('fb-late').value=FABRIKA.bildirimGec||15;field('fb-warn').disabled=field('fb-late').disabled=kilit;
             document.getElementById('fb-kaydet').style.display = kilit ? 'none' : '';
             document.getElementById('fb-degistir').style.display = kilit ? '' : 'none';
             document.getElementById('fb-durum').innerText = kilit
@@ -6396,12 +6385,12 @@ const error=tpmCheckFaultTimes({start:data.baslangic,claim:data.ustlenmeZamani,w
             renderFabrikaForm();
             document.getElementById('fb-durum').innerText = 'Değişiklik modu: yeni değerleri seçip Kaydet\'e basınız.';
         }
-        function saveFabrika(e) {
+        function saveFabrika(e) {e.preventDefault();if(+field('fb-warn').value>=+field('fb-late').value)return alert('Geç bildirim sınırı hedeften büyük olmalıdır.');
             e.preventDefault();
             const ad = document.getElementById('fb-ad').value.trim();
             if(!ad) { alert('Fabrika adı zorunludur.'); return; }
             fbEditMode = false;
-            const shiftChanged=FABRIKA.vardiya!==+field('fb-vardiya').value;FABRIKA = {...FABRIKA,kaliteHedefDk:+field('fb-quality').value, ad: ad, vardiya: +document.getElementById('fb-vardiya').value, kayitli: true };
+            const shiftChanged=FABRIKA.vardiya!==+field('fb-vardiya').value;FABRIKA = {...FABRIKA,bildirimHedef:+field('fb-warn').value,bildirimGec:+field('fb-late').value,kaliteHedefDk:+field('fb-quality').value, ad: ad, vardiya: +document.getElementById('fb-vardiya').value, kayitli: true };
             localStorage.setItem('TPM_FABRIKA', JSON.stringify(FABRIKA));
             // Kayıtlı süreler yeni vardiya/mola tanımına göre yeniden hesaplanır
             if(shiftChanged){ARIZA_KAYITLARI.forEach(r => { r.sureDk = gecenDk(r); });saveRecords();}
@@ -7982,7 +7971,7 @@ function renderDashStats(){
         }
         function tpmEnterSelectedPerson(person){
           if(!person||person.aktif!=='Evet')return false;
-          faultView=mineView='live';trackView='open';mineBase=[];vReset('faultFilters');vReset('trackFilters');field('ariza-kayit-ara').value='';field('qualityReview').close();pendingRanks.clear();field('rank-saved').textContent='';activeTab='isg';panelFilter='';limits={};window.TPM_ACTIVE_USER={...person};
+          faultView=mineView='live';trackView='open';mineBase=[];vReset('faultFilters');vReset('trackFilters');field('ariza-kayit-ara').value='';field('qualityReview').close();pendingRanks.clear();field('rank-saved').textContent='';activeTab='isg';panelFilter='';limits={};window.TPM_ACTIVE_USER={...person};watch.resetUser();
           if(typeof btMenu==='function')btMenu();
           if(typeof tpmGrafikYetkiGuncelle==='function')tpmGrafikYetkiGuncelle();
           try{sessionStorage.setItem(TPM_SELECTED_PERSON_KEY,String(person.id))}catch(e){}
@@ -8402,7 +8391,7 @@ function pgOpenWeekPlanner(offset){
   const wrap=document.getElementById('pg-shift-planner-details');
   if(!planner||!input)return alert('Vardiya planı bölümü bulunamadı. Sayfayı yenileyiniz.');
   if(!pgWeekJump(offset))return;
-  if(wrap)wrap.open=true;
+  if(field('shiftBox').hidden)watch.tabPerson('shift');if(wrap)wrap.open=true;
   const target=document.getElementById('pg-week-heading')||planner;
   target.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -8704,7 +8693,7 @@ function pgShiftReview(id){
  pgSave(list);pgShiftNotifications();
 }
 
-function pgPeriod(){const p=document.getElementById('pg-periyot').value,now=new Date(),a=new Date(now);if(p==='hafta')a.setDate(a.getDate()-6);else if(p==='ay')a.setDate(1);const f=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};if(p!=='ozel'||!document.getElementById('pg-bas').value){document.getElementById('pg-bas').value=f(a);document.getElementById('pg-bit').value=f(now)}pgRender()}
+function pgPeriod(){watch.chooseDate('P')}
 function pgShiftIntervals(start,end,person){
   const out=[],rows=pgShiftRows(),d=new Date(start);d.setHours(0,0,0,0);d.setDate(d.getDate()-1);
   // Gecenin ertesi sabaha uzanan kısmı için önceki günün vardiyası da taranır.
@@ -8760,7 +8749,7 @@ function pgJobTimeForReport(job,person,from,to){
 }
 function pgAllocateWorkSegments(segments){
  // Çakışan kayıtlar aynı dakikayı iki kez doldurmasın. İlk başlayan kayda öncelik.
- const seen=[],by={makine:0,isg:0,talep:0,s5:0,operatorTask:0};
+ const seen=[],by={makine:0,plan:0,quality:0,isg:0,talep:0,s5:0,operatorTask:0};
  for(const z of [...segments].sort((a,b)=>a.a-b.a||a.b-b.b)){
   let pieces=[[z.a,z.b]];
   for(const [c,d] of seen)pieces=pieces.flatMap(([a,b])=>d<=a||c>=b?[[a,b]]:[[a,Math.min(b,c)],[Math.max(a,d),b]].filter(([x,y])=>y>x));
@@ -8769,75 +8758,14 @@ function pgAllocateWorkSegments(segments){
  }
  return {work:pgMerge(seen).reduce((n,[a,b])=>n+b-a,0),by};
 }
-function pgJobMeta(j){if(v8Task(j))return {cat:'operatorTask',kind:j.tip,color:'#0369a1'};const tip=String(j.tip||'İş');if(/5s/i.test(tip))return {cat:'s5',kind:'5S çalışması',color:'#0f766e'};if(tpmIsgKaydi(j))return {cat:'isg',kind:'İSG çalışması',color:'#7c3aed'};if(/iş talebi|is talebi/i.test(tip))return {cat:'talep',kind:'İş Talebi',color:'#f59e0b'};return {cat:'talep',kind:tip,color:'#f59e0b'}}
-function pgBuildData(person,start,end,rows,jobs){const now=Date.now(),until=Math.min(end,now),shifts=pgShiftIntervals(start,until,person),breaks=shifts.flatMap(z=>pgBreaks(z,person)),net=shifts.reduce((a,z)=>a+z.b-z.a,0)-breaks.reduce((a,z)=>a+z.b-z.a,0);const clips=pgClipFactory(shifts,breaks);const bars=[];const workSegs=[];const perJob={makine:0,isg:0,talep:0,s5:0,operatorTask:0};const counters={talepAcildi:0,talepKapandi:0,calismaKaydiOlmayan:0};for(const j of jobs){const meta=pgJobMeta(j),opened=pgValidTime(j.tarih||j.createdAt),closed=pgValidTime(j.kapatmaTarihi);if(!v8Task(j)&&j.bildiren===person.ad&&Number.isFinite(opened)&&opened>=start&&opened<end)counters.talepAcildi++;if(!v8Task(j)&&j.ustlenen===person.ad&&j.durum==='Kapatıldı'&&Number.isFinite(closed)&&closed>=start&&closed<end)counters.talepKapandi++;if(j.ustlenen===person.ad&&j.durum==='Kapatıldı'&&!pgJobPeriods(j).length)counters.calismaKaydiOlmayan++;for(const period of pgJobPeriods(j)){if(period.person!==person.ad)continue;const a=period.a,b=period.b;if(!(b>a))continue;for(const [x,y] of clips(a,b)){bars.push({a:x,b:y,kind:meta.kind,color:meta.color,cat:meta.cat,title:`${meta.kind}
-Personel: ${person.ad}
-Başlangıç: ${new Date(x).toLocaleString('tr-TR')}
-Bitiş: ${new Date(y).toLocaleString('tr-TR')}
-Açıklama: ${j.aciklama||'-'}
-Talep açılışı: ${j.tarih||'-'}
-Çalışma kaynağı: ${period.source}
-Net vardiya içi süre: ${pgFmtMin(y-x)}`});workSegs.push({a:x,b:y,cat:meta.cat});perJob[meta.cat]++;}}}
-for(const r of rows.filter(r=>r&&r.type==='tpm-quick-work'&&!r.deleted&&r.person===person.ad)){
- const m=r.machineCode&&MAKINELER.find(m=>m.kodu===r.machineCode);
- const machineText=m?tpmMakineKayitEtiketi(m.kodu):(r.machineCode||'Makine belirtilmedi');
- const linkedFault=ARIZA_KAYITLARI.find(f=>f.sourceQuickWorkId===r.id);
- if(!linkedFault)continue;
- const cat='makine',color='#2563eb';
- const linkedStart=linkedFault?tpmSafeTime(linkedFault.fiiliMudahaleBaslangic):null;
- const linkedEnd=linkedFault?tpmSafeTime(linkedFault.fiiliMudahaleBitis):null;
- const segs=tpmLegacyIntervals(r,until);
- for(const segment of segs){
-  const a=Math.max(segment.a,linkedStart===null?segment.a:linkedStart);
-  const b=Math.min(segment.b,linkedEnd===null?segment.b:linkedEnd);
-  if(b<=a)continue;
-  for(const [x,y] of clips(a,b)){
-   bars.push({a:x,b:y,kind:'Makine arızası',color,cat,title:`Makine arızasına bağlı fiilî çalışma
-Personel: ${person.ad}
-Makine: ${machineText}
-Çalışma aralığı: ${new Date(x).toLocaleString('tr-TR')} – ${new Date(y).toLocaleString('tr-TR')}
-Not: ${r.note||'-'}
-Bekleme aralıkları çalışma süresinden hariçtir; makine duruşu ayrıca ölçülür.`});
-   workSegs.push({a:x,b:y,cat});perJob[cat]++;
-  }
- }
-}
-for(const r of [...ARIZA_KAYITLARI,...L_PLANLAR,...crewBTs()]){
- if(!r.crew)continue;
- const cat=r.makineKodu?'makine':'talep',kind=r.title||r.tur||'Makine arızası';
- for(const z of crewPeriods(r.crew,until))if(z.person===person.ad)for(const [a,b] of clips(z.a,z.b)){
- bars.push({a,b,kind,color:'#2563eb',cat,title:kind+' · '+r.id+' · '+person.ad});workSegs.push({a,b,cat});perJob[cat]++;
- }}
- for(const r of ARIZA_KAYITLARI){if(r.crew)continue;const team=typeof mudahaleEkibi==='function'?mudahaleEkibi(r):[r.bakimci];if(!team.includes(person.ad))continue;
- if(r.sourceQuickWorkId && rows.some(q=>q.type==='tpm-quick-work'&&q.id===r.sourceQuickWorkId&&q.person===person.ad&&!q.deleted))continue;
- const tStart=r.fiiliMudahaleBaslangic||(r.ustlenmeZamani?'':r.mudahaleBaslangic);
- if(!tStart)continue;
- const a=+new Date(tStart),b=r.fiiliMudahaleBitis?+new Date(r.fiiliMudahaleBitis):(r.fiiliMudahaleBaslangic?(r.durum==='Kapatıldı'?NaN:until):(r.bitis?+new Date(r.bitis):until));if(!Number.isFinite(a)||!Number.isFinite(b))continue;for(const [x,y] of clips(a,b)){bars.push({a:x,b:y,kind:'Makine arızası',color:'#2563eb',cat:'makine',title:`Makine arızası
-Personel: ${person.ad}
-Makine: ${tpmMakineKayitEtiketi(r.makineKodu)}
-Neden: ${r.durusNedeni||'-'}
-Başlangıç: ${new Date(x).toLocaleString('tr-TR')}
-Bitiş: ${new Date(y).toLocaleString('tr-TR')}`});workSegs.push({a:x,b:y,cat:'makine'});perJob.makine++;}}
-for(const r of rows.filter(r=>r.person===person.ad&&r.type==='durum')){const color=(r.kind==='İş İstiyorum'||r.kind==='Boştayım / İş İstiyorum')?'#ef4444':'#94a3b8';for(const [x,y] of clips(r.start,r.end||until)){bars.push({a:x,b:y,kind:r.kind,color,cat:(r.kind==='İş İstiyorum'||r.kind==='Boştayım / İş İstiyorum')?'istek':'bosta',title:`${r.kind}
-Personel: ${person.ad}
-Başlangıç: ${new Date(x).toLocaleString('tr-TR')}
-Bitiş: ${new Date(y).toLocaleString('tr-TR')}
-Not: ${r.note||'-'}`});}}
-const allocation=pgAllocateWorkSegments(workSegs),work=allocation.work,workBy=allocation.by,busy=pgMerge(workSegs.map(z=>[z.a,z.b]));const idleSegments=pgMerge(rows.filter(r=>r.person===person.ad&&r.type==='durum'&&(r.kind==='Boştayım'||r.kind==='Boştayım / İş İstiyorum')).flatMap(r=>clips(r.start,r.end||until)));const idle=idleSegments.reduce((a,[x,y])=>a+Math.max(0,y-x-busy.reduce((v,[c,d])=>v+pgOverlap(x,y,c,d),0)),0);const reqCount=rows.filter(r=>r.person===person.ad&&(r.kind==='İş İstiyorum'||r.kind==='Boştayım / İş İstiyorum')&&r.start>=start&&r.start<end).length;const unknown=Math.max(0,net-work-idle);return {shifts,breaks,bars,net,work,idle,unknown,reqCount,workBy,until,counters,perJob}}
-function pgEnsureLegend(){const el=document.getElementById('pg-legend');if(!el)return;const items=[['#dbeafe','Gündüz vardiyası'],['#c7d2fe','Gece vardiyası'],['#2563eb','Makine arızası'],['#7c3aed','İSG çalışması'],['#f59e0b','İş Talebi'],['#0f766e','5S çalışması'],['#0369a1','Otonom bakım / temizlik'],['#94a3b8','Boşta'],['#ef4444','Boştayım / İş İstiyorum'],['#f97316','Çay / yemek molası']];el.innerHTML=items.map(([c,t])=>'<span style="display:inline-flex;align-items:center;gap:8px;margin-right:8px"><span style="display:inline-block;width:48px;height:14px;border-radius:7px;background:'+c+'"></span>'+t+'</span>').join('')}
-function pgRender(){const host=document.getElementById('pg-chart');if(!host)return;pgShiftInit();pgRefreshRequestControls();pgEnsureLegend();if(!document.getElementById('pg-bas').value||!document.getElementById('pg-bit').value)pgPeriod();const vis=pgVisible(),grupSel=document.getElementById('pg-grup'),hatSel=document.getElementById('pg-hat'),kisiSel=document.getElementById('pg-kisi');const oldHat=hatSel.value,oldKisi=kisiSel.value;const groupPeople=vis.filter(p=>!grupSel.value||(grupSel.value==='bakim'?pgBakimMi(p):!pgBakimMi(p)));const hats=[...new Set(groupPeople.map(pgHatOf))].sort((a,b)=>a.localeCompare(b,'tr'));hatSel.innerHTML='<option value="">Tüm hatlar</option>'+hats.map(h=>'<option value="'+escH(h)+'">'+escH(h)+'</option>').join('');hatSel.value=hats.includes(oldHat)?oldHat:'';let filtered=groupPeople;if(hatSel.value)filtered=filtered.filter(p=>pgHatOf(p)===hatSel.value);kisiSel.innerHTML='<option value="">Tüm yetkili personel</option>'+filtered.map(p=>'<option value="'+escH(p.ad)+'">'+escH(p.ad)+'</option>').join('');kisiSel.value=filtered.some(p=>p.ad===oldKisi)?oldKisi:'';const persons=filtered.filter(p=>!kisiSel.value||p.ad===kisiSel.value),today=new Date(),dateval=id=>document.getElementById(id).value;const start=dateval('pg-bas')?new Date(dateval('pg-bas')+'T00:00:00').getTime():new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime(),end=dateval('pg-bit')?new Date(dateval('pg-bit')+'T00:00:00').getTime()+86400000:Date.now();if(end<=start){host.textContent='Geçersiz tarih aralığı';return}const now=Date.now(),rows=pgRows(),jobs=JSON.parse(localStorage.getItem('TPM_IS_TALEPLERI')||'[]'),fmt=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),span=Math.max(1,end-start),hours=span/36e5,width=Math.max(1400,Math.round(hours*90)),ticks=Array.from({length:7},(_,i)=>start+span*i/6);let summary='<h3>Personel Performans Tablosu</h3><p class="card-subtext">Tablo Gantt altında tutulur. Üretim / bakım, hat ve kişi filtresi uygulanabilir.</p><div class="table-container"><table><thead><tr><th>Personel</th><th>Bölüm / Hat</th><th>Net Vardiya</th><th>Çalıştı</th><th>Boşta</th><th>Bilinmeyen</th><th>Makine %</th><th>İSG %</th><th>İş Talebi %</th><th>5S %</th><th>Otonom bakım / temizlik %</th><th>Toplam %</th><th>Açtığı Talep</th><th>Kapattığı İş</th><th>Süresi Belirsiz</th><th>İş İsteği</th></tr></thead><tbody>',chart='<div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><div><h3 style="margin-bottom:4px">Personel Gantt</h3><p class="card-subtext">Şu an çizgisi mavi renktedir. Çubukların üstüne gelerek ayrıntıları görün.</p></div><span class="tpm-tag">'+escH(fmt(start))+' → '+escH(fmt(end))+'</span></div><div id="pg-chart-scroll" style="overflow:auto"><div style="min-width:'+width+'px"><div style="display:grid;grid-template-columns:210px 1fr;gap:12px;padding:10px 0;color:#475569;font-size:12px"><b>Personel / Durum</b><div style="display:flex;justify-content:space-between">'+ticks.map(t=>'<span>'+escH(fmt(t))+'</span>').join('')+'</div></div>';if(!persons.length){host.innerHTML='<p>Seçilen filtreye uygun personel bulunamadı.</p>';document.getElementById('pg-summary').innerHTML='';return;}persons.forEach((p,idx)=>{const data=pgBuildData(p,start,end,rows,jobs),rowTitle=`${p.ad}
-Net vardiya: ${pgFmtMin(data.net)}
-Toplam çalışma: ${pgFmtMin(data.work)}
-Boşta: ${pgFmtMin(data.idle)}
-Bilinmeyen: ${pgFmtMin(data.unknown)}
-Makine arızası: ${pgPercent(data.workBy.makine,data.net)}%
-İSG: ${pgPercent(data.workBy.isg,data.net)}%
-İş Talebi: ${pgPercent(data.workBy.talep,data.net)}%
-5S: ${pgPercent(data.workBy.s5,data.net)}%
-Açtığı talep: ${data.counters.talepAcildi}
-Kapattığı iş: ${data.counters.talepKapandi}
-Süre kaydı olmayan: ${data.counters.calismaKaydiOlmayan}`;summary+='<tr><td><strong>'+escH(p.ad)+'</strong><br><small>'+escH(p.rol||p.gorev||'-')+'</small></td><td>'+escH(pgHatOf(p))+'</td><td>'+pgFmtMin(data.net)+'</td><td>'+pgFmtMin(data.work)+'</td><td>'+pgFmtMin(data.idle)+'</td><td>'+pgFmtMin(data.unknown)+'</td><td>%'+pgPercent(data.workBy.makine,data.net)+'</td><td>%'+pgPercent(data.workBy.isg,data.net)+'</td><td>%'+pgPercent(data.workBy.talep,data.net)+'</td><td>%'+pgPercent(data.workBy.s5,data.net)+'</td><td>%'+pgPercent(data.workBy.operatorTask,data.net)+'</td><td><strong>%'+pgPercent(data.work,data.net)+'</strong></td><td>'+data.counters.talepAcildi+'</td><td>'+data.counters.talepKapandi+'</td><td>'+data.counters.calismaKaydiOlmayan+'</td><td>'+data.reqCount+'</td></tr>';const bgBars=data.shifts.map(z=>{const left=(z.a-start)/span*100,widthPct=Math.max(.2,(z.b-z.a)/span*100),bg=z.shiftType==='gece'?'#c7d2fe':'#dbeafe';return '<div title="'+escH(z.title)+'" style="position:absolute;left:'+left+'%;width:'+widthPct+'%;top:0;bottom:0;background:'+bg+'"></div>'}).join('');const breakBars=data.breaks.map(z=>{const left=(z.a-start)/span*100,widthPct=Math.max(.2,(z.b-z.a)/span*100);return '<div title="'+escH(z.kind+'\n'+z.label)+'" style="position:absolute;left:'+left+'%;width:'+widthPct+'%;top:0;bottom:0;background:#f97316;opacity:.95"></div>'}).join('');const detailBars=data.bars.map(z=>{const left=(z.a-start)/span*100,widthPct=Math.max(.2,(z.b-z.a)/span*100);return '<div title="'+escH(z.title)+'" style="position:absolute;left:'+left+'%;width:'+widthPct+'%;top:5px;bottom:5px;border-radius:7px;background:'+z.color+';box-shadow:0 2px 7px #0f172a22;border:1px solid #ffffffaa;cursor:help;min-width:3px" class="'+(z.cat==='istek'&&z.b>=Date.now()-60000?'pg-request-pulse':'')+'"></div>'}).join('');chart+='<div style="display:grid;grid-template-columns:210px 1fr;gap:12px;align-items:center;border-top:1px solid #e2e8f0;padding:9px 0;background:'+(idx%2?'#f8fafc':'#fff')+'"><div style="padding-left:8px" title="'+escH(rowTitle)+'"><b style="display:block;color:#0f172a">'+escH(p.ad)+'</b><span style="font-size:11px;color:#64748b">'+escH(pgHatOf(p))+'</span><div style="font-size:11px;margin-top:3px;color:#0f766e;font-weight:700">%'+pgPercent(data.work,data.net)+' aktif · '+pgFmtMin(data.idle)+' boşta</div></div><div style="position:relative;height:38px;border-radius:9px;overflow:hidden;background:repeating-linear-gradient(to right,#f8fafc 0,#f8fafc calc(16.6667% - 1px),#e2e8f0 calc(16.6667% - 1px),#e2e8f0 16.6667%);box-shadow:inset 0 0 0 1px #cbd5e1">'+bgBars+breakBars+detailBars+(now>=start&&now<=end?'<div title="Şu an: '+escH(fmt(now))+'" style="position:absolute;left:'+(now-start)/span*100+'%;top:0;bottom:0;width:2px;background:#2563eb;z-index:5;box-shadow:0 0 0 1px #ffffff88"></div>':'')+'</div></div>'});summary+='</tbody></table></div>';chart+='</div></div></div><p class="card-subtext" style="margin-top:12px">Vardiya renkleri zeminde, faaliyetler çubuklar halinde gösterilir. Kayıtsız süreler tabloya “Bilinmeyen” olarak yansır.</p>';document.getElementById('pg-summary').innerHTML=summary;host.innerHTML=chart;const requests=rows.filter(r=>(r.kind==='İş İstiyorum'||r.kind==='Boştayım / İş İstiyorum')&&vis.some(p=>p.ad===r.person)).sort((a,b)=>b.start-a.start);document.getElementById('pg-requests').innerHTML=requests.slice(0,60).map(r=>'<div style="padding:8px;border-bottom:1px solid #eee">'+escH(r.person)+' · '+new Date(r.start).toLocaleString('tr-TR')+' · '+escH(r.note||'')+(pgRoleAll(window.TPM_ACTIVE_USER)?' <button class="btn btn-secondary btn-sm" onclick="pgNote(&quot;'+r.id+'&quot;)">Not yaz</button>':'')+'</div>').join('')||'İş isteği yok';document.getElementById('pg-archive').innerHTML=jobs.filter(j=>j.durum==='Kapatıldı'&&(pgRoleAll(window.TPM_ACTIVE_USER)||j.ustlenen===(window.TPM_ACTIVE_USER||{}).ad||j.bildiren===(window.TPM_ACTIVE_USER||{}).ad)).slice(0,100).map(j=>'<div style="padding:7px;border-bottom:1px solid #eee">'+escH(j.tip)+' · '+escH(j.ustlenen||'')+' · '+escH(j.kapatmaAciklama||'')+'</div>').join('')||'Kapalı kayıt yok';const wrap=document.getElementById('pg-chart-scroll');if(wrap&&now>=start&&now<=end){const target=(now-start)/span*width-wrap.clientWidth/2;wrap.scrollLeft=Math.max(0,target)}if(!window._pgTimerStarted){window._pgTimerStarted=true;setInterval(()=>{const page=document.getElementById('page-personel-gantt');if(page&&page.classList.contains('active'))pgRender()},60000)}}
+function pgJobMeta(j){if(tpmKaliteKaydi(j))return {cat:'quality',kind:j.tip,color:'#8844cc'};if(v8Task(j))return {cat:'operatorTask',kind:j.tip,color:'#0369a1'};const tip=String(j.tip||'İş');if(/5s/i.test(tip))return {cat:'s5',kind:'5S çalışması',color:'#0f766e'};if(tpmIsgKaydi(j))return {cat:'isg',kind:'İSG çalışması',color:'#7c3aed'};if(/iş talebi|is talebi/i.test(tip))return {cat:'talep',kind:'İş Talebi',color:'#f59e0b'};return {cat:'talep',kind:tip,color:'#f59e0b'}}
+function pgBuildData(...args){return watch.metrics(...args)}
+function pgRender(){
+ if(!field('page-personel-gantt').classList.contains('active'))return;
+ pgShiftInit();pgRefreshRequestControls();watch.restore('P');
 
+const vis=pgVisible(),grupSel=document.getElementById('pg-grup'),hatSel=document.getElementById('pg-hat'),kisiSel=document.getElementById('pg-kisi');const oldHat=hatSel.dataset.pending||hatSel.value,oldKisi=kisiSel.dataset.pending||kisiSel.value;delete hatSel.dataset.pending;delete kisiSel.dataset.pending;const groupPeople=vis.filter(p=>!grupSel.value||(grupSel.value==='bakim'?pgBakimMi(p):grupSel.value==='kalite'?p.rol==='Kalite':p.rol==='Operatör'&&!pgBakimMi(p)));const hats=[...new Set(groupPeople.map(pgHatOf))].sort((a,b)=>a.localeCompare(b,'tr'));hatSel.innerHTML='<option value="">Tüm hatlar</option>'+hats.map(h=>'<option value="'+escH(h)+'">'+escH(h)+'</option>').join('');hatSel.value=hats.includes(oldHat)?oldHat:'';let filtered=groupPeople;if(hatSel.value)filtered=filtered.filter(p=>pgHatOf(p)===hatSel.value);kisiSel.innerHTML='<option value="">Tüm yetkili personel</option>'+filtered.map(p=>'<option value="'+escH(p.ad)+'">'+escH(p.ad)+'</option>').join('');kisiSel.value=filtered.some(p=>p.ad===oldKisi)?oldKisi:'';const persons=filtered.filter(p=>!kisiSel.value||p.ad===kisiSel.value),rows=pgRows(),jobs=itKayitlari();watch.staff(persons,rows,jobs);
+const requests=rows.filter(r=>(r.kind==='İş İstiyorum'||r.kind==='Boştayım / İş İstiyorum')&&vis.some(p=>p.ad===r.person)).sort((a,b)=>b.start-a.start);document.getElementById('pg-requests').innerHTML=requests.slice(0,60).map(r=>'<div style="padding:8px;border-bottom:1px solid #eee">'+escH(r.person)+' · '+new Date(r.start).toLocaleString('tr-TR')+' · '+escH(r.note||'')+(pgRoleAll(window.TPM_ACTIVE_USER)?' <button class="btn btn-secondary btn-sm" onclick="pgNote(&quot;'+r.id+'&quot;)">Not yaz</button>':'')+'</div>').join('')||'İş isteği yok';document.getElementById('pg-archive').innerHTML=jobs.filter(j=>j.durum==='Kapatıldı'&&(pgRoleAll(window.TPM_ACTIVE_USER)||j.ustlenen===(window.TPM_ACTIVE_USER||{}).ad||j.bildiren===(window.TPM_ACTIVE_USER||{}).ad)).slice(0,100).map(j=>'<div style="padding:7px;border-bottom:1px solid #eee">'+escH(j.tip)+' · '+escH(j.ustlenen||'')+' · '+escH(j.kapatmaAciklama||'')+'</div>').join('')||'Kapalı kayıt yok';}
 function pgNote(id){if(!pgRoleAll(window.TPM_ACTIVE_USER))return;const a=pgRows(),r=a.find(x=>x.id===id);if(!r)return;const note=prompt('Yönetici notu',r.note||'');if(note===null)return;r.note=note;r.updatedAt=Date.now();pgSave(a)}
 
         function isgYetkiliOnay(user){const role=String(user?.rol||'').trim().toLocaleLowerCase('tr-TR');const bolum=String(user?.bolum||'').trim().toLocaleLowerCase('tr-TR');return ['üst yönetim','bakım yönetici','i̇sg uzmanı','isg uzmanı'].includes(role) || (role==='yönetici' && ['isg','i̇sg','iş sağlığı ve güvenliği'].includes(bolum));}
@@ -8933,57 +8861,335 @@ function itDurum(id,action){const a=JSON.parse(localStorage.getItem('TPM_IS_TALE
             x.updatedAt=Date.now();x.sonIslemKayitZamani=new Date().toISOString();itKaydetListe(a);closeModal('modal-it-islem');renderDashboard();alert(status==='Kapatıldı'?'İş kapatıldı.':'İşin yeni durumu kaydedildi.');
         }
         function ganttLocalInputValue(date){const d=new Date(date);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
-        let ganttRolling = true;
-        function ganttSabitAralikSec() {
-            ganttRolling = false;
-            renderDurusZamanCizelgesi();
-        }
-        function ganttSon24Saat() {
-            ganttRolling = true;
-            renderDurusZamanCizelgesi();
-        }
-        function initDurusZamanCizelgesi(){const s=document.getElementById('gantt-makine');if(s){const v=s.value||'*';s.innerHTML='<option value="*">Tüm makineler</option>'+MAKINELER.filter(m=>m.silindi !== true).map(m=>tpmMakineSecimOption(m)).join('');s.value=v;}ganttSon24Saat();}
-        function renderDurusZamanCizelgesi(){
-            const host=document.getElementById('gantt-govde'); if(!host)return;
-            const now=Date.now(), aEl=document.getElementById('gantt-baslangic'), bEl=document.getElementById('gantt-bitis');
-            const filter=document.getElementById('gantt-makine')?.value||'*';
-            const start=ganttRolling || !aEl?.value ? now-86400000 : +new Date(aEl.value);
-            const end=ganttRolling || !bEl?.value ? now : +new Date(bEl.value);
-            if(ganttRolling) {
-                aEl.value = ganttLocalInputValue(new Date(start));
-                bEl.value = ganttLocalInputValue(new Date(end));
-            }
-            const stopAt = record => tpmMachineReturnTime(record)
-                ?? (record.durum === 'Kapatıldı' ? tpmSafeTime(record.bitis) : now);
-            if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){host.innerHTML='<p style="color:#b91c1c">Tarih/saat aralığı hatalı.</p>';return;}
-            const span=end-start, fmt=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-            const rows=ARIZA_KAYITLARI.concat(itKayitlari().filter(x=>v8Task(x)&&x.makineDurdu).map(x=>({...x,baslangic:x.tarih,bitis:x.kapatmaTarihi,makineKodu:x.makine,operator:x.ustlenen,durusNedeni:x.tip+' · '+x.faaliyetNedeni}))).filter(r=>{const t=+new Date(r.baslangic||r.kayitZamani),b=stopAt(r);return Number.isFinite(t)&&t<end&&b>start&&(filter==='*'||r.makineKodu===filter)});
-            const usedCodes=new Set(rows.map(r=>r.makineKodu));
-            const machines=MAKINELER.filter(m=>(filter==='*'||m.kodu===filter)&&(m.durum==='Aktif'||usedCodes.has(m.kodu)));
-            const durations=span/60000;
-            document.getElementById('gantt-ozet').innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap"><span class="tpm-tag">'+escH(fmt(start))+' → '+escH(fmt(end))+'</span><span class="tpm-tag">Makine: '+machines.length+'</span><span class="tpm-tag">Arıza kaydı: '+rows.length+'</span><span class="tpm-tag">Açık arıza: '+rows.filter(r=>r.durum!=='Kapatıldı').length+'</span><span class="tpm-tag">Aralık: '+(durations>=1440?(durations/1440).toFixed(1)+' gün':Math.floor(durations/60)+' sa '+Math.round(durations%60)+' dk')+'</span></div>';
-            const badge=document.getElementById('gantt-live-badge');if(badge)badge.textContent=ganttRolling?'SON 24 SAAT':'SEÇİLEN ARALIK';
-            if(!machines.length){host.textContent='Seçilen filtreye uygun aktif makine bulunamadı.';return;}
-            const ticks=Array.from({length:7},(_,i)=>start+span*i/6);
-            const pct=t=>Math.max(0,Math.min(100,(t-start)/span*100));
-            let html='<div style="min-width:1050px"><div style="display:grid;grid-template-columns:190px 1fr;gap:12px;padding:10px 0;color:#475569;font-size:12px"><b>Makine / Bölüm</b><div style="display:flex;justify-content:space-between">'+ticks.map(t=>'<span>'+escH(fmt(t))+'</span>').join('')+'</div></div>';
-            machines.forEach((m,idx)=>{
-                const code=m.kodu,these=rows.filter(r=>r.makineKodu===code),anlik=tpmMakineAnlik(code);
-                const details=these.map(r=>{
-                    const ra=+new Date(r.baslangic||r.kayitZamani),rb=stopAt(r);
-                    const a=Math.max(start,ra),b=Math.min(end,rb);if(!(b>a))return '';
-                    const active=r.durum!=='Kapatıldı',faaliyet=tpmFaaliyetDurumu(r);
-                    const color=faaliyet==='Yarı Faal'?'linear-gradient(90deg,#fbbf24,#d97706)':faaliyet==='Faal'?'linear-gradient(90deg,#38bdf8,#2563eb)':active?'linear-gradient(90deg,#ef4444,#b91c1c)':'linear-gradient(90deg,#f97316,#dc2626)';
-                    const title=`${tpmMakineKayitEtiketi(code)}\nKayıt: ${r.durum||'Açık'}\nFaaliyet: ${faaliyet}\nNeden: ${r.durusNedeni||'-'}\nOperatör: ${r.operator||'-'}\nBakımcı: ${r.bakimci||'-'}\nBaşlangıç: ${fmt(ra)}\nMakine duruş bitişi: ${r.makineDonusZamani?fmt(rb):(r.bitis?'Kapanış saatinden alınmış (eski kayıt)':'Bilinmiyor')}\nAçıklama: ${r.aciklama||'-'}\nYapılan iş: ${r.yapilanIslem||'-'}`;
-                    return '<div title="'+escH(title)+'" style="position:absolute;left:'+pct(a)+'%;width:'+Math.max(.25,(b-a)/span*100)+'%;top:4px;bottom:4px;border-radius:7px;background:'+color+';box-shadow:0 2px 7px #0f172a22;border:1px solid #ffffffaa;cursor:help;min-width:3px"></div>';
-                }).join('');
-                const liveTitle=anlik.label+(anlik.ariza?' · '+anlik.ariza.durum+' · '+anlik.faaliyet:'');
-                html+='<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:center;border-top:1px solid #e2e8f0;padding:9px 0;background:'+(idx%2?'#f8fafc':'#fff')+'"><div style="padding-left:8px"><b style="display:block;color:#0f172a">'+escH(m.yeniKodu||code)+'</b><span style="font-size:11px;color:#64748b">'+escH(m.grubu||'Makine')+' · '+escH(m.bolum||'Bölüm belirtilmemiş')+'</span><div title="'+escH(liveTitle)+'" style="font-size:11px;margin-top:3px;color:'+anlik.color+';font-weight:700">● '+escH(anlik.label)+'</div></div><div style="position:relative;height:34px;border-radius:9px;overflow:hidden;background:repeating-linear-gradient(to right,#dcfce7 0,#dcfce7 calc(16.6667% - 1px),#bbf7d0 calc(16.6667% - 1px),#bbf7d0 16.6667%);box-shadow:inset 0 0 0 1px #86efac">'+details+(now>=start&&now<=end?'<div title="Şu an: '+escH(fmt(now))+'" style="position:absolute;left:'+pct(now)+'%;top:0;bottom:0;width:2px;background:#2563eb;z-index:3;box-shadow:0 0 0 1px #ffffff88"></div>':'')+'</div></div>';
-            });
-            html+='</div><p class="card-subtext" style="margin-top:12px">Anlık durum, açık arıza kaydı ile makinenin seçilen faaliyet durumundan hesaplanır. Yeşil zemin kayıt dışı duruş olmadığı varsayımıdır; PLC/sensör verisi değildir. Turuncu: yarı faal · Mavi: faal ama açık arıza · Kırmızı: faaliyet dışı.</p>';
-            host.innerHTML=html;
-        }
-        let aiContextHtmlText = '';
+        let ganttRolling=true;
+function initDurusZamanCizelgesi(){watch.machine()}
+function ganttSabitAralikSec(){watch.setM('custom')}
+function ganttSon24Saat(){watch.setM('24')}
+function renderDurusZamanCizelgesi(){watch.machine()}
+const watch=(()=>{
+const $=field,h=escH,val=id=>$(id)?.value||'',dt=tpmSafeTime,min=60000,day=86400000,now=()=>Date.now(),time=t=>t?prLabel(t):'—',dur=n=>n==null?'—':fmtDk(Math.round(n/min)),pc=(n,t)=>t?'%'+(100*n/t).toLocaleString('tr-TR',{maximumFractionDigits:1}):'—';
+const colors={makine:'#2869da',plan:'#087e9e',quality:'#8844cc',talep:'#c37708',isg:'#b64424',s5:'#167966',operatorTask:'#07988d',ask:'#c47800',stop:'#d13943',part:'#cb7414',service:'#91502f',other:'#64748b',bosta:'#64748b',istek:'#09774a',half:'#d98609',running:'#427fa0'};
+const names={makine:'Arıza müdahalesi',plan:'Planlı bakım',quality:'Kalite',talep:'İş talebi',isg:'İSG',s5:'5S',operatorTask:'Otonom bakım / temizlik',ask:'Müdahale bekleme',stop:'Duruş',part:'Parça',service:'Servis',other:'Diğer',bosta:'Boşta bildirimi',istek:'İş istiyor',half:'Yarı faal',running:'Faal'};
+const sheets={};let tabP='live',tabO='general',modeM='24',modeP='day',modeO='month',stateM='',people=[],cacheM=[],limit=10,repeat=new Set();
+const unique=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr'));
+const btn=(t,f,id='',cls='wBtn')=>`<button type="button" class="${cls}" data-id="${h(id)}" onclick="watch.${f}(this.dataset.id)">${h(t)}</button>`;
+const flag=(t,c='other')=>`<span class="wFlag" style="--wc:${colors[c]}">${h(t)}</span>`;
+const card=(t,v,c='makine',k)=>`<${k?'button':'div'} class="wCard" style="--wc:${colors[c]}" ${k?'aria-pressed="'+(stateM===k)+'" onclick="watch.filterM(&quot;'+k+'&quot;)"':''}>${h(t)}<b>${h(String(v))}</b></${k?'button':'div'}>`;
+function tabs(id,list,sel,func){$(id).innerHTML=list.map(([k,t])=>`<button type="button" aria-pressed="${sel===k}" data-id="${k}" onclick="watch.${func}(this.dataset.id)">${t}</button>`).join('')}
+const hint=t=>'<p class="wHint">'+h(t)+'</p>',line=(a,b)=>'<div class="wLine"><b>'+h(a)+'</b><span>'+h(String(b??'—'))+'</span></div>';
+const legend=keys=>'<div class="wLegend">'+keys.map(k=>'<span><i style="background:'+colors[k]+'"></i>'+names[k]+'</span>').join('')+'</div>';
+function table(head,rows){return '<div class="wList"><table class="wTable"><thead><tr>'+head.map(t=>'<th>'+h(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':hint('Bu seçimde kayıt yok.'))+'</div>'}
+function group(title,info,body,open=false){return `<details class="wGroup" ${open?'open':''}><summary>${h(title)}<span>${h(info)}</span></summary>${body}</details>`}
+function show(id,html){
+ const host=$(id),old=[...host.querySelectorAll('details')].map(x=>[x.querySelector('summary').firstChild.textContent,x.open]),scroll=[...host.querySelectorAll('.wList,.wChart')].map(x=>[x.scrollTop,x.scrollLeft]);
+ host.innerHTML=html;host.querySelectorAll('details').forEach(x=>{let o=old.find(v=>v[0]===x.querySelector('summary').firstChild.textContent);if(o)x.open=o[1]});
+ host.querySelectorAll('.wList,.wChart').forEach((x,i)=>{if(scroll[i]){x.scrollTop=scroll[i][0];x.scrollLeft=scroll[i][1]}});
+}
+function sheet(title,html){const el=$('wSheet');el.innerHTML='<div class="wHead"><h3>'+h(title)+'</h3><button class="wBtn" onclick="this.closest(\'dialog\').close()">Kapat ×</button></div>'+html;if(!el.open)el.showModal();el.scrollTop=0}
+function go(id){$('wSheet').close();document.querySelector('.wMax')?.classList.remove('wMax');switchPage(id)}
+function max(k){$('w'+k).closest('.page-view').classList.toggle('wMax')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))document.querySelector('.wMax')?.classList.remove('wMax')});
+function output(k,print){
+ const data=sheets[k];if(!data?.length)return;
+ const title={M:'Makine Gantt',O:'Operatör Bildirim ve Uyum Analizi',P:'Personel Gantt ve Performans'}[k];
+ const safe=data.map(row=>row.map(v=>typeof v==='string'&&/^[=+@-]/.test(v.trim())?"'"+v:v));
+ if(!print)return indirMetin('TPM-'+k+'-'+dkey(new Date())+'.csv',csvMetni(safe));
+ const win=window.open('','_blank');if(!win)return alert('Yazdırmak için açılır pencereye izin verin.');
+ const body=$('w'+k).cloneNode(true);
+ if(k!=='M'&&body.querySelector('button[data-id="'+k+'"]')){body.innerHTML=table(safe[0],safe.slice(1).map(row=>row.map(x=>h(String(x??'')))))}body.querySelectorAll('details').forEach(d=>d.open=true);
+ body.querySelectorAll('button').forEach(b=>b.removeAttribute('onclick'));
+ const opts=[...$('w'+k).closest('.page-view').querySelectorAll('.wFilters input,.wFilters select')].map(e=>e.selectedOptions?.[0]?.textContent||e.value).filter(Boolean);
+ win.document.write('<!doctype html><html lang="tr"><title>'+title+'</title><style>'+$('styleWatch').textContent+'@page{size:A4 landscape;margin:10mm}body{font:13px Arial}.wChart,.wList,.wGroup{overflow:visible;max-height:none}.wChart>div{min-width:0!important}.wMini{display:none}.wBar{print-color-adjust:exact}.wTrack,tr{break-inside:avoid}.wTable{min-width:0}.wTable td{padding:5px}.wTools{display:none}</style><h2>'+title+'</h2>'+hint(opts.join(' · '))+body.innerHTML+'</html>');win.document.close();win.focus();win.print()
+}
+function spanSum(list){return pgMerge(list.filter(([a,b])=>a&&b>a)).reduce((n,[a,b])=>n+b-a,0)}
+function chart(list,a,b,p=false){
+ const span=b-a,toPc=t=>100*(t-a)/span,step=span/6,stamp=t=>span>day?time(t).slice(0,5)+' '+time(t).slice(-5):time(t).slice(-5);
+ const ticks=Array.from({length:7},(_,i)=>'<span class="wTick" style="left:'+i*100/6+'%;'+(i===6?'transform:translateX(-100%)':'')+'">'+stamp(a+i*step)+'</span>').join('');
+ const marks=ticks.replace(/>[^<]+<\/span>/g,'></span>'),at=now();
+ const block=(x,y,color,content='')=>y>a&&x<b?'<span style="left:'+toPc(Math.max(x,a))+'%;width:'+100*(Math.min(b,y)-Math.max(x,a))/span+'%;background:'+color+'">'+content+'</span>':'';
+ const shade=p?'':prWindows(prStart(a),b,'').filter(z=>z.i===1).map(z=>block(z.start,z.end,'#dfe6f6')).join('');
+ const width=Math.max(770,Math.min(2400,Math.round(560+span/3600000*24)));
+ return '<div class="wChart"><div style="min-width:'+width+'px"><div class="wAxis"><div class="wName">'+(p?'Personel':'Makine')+'</div><div class="wRail">'+ticks+'</div></div>'+list.map(z=>{
+ const lanes=[];const bars=z.bars.filter(v=>v.b>a&&v.a<b&&v.b>v.a).sort((x,y)=>x.a-y.a).map(v=>{
+ let i=lanes.findIndex(t=>t<=v.a);if(i<0)i=lanes.length;lanes[i]=v.b;
+ const msg=h(v.label+' · '+time(v.a)+' – '+time(v.b)+' · '+dur(v.b-v.a));
+ return `<button class="wBar" title="${msg}" aria-label="${msg}" style="left:${toPc(Math.max(a,v.a))}%;width:${100*(Math.min(v.b,b)-Math.max(v.a,a))/span}%;background:${colors[v.cat]||colors.other};top:${7+i*25}px;height:23px" data-id="${h(v.key||z.key)}" onclick="watch.open(this.dataset.id)"></button>`
+ }).join('');
+ const bg=p?z.shifts.map(s=>block(s.a,s.b,s.shiftType==='gece'?'#d2daf5':'#d9edff')).join('')+z.breaks.map(s=>block(s.a,s.b,'#ffdfb6')).join(''):shade;
+ return '<div class="wTrack"><button class="wName" data-id="'+h(z.key)+'" onclick="watch.open(this.dataset.id)">'+h(z.name)+'<small>'+h(z.sub)+'</small></button><div class="wRail" style="min-height:'+Math.max(41,lanes.length*25+12)+'px">'+bg+marks+bars+(at>=a&&at<=b?'<i class="wNow" title="Şu an" style="left:'+Math.min(99.8,toPc(at))+'%"></i>':'')+'</div></div>'
+ }).join('')+'</div></div><div class="wMini">'+list.map(z=>btn(z.name+' · '+z.sub,'open',z.key)+z.bars.map(v=>btn(time(v.a)+' · '+v.label+' · '+dur(v.b-v.a),'open',v.key||z.key)).join('')).join('')+'</div>'
+}
+function range(k){
+ const t=now(),d=prStart(t),n=prNight(d);if(k==='dayShift')return [d,n];if(k==='nightShift')return [n,prDate(d,1)];if(k==='shift')return t>=n?[n,prDate(d,1)]:[d,n];
+ if(k==='day')return [d,prDate(d,1)];
+ if(k==='yesterday')return [prDate(d,-1),d];
+ if(k==='week'||k==='month'){let r=prRange(t,k==='week'?'week':'m1');return [r.a,r.b]}
+ return [t-Number(k)*3600000,t]
+}
+function savePrefs(){
+ try{sessionStorage.setItem('watch14-'+navUser().id,JSON.stringify({modeM,modeO,modeP,filters:Object.fromEntries([...document.querySelectorAll('.wFilters :is(input,select)')].filter(e=>e.id).map(e=>[e.id,e.value]))}))}catch{}
+}
+let prefs={};
+function restore(k){
+ const host=$('w'+k);if(host.dataset.init)return;host.dataset.init='1';
+ host.closest('.page-view').querySelectorAll('.wFilters :is(input,select)').forEach(e=>{const v=prefs.filters?.[e.id];if(v&&['pg-hat','pg-kisi'].includes(e.id))e.dataset.pending=v;if(v!=null&&(!e.options||[...e.options].some(o=>o.value===v)))e.value=v})
+}
+function resetUser(){
+ try{prefs=JSON.parse(sessionStorage.getItem('watch14-'+navUser().id))||{}}catch{prefs={}}
+ modeM=prefs.modeM||'24';modeP=prefs.modeP||'day';modeO=prefs.modeO||'month';tabP='live';tabO='general';stateM='';limit=10;people=[];cacheM=[];for(const k of ['P','O','M'])sheets[k]=[];
+ $('wSheet').close();document.querySelectorAll('.wView').forEach(el=>{el.classList.remove('wMax');el.querySelectorAll('.wFilters :is(input,select)').forEach(e=>{if(e.options)e.selectedIndex=0;else e.value=''})});
+ for(const k of ['M','P','O']){delete $('w'+k).dataset.init;$('w'+k).innerHTML=''}
+}
+
+
+function works(r){
+ if(r.crew)return crewPeriods(r.crew,crewClosed(r)?dt(r.bitis)||0:now());
+ const a=dt(r.fiiliMudahaleBaslangic),b=dt(r.fiiliMudahaleBitis)||(crewClosed(r)?null:now());
+ return a&&b>a?(typeof mudahaleEkibi==='function'?mudahaleEkibi(r):[r.bakimci]).filter(Boolean).map(person=>({a,b,person})):[]
+}
+function segments(r,a,b){
+ const layers=[];
+ for(const q of r.kaliteOnaylari||[])layers.push([dt(q.bas),dt(q.son)||now(),'quality']);
+ for(const w of r.beklemeler||[])layers.push([dt(w.bas),dt(w.son),/parça/i.test(w.neden)?'part':/servis/i.test(w.neden)?'service':'ask']);
+ for(const w of works(r))layers.push([w.a,w.b,planliKayit(r)?'plan':'makine']);
+ const start=dt(r.fiiliMudahaleBaslangic)||works(r)[0]?.a;
+ if(start)layers.push([a,start,'ask']);
+ const cuts=[a,...new Set(layers.flatMap(x=>x.slice(0,2)).filter(t=>t>a&&t<b)),b].sort((x,y)=>x-y);
+ return cuts.slice(1).map((end,i)=>{const cat=layers.find(([x,y])=>x&&x<=cuts[i]&&y>=end)?.[2]||(planliKayit(r)?'plan':'stop');return {a:cuts[i],b:end,cat,label:names[cat],key:'f'+r.id}})
+}
+function events(a,b){
+ const all=[];
+ for(const r of ARIZA_KAYITLARI){
+ const x=dt(r.baslangic),returned=tpmMachineReturnTime(r),end=returned||(crewClosed(r)?dt(r.bitis):now());
+ if(!x||!(x<b&&end>a&&end>=x))continue;
+ const live=!crewClosed(r)&&!returned,kind=live&&tpmFaaliyetDurumu(r)==='Yarı Faal'?'half':live&&tpmFaaliyetDurumu(r)==='Faal'?'running':'stop';
+ all.push({r,code:r.makineKodu,a:Math.max(a,x),b:Math.min(b,end),live,kind,plan:planliKayit(r),key:'f'+r.id,bars:kind==='stop'?segments(r,x,end):[{a:x,b:end,cat:kind,label:names[kind],key:'f'+r.id}]})
+ }
+ for(const j of itKayitlari().filter(j=>v8Task(j)&&j.makineDurdu)){
+ const x=dt(j.tarih),y=crewClosed(j)?dt(j.kapatmaTarihi):now();if(!x||!(y>x&&x<b&&y>a))continue;
+ all.push({r:j,code:j.makine,a:Math.max(a,x),b:Math.min(b,y),live:!crewClosed(j),kind:'stop',activity:true,key:'j'+j.id,bars:[{a:x,b:y,label:j.tip,key:'j'+j.id,cat:'operatorTask'}]})
+ }
+ return all
+}
+function machineOptions(){
+ const ms=MAKINELER.filter(m=>!m.silindi);
+ for(const id of ['wDept','ouDept'])prOptions(id,'Tüm bölümler',unique(ms.map(m=>m.bolum)).map(v=>[v,v]));
+ for(const id of ['gantt-makine','ouMach'])prOptions(id,'Tüm makineler',ms.map(m=>[m.kodu,prMachineName(m.kodu)]));
+ prOptions('wRank','Tüm sınıflar',ranks.map(k=>[k,k]))
+}
+const presets=[['shift','Aktif vardiya'],['dayShift','Gündüz'],['nightShift','Gece'],['day','Bugün'],['yesterday','Dün'],['1','1 sa'],['4','4 sa'],['12','12 sa'],['24','24 sa'],['week','Bu hafta'],['month','Bu ay'],['custom','Özel']];
+function setM(k){modeM=k;stateM='';machine()}
+function filterM(k){stateM=stateM===k?'':k;machine()}
+function machine(){
+ machineOptions();restore('M');ganttRolling=modeM!=='custom';
+ const from=$('gantt-baslangic'),to=$('gantt-bitis');
+ if(ganttRolling){const [a,b]=range(modeM);from.value=ganttLocalInputValue(new Date(a));to.value=ganttLocalInputValue(new Date(b))}
+ const a=dt(from.value),b=dt(to.value);tabs('mTabs',presets,modeM,'setM');savePrefs();
+ if(!a||!b||b<=a||b-a>366*day){sheets.M=[];return show('wM',hint('En fazla 366 günlük geçerli bir zaman aralığı seçin.'))}
+ const ev=events(a,b),matches=m=>(!val('gantt-makine')||m.kodu===val('gantt-makine'))&&(!val('wDept')||m.bolum===val('wDept'))&&(!val('wRank')||ranks[machineRank(m)]===val('wRank'));
+ const seen=new Map();repeat.clear();
+ const all=MAKINELER.filter(m=>!m.silindi&&matches(m)&&(m.durum==='Aktif'||ev.some(z=>z.code===m.kodu)||val('gantt-makine')===m.kodu)).map(m=>{
+ const rows=ev.filter(x=>x.code===m.kodu),total=spanSum(rows.filter(r=>r.kind==='stop').map(r=>[r.a,r.b]));
+ const faults=rows.filter(x=>!x.plan&&!x.activity);
+ for(const x of faults){const cause=x.r.durusKodu||x.r.durusNedeni;if(!cause)continue;const k=m.kodu+'|'+cause;if(seen.has(k))repeat.add(m.kodu);seen.set(k,true)}
+ const act=rows.filter(z=>z.live),stop=act.some(x=>x.kind==='stop'),half=act.some(x=>x.kind==='half'),qa=act.some(x=>x.r.durum===qaState),repair=act.some(x=>x.r.durum==='Müdahale Ediliyor');
+ return {m,rows,total,faults,stop,half,qa,repair,used:rows.length>0,rank:machineRank(m),key:'m'+m.kodu,name:prMachineName(m.kodu),sub:ranks[machineRank(m)]+' · '+dur(total)+(repeat.has(m.kodu)?' · Tekrar':''),bars:rows.flatMap(z=>z.bars)}
+ }).sort((x,y)=>Number(y.stop)-Number(x.stop)||x.rank-y.rank||y.total-x.total);
+ cacheM=all;const shown=all.filter(z=>!stateM||z[stateM]),live=a<=now()&&now()<b+min;
+ let html='<div class="wCards">'+[['used','Kayıtlı makine','makine'],...(live?[['stop','Şu an duruşta','stop'],['half','Yarı faal','half'],['qa','Kalite bekliyor','quality'],['repair','Müdahalede','plan']]:[])].map(([k,t,c])=>card(t,all.filter(x=>x[k]).length,c,k)).join('')+card('Toplam duruş',dur(shown.reduce((n,z)=>n+z.total,0)),'stop')+'</div>';
+ if(!live&&stateM&&stateM!=='used'){stateM='';return machine()}
+ const counts=shown.flatMap(z=>z.rows);
+ html+=hint(shown.length+' makine · '+counts.filter(x=>!x.activity&&!x.plan).length+' arıza · '+counts.filter(x=>x.plan).length+' planlı bakım · '+counts.filter(x=>x.activity).length+' otonom bakım / temizlik · Brüt duruş, molalar dahil. Aynı makinede çakışan süreler bir kez sayılır.')+
+ legend(['stop','ask','makine','quality','plan','part','service','operatorTask','half','running'])+hint('Gri zemin kayıt dışındaki zamanı, koyu zemin geceyi gösterir. Çalışma PLC ile doğrulanmadı. Tekrar = seçili dönemde aynı duruş kodu birden fazla kez kaydedildi.');
+ const active=shown.filter(x=>x.used),empty=shown.filter(x=>!x.used);
+ const groups=unique(active.map(x=>x.m.bolum||'Diğer')).map(n=>[n,active.filter(x=>(x.m.bolum||'Diğer')===n)]).sort((x,y)=>active.indexOf(x[1][0])-active.indexOf(y[1][0]));
+ html+=groups.map(([name,z],i)=>group(name,z.length+' makine · '+dur(z.reduce((n,v)=>n+v.total,0)),chart(z,a,b),i===0||z.some(x=>x.stop))).join('')||hint('Seçili aralıkta duruş kaydı yok.');
+ if(empty.length)html+=group('Duruş kaydı olmayan makineler',String(empty.length),chart(empty,a,b));
+ sheets.M=[['Makine','Bölüm','Sınıf','Kayıt','Tür','Başlangıç','Bitiş / kesim','Makine toplamı (dk)'],...shown.flatMap(x=>(x.rows.length?x.rows:[null]).map((v,i)=>[x.name,x.m.bolum,ranks[x.rank],v?.r.id||'',v?(v.activity?v.r.tip:v.plan?'Planlı bakım':'Arıza'):'',time(v?.a),time(v?.b),i?'':Math.round(x.total/min)]))];
+ show('wM',html)
+}
+function open(key){
+ const id=key.slice(1);
+ if(key[0]==='p')return personInfo(+id);
+ if(key[0]==='m'){const x=cacheM.find(z=>z.m.kodu===id);if(x)sheet(x.name,line('Toplam duruş',dur(x.total))+x.rows.map(v=>btn(time(v.a)+' · '+(v.r.tip||v.r.durusNedeni||'Kayıt')+' · '+dur(v.b-v.a),'open',v.key)).join(''));return}
+ if(key[0]==='j'){const j=itKayitlari().find(j=>String(j.id)===id);if(j)sheet(j.tip,line('Kayıt',shortTicket(j))+line('Durum',j.durum)+line('Personel',j.ustlenen)+hint(j.aciklama||''));return}
+ const r=ARIZA_KAYITLARI.find(x=>String(x.id)===id);if(!r)return;
+ const start=dt(r.baslangic),end=tpmMachineReturnTime(r)||(crewClosed(r)?dt(r.bitis):tpmFaaliyetDurumu(r)==='Faaliyet Dışı'?now():null),w=works(r),qs=r.kaliteOnaylari||[],work=spanSum(w.map(x=>[x.a,x.b])),labor=unique(w.map(x=>x.person)).reduce((n,p)=>n+spanSum(w.filter(x=>x.person===p).map(x=>[x.a,x.b])),0);
+ const moments=[[start,'Arıza başlangıcı'],[notice(r).stamp,'Bildirim'],[dt(r.ustlenmeZamani),'Üstlenme'],[tpmMachineReturnTime(r),'Makine devrede'],[dt(r.bitis),'Kayıt kapandı']];
+ for(const x of qs)moments.push([dt(x.bas),'Kaliteye gönderildi'],[dt(x.incelemeBas),'İnceleme · '+x.inceleyen],[dt(x.son),'Kalite · '+x.sonuc]);
+ for(const x of w)moments.push([x.a,x.person+' · Başladı'],[x.b<now()-1000?x.b:null,x.person+' · Bitirdi']);
+ const wait=spanSum(qs.map(x=>[dt(x.bas),dt(x.son)||now()])),check=spanSum(qs.map(x=>[dt(x.incelemeBas),dt(x.son)||now()]));
+ sheet(prMachineName(r.makineKodu),flag(tpmKisaKayitNo(r.id),'makine')+' '+flag(r.durum)+hint([r.durusNedeni,r.aciklama].filter(Boolean).join(' · '))+
+ '<div class="wCards">'+card('Brüt duruş',dur(start&&end>=start?end-start:null),'stop')+card('Fiilî müdahale',w.length?dur(work):'—')+card('Bakım işçiliği',w.length?Math.round(labor/min)+' kişi-dk':'—','plan')+card('Kalite süreci',qs.some(q=>q.bas)?dur(wait):'—','quality')+'</div>'+
+ (qs.length?line('Fiilî kalite incelemesi',qs.some(q=>q.incelemeBas)?dur(check):'Saat bilinmiyor')+line('İnceleme öncesi bekleme',qs.every(q=>q.bas&&q.incelemeBas)?dur(wait-check):'—'):'')+
+ line('Bildirim kaynağı',notice(r).origin)+line('Operatör',r.operator||'Bilinmiyor')+moments.filter(x=>x[0]).sort((a,b)=>a[0]-b[0]).map(([t,l])=>line(l,time(t))).join('')+
+ (r.crew?.parts||[]).filter(x=>x.note).map(x=>hint(x.note)).join('')+'<br>'+btn('Arıza Takibi','record',id)+btn('Makine geçmişi','history',r.makineKodu)+(v8MayClose(r)&&!crewClosed(r)?btn('Müdahale / Kapat','intervene',id):''))
+}
+function record(id){vReset('faultFilters');$('ariza-kayit-ara').value=id;faultView='all';go('ariza-kayitlari')}
+function history(id){vReset('faultFilters');$('ariza-kayit-ara').value='';faultView='all';go('ariza-kayitlari');$('faMach').value=id;renderArizaKayitlari()}
+function intervene(id){$('wSheet').close();document.querySelector('.wMax')?.classList.remove('wMax');openMudahaleModal(id)}
+
+
+function activityIndex(rows,jobs,t=now()){
+ const map=new Map();
+ function add(p,a,b,cat,label,key,live=false){
+ if(!p||!a||!(b>=a))return;
+ if(!map.has(p))map.set(p,[]);
+ map.get(p).push({a,b,cat,label,key,live})
+ }
+ for(const j of jobs){const m=pgJobMeta(j);for(const z of pgJobPeriods(j,t))add(z.person,z.a,z.b,m.cat,j.tip+' · '+(j.makine?prMachineName(j.makine):j.konum||shortTicket(j)),'j'+j.id,z.b===t&&!crewClosed(j))}
+ for(const r of ARIZA_KAYITLARI){
+ const key='f'+r.id,cat=planliKayit(r)?'plan':'makine',label=prMachineName(r.makineKodu);
+ for(const q of r.kaliteOnaylari||[])if(q.incelemeBas)add(q.inceleyen,dt(q.incelemeBas),dt(q.son)||t,'quality','İnceleme · '+label,key,!q.son);
+ const legacy=rows.filter(x=>!r.crew&&r.sourceQuickWorkId&&x.id===r.sourceQuickWorkId&&x.type==='tpm-quick-work'&&!x.deleted);
+ for(const x of legacy)for(const z of tpmLegacyIntervals(x,t))add(x.person,Math.max(z.a,dt(r.fiiliMudahaleBaslangic)||0),Math.min(z.b,dt(r.fiiliMudahaleBitis)||t),cat,label,key,!x.end&&!crewClosed(r));
+ if(r.crew){for(const x of r.crew.parts)add(x.person,dt(x.start),dt(x.end)||(crewClosed(r)?dt(r.bitis):t),cat,label,key,!x.end&&!crewClosed(r));continue}
+ const a=dt(r.fiiliMudahaleBaslangic||(!r.ustlenmeZamani&&r.mudahaleBaslangic)),b=dt(r.fiiliMudahaleBitis)||(crewClosed(r)?(!r.fiiliMudahaleBaslangic&&dt(r.bitis)):t);
+ if(a&&b)for(const p of mudahaleEkibi(r))if(!legacy.some(x=>x.person===p))add(p,a,b,cat,label,key,!r.fiiliMudahaleBitis&&!crewClosed(r)&&r.durum==='Müdahale Ediliyor');
+ }
+ for(const r of [...L_PLANLAR,...crewBTs()])if(r.crew)for(const x of r.crew.parts)add(x.person,dt(x.start),dt(x.end)||t,L_PLANLAR.includes(r)?'plan':'talep',r.title||r.tur||r.id,'',!x.end&&!crewClosed(r));
+ for(const r of rows)if(r.type==='durum'&&!r.deleted)add(r.person,dt(r.start),dt(r.end)||t,/İş İstiyorum/.test(r.kind)?'istek':'bosta',r.kind,'',!r.end);
+ return map
+}
+function metrics(p,start,end,rows,jobs,map=activityIndex(rows,jobs)){
+ const until=Math.min(end,now()),shifts=pgShiftIntervals(start,until,p),breaks=shifts.flatMap(z=>pgBreaks(z,p)),clip=pgClipFactory(shifts,breaks),all=map.get(p.ad)||[];
+ const net=shifts.reduce((s,x)=>s+x.b-x.a,0)-breaks.reduce((s,x)=>s+x.b-x.a,0);
+ const bars=all.filter(z=>z.a<until&&z.b>start).map(z=>({...z,a:Math.max(z.a,start),b:Math.min(z.b,until)})),status=z=>['bosta','istek'].includes(z.cat),workBars=bars.filter(z=>!status(z)),inside=z=>clip(z.a,z.b).map(([a,b])=>({...z,a,b})),segments=workBars.flatMap(inside);
+ const perJob={},counters={talepAcildi:0,talepKapandi:0,calismaKaydiOlmayan:0},inRange=t=>dt(t)>=start&&dt(t)<until;
+ for(const z of segments)perJob[z.cat]=(perJob[z.cat]||0)+1;
+ for(const j of jobs){if(j.bildiren===p.ad&&inRange(j.tarih)&&!v8Task(j))counters.talepAcildi++;if(j.ustlenen===p.ad&&crewClosed(j)&&inRange(j.kapatmaTarihi)){if(!v8Task(j))counters.talepKapandi++;if(!pgJobPeriods(j).length)counters.calismaKaydiOlmayan++}}
+ const {work,by:workBy}=pgAllocateWorkSegments(segments),idle=Math.max(0,spanSum(bars.flatMap(z=>clip(z.a,z.b)))-work),unknown=Math.max(0,net-work-idle);
+ const raw=spanSum(workBars.map(z=>[z.a,z.b])),outside=raw-spanSum(workBars.flatMap(z=>shifts.map(s=>[Math.max(z.a,s.a),Math.min(z.b,s.b)]))),conflict=workBars.reduce((n,z)=>n+z.b-z.a,0)-raw;
+ return {p,net,work,workBy,idle,unknown,reqCount:bars.filter(z=>z.cat==='istek').length,counters,perJob,shifts,breaks,bars,until,outside,conflict,active:all.filter(z=>z.live&&z.a<=now()).sort((x,y)=>Number(status(x))-Number(status(y))||y.a-x.a)}
+}
+function personInfo(i){
+ const d=people[i];if(!d||!pgVisible().some(x=>x.id===d.p.id))return;
+ const c=d.counters;
+ const faults=ARIZA_KAYITLARI.filter(r=>d.bars.some(z=>z.key==='f'+r.id)&&!planliKayit(r));
+ const mean=items=>items.length?dur(items.reduce((n,v)=>n+v,0)/items.length):'—';
+ const response=faults.map(r=>tpmFaultTimeMetrics(r).responseDelay).filter(v=>v!=null).map(v=>v*min);
+ const history=new Set(),repeats=faults.filter(r=>{const key=r.makineKodu+'|'+(r.durusKodu||r.durusNedeni);if(history.has(key))return true;history.add(key);return false});
+ const completed=faults.filter(r=>crewClosed(r)&&works(r).length);
+
+ sheet(d.p.ad,hint(d.p.rol+' · '+pgHatOf(d.p))+line('Net vardiya',dur(d.net))+line('Kayıtlı çalışma',dur(d.work))+line('İş bekleme',dur(d.idle))+line('Kayıtsız',dur(d.unknown))+line('Vardiya dışı çalışma',dur(d.outside))+line('Çakışan kayıt süresi',dur(d.conflict))+
+ Object.entries(d.workBy).filter(([,n])=>n).map(([k,n])=>line(names[k],dur(n))).join('')+line('Açtığı talep',c.talepAcildi)+line('Kapattığı iş',c.talepKapandi)+line('Süresi belirsiz',c.calismaKaydiOlmayan)+line('İş isteği',d.reqCount)+line('Katıldığı arıza',faults.length)+line('Tekrar eden kayıt',repeats.length)+line('İlk müdahaleye kadar · ortalama',mean(response))+line('Kapalı arızalarda fiilî onarım · ortalama',mean(completed.map(r=>spanSum(works(r).map(z=>[z.a,z.b])))))+hint('Arıza ortalamaları katıldığı kayıtların tamamını kapsar. Kişisel başarı puanı değildir.')+
+ hint('Çalışma ve vardiya devirleri')+d.bars.sort((a,b)=>a.a-b.a).map(z=>line(time(z.a)+' – '+time(z.b),dur(z.b-z.a))+(z.key?btn(z.label+' ›','open',z.key):hint(z.label))).join(''))
+}
+function assign(i){
+ const d=people[i];if(!itYonetici(navUser())||!d||pgIsIntern(d.p))return;
+ const jobs=itKayitlari().filter(j=>!crewClosed(j)&&!j.crew&&!j.ustlenen&&!v8Task(j)&&j.durum!=='İSG Onayı Bekliyor');
+ sheet('İş ata · '+d.p.ad,jobs.map(j=>btn(shortTicket(j)+' · '+j.tip+' · '+(j.aciklama||''),'selectJob',j.id)).join('')||hint('Atama bekleyen iş yok.'));$('wSheet').dataset.person=d.p.ad
+}
+function selectJob(id){if(!itYonetici(navUser()))return;const job=itKayitlari().find(j=>String(j.id)===id);if(!job||job.ustlenen||job.crew||crewClosed(job)||job.durum==='İSG Onayı Bekliyor')return alert('İş değişti. Listeyi yenileyin.');$('wSheet').close();document.querySelector('.wMax')?.classList.remove('wMax');pgAssign(id);$('it-assign-person').value=$('wSheet').dataset.person}
+function tabPerson(k){tabP=k;limit=10;pgRender()}
+function dates(k,mode){
+ const a=$(k+'-bas'),b=$(k+'-bit'),t=now();
+ if(mode!=='custom'){let [x,y]=range(mode);a.value=dkey(new Date(x));b.value=dkey(new Date(prDate(y,-1)))}
+ const start=dt(a.value+'T'+getShiftCfg().gunduz[0]),end=dt(b.value+'T'+getShiftCfg().gunduz[0]);
+ if(!start||!end||end<start||end-start>=366*day)return null;
+ return [start,prDate(end,1)]
+}
+function chooseDate(k){limit=10;if(k==='P'){modeP=val('pg-periyot');pgRender()}else{modeO=val('ou-period');renderOpUyum()}}
+function manualDate(k){$(k==='P'?'pg-periyot':'ou-period').value='custom';chooseDate(k)}
+function staff(persons,rows,jobs){
+ tabs('pTabs',[['live','Anlık Ekip'],['gantt','Personel Gantt'],['perf','Performans'],['shift','Vardiya Planı'],['dist','İş Dağılımı']],tabP,'tabPerson');
+ $('shiftBox').hidden=tabP!=='shift';$('pDates').hidden=tabP==='live';$('workFilters').hidden=tabP==='shift';$('wP').hidden=tabP==='shift';$('pg-shift-planner-details').open=tabP==='shift';$('toolsP').hidden=tabP==='shift';
+ if(tabP==='shift')return;
+ $('pg-periyot').value=modeP;
+ const r=tabP==='live'?range('day'):dates('pg',modeP);savePrefs();
+ if(!r){sheets.P=[];return show('wP',hint('Geçerli bir dönem seçin. En fazla 366 gün.'))}
+ const [a,b]=r,t=now(),map=activityIndex(rows,jobs,t),present=new Set(persons.filter(p=>pgShiftIntervals(t-1000,t,p).length)),on=p=>present.has(p);
+ people=persons.filter(p=>!val('pOnly')||on(p)).map(p=>metrics(p,a,b,rows,jobs,map)).sort((x,y)=>Number(!!y.active.length)-Number(!!x.active.length)||Number(on(y.p))-Number(on(x.p))||x.p.ad.localeCompare(y.p.ad,'tr'));
+ const active=people.filter(d=>d.active.some(z=>!['istek','bosta'].includes(z.cat))),who=i=>btn(people[i].p.ad,'open','p'+i),more=()=>people.length>limit?btn('Tümünü göster ('+people.length+')','more','P'):'';
+ const head=['Personel','Net vardiya','Çalışma','İş bekleme','Kayıtsız','Doluluk','Vardiya dışı'];
+ const values=d=>[d.p.ad,dur(d.net),dur(d.work),dur(d.idle),dur(d.unknown),pc(d.work,d.net),dur(d.outside)];
+ const categories=['makine','plan','talep','quality','isg','s5','operatorTask'];
+ let html='';sheets.P=[[...head,...categories.map(k=>names[k]+' (dk)')],...people.map(d=>[...values(d),...categories.map(k=>Math.round(d.workBy[k]/min))])];
+ if(tabP==='live'){
+ const top=['Personel','Alan','Durum','İş / Makine','Geçen süre','İşlem'];
+ const status=d=>{const z=d.active[0];return [d.p.ad,pgHatOf(d.p),z?names[z.cat]:on(d.p)?'Kayıt yok':'Vardiya dışı',z?.label||'—',z?dur(t-z.a):'—']};
+ sheets.P=[top.slice(0,5),...people.map(status)];
+ html='<div class="wCards">'+card('Vardiyada',people.filter(d=>on(d.p)).length)+card('İş kaydı açık',active.length,'plan')+card('İş istiyor',people.filter(d=>d.active[0]?.cat==='istek').length,'istek')+card('Vardiyada kayıtsız',people.filter(d=>on(d.p)&&!d.active.length).length,'ask')+'</div>'+
+ hint('Durumlar açık iş kayıtlarına ve vardiya planına dayanır. Kayıt yoksa personel boşta kabul edilmez.')+table(top,people.slice(0,limit).map((d,i)=>{const z=d.active[0],s=status(d);return [who(i),h(s[1]),flag(s[2],z?.cat)+(d.active.length>1?' +'+(d.active.length-1):''),z?.key?btn(z.label,'open',z.key):h(s[3]),s[4],itYonetici(navUser())&&z?.cat==='istek'&&!pgIsIntern(d.p)?btn('İş ata','assign',i):btn('İncele','open','p'+i)]}))+more()
+ }else{
+ html=hint(time(a)+' – '+time(b)+' · '+people.length+' kişi · '+people.filter(d=>d.conflict>0).length+' kişide çakışma. Çakışan süre ilk başlayan işe yazılır.');
+ if(tabP==='gantt'){
+ html+=legend([...categories,'istek','bosta'])+hint('Açık mavi gündüz, koyu mavi gece, açık turuncu mola. Çubuklar fiilî kayıtları gösterir.');
+ const by=new Map();people.forEach((d,i)=>{const k=d.p.rol==='Kalite'?'Kalite':pgBakimMi(d.p)?pgWeekGroupText(d.p):d.p.rol==='Operatör'?'Üretim':pgHatOf(d.p);if(!by.has(k))by.set(k,[]);by.get(k).push({...d,key:'p'+i,name:d.p.ad,sub:dur(d.work)+' çalışma'+(d.conflict?' · Çakışma':'')})});
+ for(const [name,list] of by)html+=group(name,list.length+' kişi',chart(list,a,b,true),by.size===1||list.some(z=>z.bars.length))
+ sheets.P=[['Personel','Faaliyet','İş','Başlangıç','Bitiş / kesim'],...people.flatMap(d=>d.bars.map(z=>[d.p.ad,names[z.cat],z.label,time(z.a),time(z.b)]))]
+ }else if(tabP==='perf'){
+ const elapsed=Math.max(0,Math.min(t,b)-a),prev=prDate(a,-Math.round((b-a)/day)),last=people.map(d=>metrics(d.p,prev,prev+elapsed,rows,jobs,map));
+ html+=hint('Doluluk, geçen net vardiyadaki kayıtlı çalışma payıdır. Önceki sütunu aynı uzunluktaki önceki dönemin eşit süresini gösterir. Vardiya dışı çalışma ayrıca incelenir.')+table([...head,'Önceki'],people.slice(0,limit).map((d,i)=>[who(i)+(d.conflict?flag('Çakışma','ask'):''),...values(d).slice(1),pc(last[i].work,last[i].net)]))+more()
+ }else{
+ html+=legend(categories)+people.slice(0,limit).map((d,i)=>'<div class="wPanel">'+who(i)+' '+dur(d.work)+'<div class="wDist">'+categories.map(k=>'<i style="width:'+(d.net?100*d.workBy[k]/d.net:0)+'%;background:'+colors[k]+'"></i>').join('')+'</div>'+categories.filter(k=>d.workBy[k]).map(k=>flag(names[k]+' '+dur(d.workBy[k]),k)).join(' ')+'</div>').join('')+more()
+ }}
+ show('wP',html)
+}
+
+
+function notice(r){
+ const stamp=dt(r.bildirimSaati)||(!r.operatorBildirmedi&&!r.adinaGiris&&!r.bakimBildirimi&&!r.hizliAriza&&(!r.kaynak||r.kaynak==='normal')?dt(r.kayitZamani):null);
+ const off=['paper','outage'].includes(r.kaynak),miss=!!r.operatorBildirmedi,unknown=!r.operator||r.operator==='Operatör bilinmiyor',self=r.kaynak==='maintenance'||(r.hizliAriza||r.bakimBildirimi)&&!miss;
+ const a=dt(r.baslangic),delay=!miss&&stamp&&a&&stamp>=a?Math.floor((stamp-a)/min):null;
+ return {r,origin:({paper:'A4 form',outage:'Sistem kesintisi',maintenance:'Bakım tespiti'})[r.kaynak]||(miss?'Bildirimsiz':self?'Bakım':r.adinaGiris?'Vekâleten':'Normal giriş'),stamp:miss?null:stamp,off,miss,unknown,self,delay,operator:unknown?'Operatör bilinmiyor':r.operator,dept:r.bolum||tpmMakineBul(r.makineKodu)?.bolum||'Belirtilmedi',machine:prMachineName(r.makineKodu)}
+}
+function stats(list){
+ const top=list.length,miss=list.filter(x=>x.miss).length,timed=list.filter(x=>!x.miss&&x.delay!=null),good=timed.filter(x=>x.delay<=warn()).length;
+ return {top,miss,yes:top-miss,rate:pc(top-miss,top),timely:pc(good,timed.length),count:timed.length,good}
+}
+const warn=()=>+FABRIKA.bildirimHedef||5,late=()=>+FABRIKA.bildirimGec||15;
+function state(x){return x.miss?['Bildirilmedi','other']:x.delay==null?['Saat bilinmiyor','other']:x.off?['Ayrı takip','plan']:x.delay<=warn()?['Zamanında','istek']:x.delay<=late()?['Gecikmiş','ask']:['Geç','stop']}
+function tabOperator(k){tabO=k;limit=10;operator()}
+function operator(){
+ machineOptions();
+ prOptions('ou-op','Tüm operatörler',unique([...PERSONEL.filter(p=>p.rol==='Operatör').map(p=>p.ad),...ARIZA_KAYITLARI.map(r=>r.operator)]).map(x=>[x,x]));
+ restore('O');$('ou-period').value=modeO;const period=dates('ou',modeO);savePrefs();
+ tabs('oTabs',[['general','Genel Özet'],['operator','Operatör'],['dept','Bölüm'],['machine','Makine'],['miss','Bildirilmeyenler'],['off','A4 / Kesinti']],tabO,'tabOperator');
+ if(!period){sheets.O=[];return show('wO',hint('En fazla 366 günlük geçerli bir dönem seçin.'))}
+ const [a,b]=period,all=ARIZA_KAYITLARI.filter(r=>!planliKayit(r)).map(notice).filter(x=>!x.self&&(!val('ou-op')||val('ou-op')===x.operator)&&(!val('ouDept')||val('ouDept')===x.dept)&&(!val('ouMach')||val('ouMach')===x.r.makineKodu)&&(!val('ou-vardiya')||String(x.r.vardiya||'').includes(val('ou-vardiya')))).sort((x,y)=>dt(y.r.baslangic)-dt(x.r.baslangic));
+ const rangeList=(l,u)=>all.filter(x=>dt(x.r.baslangic)>=l&&dt(x.r.baslangic)<u);
+ const cur=rangeList(a,b),base=cur.filter(x=>!x.off),prev=rangeList(a-(b-a),a-(b-Math.min(b,now()))).filter(x=>!x.off),miss=base.filter(x=>x.miss),off=cur.filter(x=>x.off),s=stats(base),unk=miss.filter(x=>x.unknown).length;
+ let html='<div class="wCards">'+card('Değerlendirilen',s.top)+card('Bildirildi',s.yes,'istek')+card('Bildirilmedi',s.miss,'stop')+card('Bildirim uyumu',s.rate,'makine')+card('Zamanında bildirim',s.timely,'plan')+'</div>'+
+ hint(time(a)+' – '+time(b)+' · Zamanında '+s.good+' / '+s.count+' ölçülebilen bildirim · ≤ '+warn()+' dk zamanında, > '+late()+' dk geç · '+off.length+' A4 / kesinti kaydı oranların dışında.')+
+ (unk?'<div class="wWarn">'+unk+' bildirimsiz kaydın operatörü bilinmiyor. Kişi tablosuna dahil edilmedi.</div>':'');
+ const data=tabO==='off'?off:tabO==='miss'?miss:base;
+ const header=['Kayıt','Makine','Operatör','Başlangıç','Bildirim','Gecikme','Durum','Kaynak'];
+ const detail=x=>[tpmKisaKayitNo(x.r.id),x.machine,x.operator,time(dt(x.r.baslangic)),time(x.stamp),x.delay==null?'—':x.delay+' dk',state(x)[0],x.origin];
+ sheets.O=[header,...data.map(detail)];
+ const key=tabO;
+ if(['operator','dept','machine'].includes(key)){
+ const groups=unique(base.filter(x=>key!=='operator'||!x.unknown).map(x=>x[key])).map(name=>{const rows=base.filter(x=>x[key]===name),v=stats(rows),old=stats(prev.filter(x=>x[key]===name));
+ return [name,v.top,v.yes,v.miss,v.rate,v.timely,old.rate,Math.round(rows.filter(x=>x.miss).reduce((n,x)=>n+gecenDk(x.r),0))]}).sort((x,y)=>y[3]-x[3]);
+ const head=[{operator:'Operatör',dept:'Bölüm',machine:'Makine'}[key],'Kayıt','Bildirdi','Bildirmedi','Uyum','Zamanında','Önceki uyum','Bildirimsiz duruş (dk)'];
+ sheets.O=[head,...groups,[],...sheets.O];html+=hint('Önceki uyum, eşit süreli önceki döneme aittir. Duruş süresi, bildirim gecikmesinden kaynaklanan kaybı göstermez.')+table(head,groups.slice(0,limit).map(row=>[btn(row[0],'drill',row[0]),...row.slice(1)]))+(groups.length>limit?btn('Tümünü göster','more','O'):'')
+ }else{
+ html+=table(header,data.slice(0,limit).map(x=>{let r=detail(x).map(h);r[0]=btn(tpmKisaKayitNo(x.r.id),'open','f'+x.r.id);r[6]=flag(...state(x));return r}))+(data.length>limit?btn('Tümünü göster ('+data.length+')','more','O'):'');
+ if(key!=='off')for(const k of ['machine','dept']){
+ let cumulative=0;const grouped=unique(miss.map(x=>x[k])).map(n=>[n,miss.filter(x=>x[k]===n).length]).sort((a,b)=>b[1]-a[1]);
+ if(grouped.length)html+=group('Bildirilmeyenler · '+(k==='machine'?'Makine':'Bölüm')+' dağılımı','Adet ve birikimli oran',grouped.map(([n,v])=>{cumulative+=v;return '<div style="padding:6px 14px">'+h(n)+' · '+v+' · '+pc(cumulative,miss.length)+'<div class="wDist"><i style="background:#d87139;width:'+100*v/miss.length+'%"></i></div></div>'}).join(''))
+ }
+ }
+ show('wO',html)
+}
+function drill(name){const id={operator:'ou-op',dept:'ouDept',machine:'ouMach'}[tabO];$(id).value=tabO==='machine'?MAKINELER.find(m=>prMachineName(m.kodu)===name)?.kodu||'':name;tabOperator('general')}
+function more(k){limit=Infinity;k==='O'?operator():pgRender()}
+function center(){
+ if(!$('centerBox').open)return;
+ const x=events(prStart(now())-1,now()+1).filter(v=>v.live&&v.kind==='stop').sort((a,b)=>machineRank(tpmMakineBul(a.code))-machineRank(tpmMakineBul(b.code))||a.a-b.a);
+ const st=stats(ARIZA_KAYITLARI.filter(r=>!planliKayit(r)&&dt(r.baslangic)>=prStart(now())).map(notice).filter(z=>!z.self&&!z.off));
+ $('centerBody').innerHTML='<div class="wCards">'+card('Duruşta',new Set(x.map(v=>v.code)).size,'stop')+card('İş isteği açık',pgVisible().filter(p=>pgRequestOpen(p.ad)?.kind.includes('İş İstiyorum')).length,'istek')+card('Bugün bildirim uyumu',st.rate)+'</div>'+x.slice(0,5).map(v=>btn(prMachineName(v.code)+' · '+v.r.durum,'open',v.key)).join(' ')+'<div class="wTab">'+btn('Makine Gantt','go','durus-zaman-cizelgesi')+btn('Anlık Ekip','tabGo','live')+btn('Operatör Uyumu','go','op-uyum')+'</div>'
+}
+function tabGo(){tabP='live';go('personel-gantt')}
+function clear(k){
+ $('w'+k).closest('.page-view').querySelectorAll('.wFilters select').forEach(s=>s.selectedIndex=0);
+ if(k==='M')setM('24');if(k==='O'){modeO='month';tabOperator('general')}if(k==='P'){modeP='day';pgRender()}
+}
+return {machine,setM,filterM,open,history,record,intervene,max,output,staff,metrics,chooseDate,manualDate,restore,tabPerson,assign,selectJob,operator,tabOperator,drill,more,go,tabGo,resetUser,center,clear,notice,stats,events}
+})();
+
+
+let aiContextHtmlText = '';
         function aiContextDosyaSecildi(){aiContextHtmlText='';const st=document.getElementById('ai-context-status');if(st)st.textContent='Dosya seçildi. “Dosyayı / kodu kontrol et” düğmesine basın.';}
         function aiContextKoduKopyala(){const t=document.getElementById('ai-context-paste')?.value||'';if(!t.trim()){alert('Önce HTML kodunu alana yapıştırın.');return;}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('HTML kodu panoya kopyalandı.')).catch(()=>prompt('HTML kodunu buradan kopyalayın:',t));else prompt('HTML kodunu buradan kopyalayın:',t);}
         function aiContextDosyaKontrol(){
@@ -9074,7 +9280,10 @@ ZORUNLU ÇIKTI VE KONTROLLER:
         function tpmRefreshTimeViews() {if(!document.hidden&&field('page-is-talep').classList.contains('active')&&!document.activeElement?.matches('#page-is-talep input,#page-is-talep textarea,#page-is-talep select')&&!field('qualityReview').open)renderIsTalepleri();
             if(document.hidden) return;
             if(document.querySelector('#page-dashboard.active')){renderDashStats();if(field('v8-summary').dataset.day!==dkey(new Date()))v8Dash();}
-            if(ganttRolling && document.querySelector('#page-durus-zaman-cizelgesi.active')
+            if(field('centerBox').open&&field('page-dashboard').classList.contains('active'))watch.center();
+ if(field('page-op-uyum').classList.contains('active'))watch.operator();
+ if(field('page-personel-gantt').classList.contains('active')&&field('shiftBox').hidden)pgRender();
+ if(document.querySelector('#page-durus-zaman-cizelgesi.active')
                 && !document.activeElement?.matches('#gantt-baslangic, #gantt-bitis')) {
                 renderDurusZamanCizelgesi();
             }
