@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.0</title>
-    <meta name="tpm-build" content="2026.12.15.3">
+    <meta name="tpm-build" content="2026.12.15.4">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1472,7 +1472,9 @@ body.mobile-view #page-yeni-ariza .form-grid{grid-template-columns:minmax(0,1fr)
 <!-- YENİ ARIZA EKRANI -->
             <div id="page-yeni-ariza" class="page-view">
                 <div class="form-container">
-                    <h2 style="margin-bottom: 15px; font-size: 1.1rem;" id="op-title">Yeni Kayıt Aç</h2>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:15px"><h2 id="op-title" style="margin:0 auto 0 0">Yeni Kayıt Aç</h2>
+<button type="button" class="btn btn-primary btn-sm" id="blankSingle" onclick="printBlankA4()" title="Seçili bildirim türünün boş formunu yazdır">Boş A4 Yazdır</button>
+<button type="button" class="btn btn-secondary btn-sm" id="blankAll" onclick="printBlankA4(true)">Tüm Formları Yazdır (6)</button></div>
                     <form id="form-yeni-ariza">
                         <div class="form-group" style="padding:12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe">
                             <label>Bildirim Türü *</label>
@@ -5267,7 +5269,61 @@ function initYeniArizaForm() {crewLayout();crewDrafts={};
 
         // İş talepleri arıza kayıtlarını ve makine duruş metriklerini etkilemez.
         function tpmIsgKaydi(j){return /isg/.test(String(j?.tip||'').toLocaleLowerCase('tr-TR').replace(/\u0307/g,''));}
-        const opTypes={
+        function blankA4Doc(key){
+ const titles={ariza:'Makine Arızası','is-talebi':'İş Talebi',isg:'İSG Bildirimi',kalite:'Kalite Hata Bildirimi',otonom:'Otonom Bakım',temizlik:'Temizlik'};
+ const row=(h,...cells)=>'<div class="row" style="min-height:'+h+'mm">'+cells.map(c=>'<div>'+c+'</div>').join('')+'</div>';
+ const bar=t=>'<h3>'+t+'</h3>',checks=(...a)=>a.map(v=>'<span><i></i>'+v+'</span>').join('');
+ const lines=(title,n)=>'<div class="write">'+title+'<br>'+'<div></div>'.repeat(n)+'</div>';
+ const sheet=k=>{
+ const fault=k==='ariza',act=['otonom','temizlik'].includes(k),qa=k==='kalite',safety=k==='isg';
+ let s='<header><b>TPM &nbsp; / &nbsp; V8.0</b><strong>'+titles[k]+'</strong><b>Form no &nbsp; __________</b></header>';
+ s+=bar('01 &nbsp; Kayıt bilgileri')+row(15,act?'Uygulayan personel':fault?'Kullanıcı / Bildiren':'Bildiren personel',(safety||qa?'Tespit':'Başlangıç')+' tarihi ve saati','Vardiya<br>'+checks('A','B','C','Diğer'))+row(15,'Bölüm / Konum','Makine kodu ve adı'+(fault||act?'':' (varsa)'));
+ if(fault){
+ s+=row(10,checks('Operatör arıza bildirimi açmadı')+' &nbsp; Bildirmeyen operatör (biliniyorsa) ____________________')+
+ bar('02 &nbsp; Arıza ve duruş')+row(15,'Bildirilen problem','Duruş kategorisi','Duruş nedeni')+
+ row(10,checks('Faal','Yarı faal &nbsp; _____ %','Faaliyet dışı'))+lines('Arıza açıklaması',2)+
+ row(10,checks('Açık','Müdahale ediliyor','Parça bekliyor','Servis bekliyor','Kalite onayı bekliyor','Kapatıldı'));
+ }else if(act){
+ s+=bar('02 &nbsp; Faaliyet')+row(16,titles[k]+' türü','Bitiş tarihi ve saati')+row(16,'Makine durdu mu?<br>'+checks('Evet','Hayır'),'Duruş başlangıcı ve bitişi (varsa)')+lines('Çalışılan bölge ve yapılan işlem',4);
+ }else{
+ s+=bar('02 &nbsp; Bildirim ayrıntıları')+(qa?row(16,'Ürün kodu (varsa)','Ürün adı (varsa)'):safety?row(16,'Tehlike / Risk kaynağı','Etkilenebilecek kişiler veya alan'):row(16,'İş talebi konusu','İstenen tamamlanma tarihi'))+
+ lines(qa?'Hata açıklaması':safety?'Risk veya olay açıklaması':'İşin açıklaması',4)+row(16,'Önem','Öncelik','Sorumlu personel');
+ }
+ s+=bar('03 &nbsp; '+(fault?'Müdahale ve vardiya devri':act?'Çalışma kaydı':'Takip ve yapılan işlem'))+
+ row(14,'Personel adı ve soyadı','Fiilî başlangıç tarihi / saati','Fiilî bitiş tarihi / saati')+row(10,'','','')+row(10,'','','')+row(10,'','','');
+ if(fault)s+=row(14,'Bekleme nedeni ve saat aralığı','Makine yeniden çalıştı (tarih / saat)','Arıza kapanış tarihi / saati')+row(22,'Arıza şekli / Kök neden','Yapılan işlem / Tekrarı önleme')+row(14,'Değişen parça / Adet','Parça bedeli (TL)','Servis bedeli (TL)');
+ else s+=lines(act?'Tespit edilen eksikler ve sonraki işlem':qa?'Alınan önlem ve kalite kararı':safety?'Alınan önlem ve İSG değerlendirmesi':'Yapılan işlem ve sonuç',3)+row(15,act?'Kontrol eden':'Durum / Onaylayan','Tamamlanma tarihi ve saati');
+ s+=bar('04 &nbsp; Programa aktarım')+row(15,'Aktaran personel / İmza','Aktarım tarihi ve saati','TPM kayıt numarası')+'<footer>Her kayıt için ayrı form kullanın. Programa girişte olayın gerçek tarih ve saatini yazın. Aktarımdan sonra kayıt numarasını ekleyin.</footer>';
+ return '<section>'+s+'</section>';
+ };
+ return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>TPM V8.0 — Boş kayıt formu</title><style>
+ @page{size:A4 portrait;margin:11mm}
+ *{box-sizing:border-box}body{margin:0;color:#132435;font: bold 9pt/1.25 Arial,sans-serif}
+ section{break-after:page}section:last-child{break-after:auto}
+ header{display:flex;justify-content:space-between;align-items:center;border-bottom:2pt solid #193951;padding:1mm 0 3mm}
+ strong{font-size:16pt}header b:first-child{font-size:11pt}
+ h3{margin:3mm 0 0;padding:1.4mm 2mm;border:1px solid #506374;border-left:5px solid #183c5a;color:#12334e;background:#edf2f6;font-size:10pt}
+ .row,.write{border:1px solid #718291;border-top:0}
+ .row{display:flex;align-items:stretch}.row>div{flex:1;padding:1.6mm 2mm}.row>div+div{border-left:1px solid #718291}
+ span{font:normal 8.6pt Arial,sans-serif;white-space:nowrap;margin-right:2.8mm;display:inline-block;margin-top:1mm}
+ i{display:inline-block;width:3.3mm;height:3.3mm;border:1px solid black;vertical-align:middle;margin-right:1mm}
+ .write{padding:1.5mm 2mm 0}.write div{height:8mm}.write div+div{border-top:1px dotted #718291}
+ footer{padding-top:2mm;font:normal 8pt/1.4 Arial,sans-serif}
+ </style><body>`+Object.keys(titles).filter(k=>k===key||key==='all').map(sheet).join('')+'</body></html>';
+}
+function printBlankA4(all=false){
+ const doc=blankA4Doc(all?'all':document.getElementById('op-kayit-turu').value);
+ let frame=document.getElementById('blankA4Frame');
+ if(!frame){
+ frame=document.createElement('iframe');frame.id='blankA4Frame';frame.title='Boş A4 formu';frame.tabIndex=-1;
+ frame.style.cssText='position:fixed;left:-11000px;top:0;width:210mm;height:297mm;border:none;pointer-events:none';
+ document.body.append(frame);
+ }
+ frame.onload=()=>{frame.onload=null;frame.contentWindow.print()};
+ frame.srcdoc=doc;
+}
+
+const opTypes={
             otonom:['Yeni Kayıt Aç','Otonom Bakımı Kaydet','','Makine ve çalışma saatlerini seçin.'],temizlik:['Yeni Kayıt Aç','Temizliği Kaydet','','Ortam temizliği için İş Talebi → Ortam Temizliği / 5S seçin.'],
             'ariza':['Yeni Kayıt Aç','Arızayı Kaydet','','Makine seçimi zorunludur.'],
             'is-talebi':['İş Talebi','İş Talebini Kaydet','İşin Açıklaması','İş talebi makine duruşu oluşturmaz.'],
