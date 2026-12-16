@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
     <title>TPM Makine Bakım V8.1</title>
-    <meta name="tpm-build" content="2026.12.16.4">
+    <meta name="tpm-build" content="2026.12.16.5">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -1290,7 +1290,7 @@ const translations={
  "TPM Makine Bakım V8.1": "TPM Equipment Maintenance V8.1",
  "Bakım / Arıza / Duruş Takip": "Maintenance / Breakdowns / Downtime",
  "Yüklü program sürümü": "Installed version",
- "Sürüm 2026.12.16.4": "Version 2026.12.16.4",
+ "Sürüm 2026.12.16.5": "Version 2026.12.16.5",
  "↻ Yeni Sürümü Kontrol Et": "↻ Check for updates",
  "Personel seçimi bekleniyor": "Waiting for staff selection",
  "Fabrika, sürüm ve vardiya ayrıntıları": "Plant, version and shift details",
@@ -1745,8 +1745,8 @@ const translations={
  "Plan son yılı": "Final year",
  "Aylık": "Monthly",
  "Duruş saati": "Downtime hours",
- "3 Aylık": "Quarterly",
- "6 Aylık": "Semiannual",
+ "3 Aylık": "3 months",
+ "6 Aylık": "6 months",
  "Yıllık": "Annual",
  "Bakım periyodu kademelidir:": "Maintenance intervals are cumulative:",
  "Aynı makine için aynı ayda yalnızca": "Each machine has only",
@@ -2186,7 +2186,7 @@ const translations={
  "Geçmiş arşiv rapor filtreleri": "Archive filters",
  "📊 Geçmiş Raporu Filtrele": "📊 Filter historical report",
  "Arşivi açtıktan sonra makine, personel, yıl, ay ve dönem seç. Arıza için": "Select machine, employee, year, month and period. Breakdowns use the",
- "başlangıç": "start date",
+ "başlangıç": "Start",
  ", L-Plan için": ", L-Plans the",
  "plan tarihi": "scheduled date",
  ", çizelge işleri için": ", and tasks the",
@@ -3534,7 +3534,7 @@ const translations={
  "Yeni sürüm mevcut: ": "Update available:",
  "Yüklü sürüm: ": "Installed version:",
  "Sürümler farklı: yüklü ": "Versions differ. Installed:",
- "Yayın sürümü doğrulanamadı. İnternet bağlantısını veya yayın adresini kontrol edin.": "Could not verify release. Check connection.",
+ "Yayın sürümü doğrulanamadı. İnternet bağlantısını veya yayın adresini kontrol edin.": "Unable to verify the published version. Check your internet connection or the publication URL.",
  "V8.1 taslak: PLC ile bağlantı yok. Makine ve personel tanımları değiştirilmez.": "V8.1 draft: No PLC connection. Machine status is illustrative.",
  "Kaydedilmemiş taslak değişiklikleri var. Yalnızca bu tarayıcı için kaydedilebilir.": "Unsaved draft changes.",
  "✓ Taslak yalnızca BU TARAYICIDA kaydedildi. Supabase’e gönderilmedi. V8 planı için JSON dışa aktarın.": "✓ Draft saved only in this browser.",
@@ -4198,7 +4198,77 @@ const translations={
  "Aramayla eşleşen makine bulunamadı.": "No matching machines.",
  "Bakım İş Takip": "Maintenance tasks",
  "açık görev": "open tasks",
- "Bilgi ▴": "Info ▴"
+ "Bilgi ▴": "Info ▴",
+ "Üretim günü": "Production day",
+ "Üretim dönemi": "Production period",
+ "Önceki vardiyayı gör": "View previous shift",
+ "Toplam makine duruşu": "Total machine downtime",
+ "makinenin toplamı": "machines combined",
+ "Net süre": "Net time",
+ "Devreden": "Carried over",
+ "Dönemde açılan": "Opened in period",
+ "Vardiya özeti": "Shift summary",
+ "Yeni arıza": "New breakdowns",
+ "makinede duruş": "machines down",
+ "Net duruş": "Net downtime",
+ "Ayrıntılar": "Details",
+ "Henüz başlamadı": "Not started",
+ "Süreler ve bakım maliyeti": "Duration and maintenance cost",
+ "İlk müdahaleye kadar": "Time to first response",
+ "Yetersiz veri": "Insufficient data",
+ "MTBF (tahmini)": "MTBF (estimated)",
+ "Kayıtlı maliyet": "Recorded cost",
+ "İlk müdahale, açılıştan fiilî başlangıca kadar geçen süredir. MTTR kapanan teknik arızaların kayıtlı beklemeler hariç ortalama net duruşudur. MTBF, aktif makinelerin vardiya süresinden duruşlar çıkarılarak tahmin edilir. Kategori seçiliyken hesaplanmaz. Eksik ve geçersiz müdahale saatleri ortalamaya katılmaz. Maliyet, dönem içinde kapatılan kayıtlardaki girilmiş tutarları kapsar.": "First response measures the time from opening to actual work start. MTTR averages net downtime for closed technical failures, excluding recorded delays. Estimated MTBF uses active machine shift time less downtime and is unavailable with a category filter. Missing or invalid response times are excluded from averages. Costs include amounts entered for records closed during this period.",
+ "Bekleme süreleri": "Waiting times",
+ "Bu dönemde süresi kaydedilmiş bekleme yok.": "No delays with recorded durations this period.",
+ "Makine sıralaması": "Machine ranking",
+ "Arıza sayısı": "Failure count",
+ "Maliyet": "Cost",
+ "Veri kontrolü": "Data validation",
+ "Fiilî başlangıcı eksik": "Missing actual start",
+ "Geçmiş tarih hatası": "Historical date error",
+ "Özel tarih": "Custom dates",
+ "Günlük duruş eğilimi": "Daily downtime trend",
+ "Aylık duruş eğilimi": "Monthly downtime trend",
+ "Süreler makine toplamıdır.": "Times are summed across machines.",
+ "Duruş kaydı": "Downtime record",
+ "Duruşta": "Down",
+ "İş isteği açık": "Open work requests",
+ "Bugün bildirim uyumu": "Reporting compliance today",
+ "Makine Gantt": "Machine Gantt",
+ "Operatör Uyumu": "Operator compliance",
+ "Seçilen filtrelerle karşılaştırma dönemini kapsayan geçmiş bulunamadı.": "No historical data for the comparison period with these filters.",
+ "Eksik başlangıç": "Missing start",
+ "Tarih kontrolü": "Date validation",
+ "Eski": "Previous",
+ "Güncellendi": "Updated",
+ "Seçilen vardiya henüz başlamadı.": "The selected shift has not started yet.",
+ "Dönem sonunda açık arıza": "Open at period end",
+ "İlk değer": "First value",
+ "Seçilen dönem": "Selected period",
+ "Değişim": "Change",
+ "Vardiya sonunda": "At shift end",
+ "Devrede": "Running",
+ "Tümünü gör": "View all",
+ "Geçmiş veri kontrolü": "Historical data check",
+ "Hesaplanan aralık": "Calculated range",
+ "Karşılaştırılan aralık": "Comparison range",
+ "Filtreler": "Filters",
+ "Net dakika": "Net minutes",
+ "Dakika": "Minutes",
+ "Makine dönüşü": "Machine restart",
+ "Kaydı incele": "Review record",
+ "1 Aylık": "1 month",
+ "Seçilen dönem　🟣 Karşılaştırılan dönem": "Selected period　🟣 Comparison period",
+ "Kontrol ediliyor…": "Checking…",
+ "Yeni sürümü aç": "Open latest release",
+ "Kapatılan arıza": "Closed breakdowns",
+ "Yeni sürüm mevcut": "New release available",
+ "Yüklü": "Installed",
+ "Yüklü sürüm": "Installed version",
+ "Yayındaki sürüm daha eski": "Older published version",
+ "Yayın Sürümünü Aç": "Open published version",
+ "Yayında": "Published"
 };
 const key='tpm81.locale', docs=new Map(), memory=new WeakMap(),skip='script,style,textarea,noscript,code,[contenteditable=true],[translate=no],[data-lang81]', attrs=['title','placeholder','aria-label','alt','aria-description'];
 const normalize=s=>s.trim().replace(/\s+/gu,' ').toLocaleLowerCase('tr');
@@ -4217,6 +4287,13 @@ function lookup(s){
  return null
 }
 function dynamic(x){
+ const count=(n,word)=>n+' '+word+(n==='1'?'':'s');
+ x=x.replace(/^(\d+) makinenin toplamı/,(_,n)=>count(n,'machine'))
+ .replace(/^Dönemde açılan (\d+) arıza$/,(_,n)=>count(n,'breakdown')+' opened this period')
+ .replace(/^(\d+) yeni arıza · (\d+) kapanış · (\d+) makinede duruş$/,(_,a,b,c)=>count(a,'new breakdown')+' · '+b+' closed · '+count(c,'machine')+' down')
+ .replace(/^(\d+) kayıt$/i,(_,n)=>count(n,'record'));
+
+ x=x.replace(/^(\d+) aralık$/,"$1 intervals");
  x=x.replace('Atatürk’ü Anma, Gençlik ve Spor Bayramı','Commemoration of Atatürk, Youth and Sports Day');
  return x.replace(/(\d+)\/(\d+) makine görüntüleniyor · (\d+) bakım · (\d+) duruş talebi · Varsayılan ekip: (\d+) mekanik\/elektrik çift, her çift için 10 saat\/gün\. Tatiller.*?içerir\./,'$1/$2 machines · $3 maintenance jobs · $4 shutdown requests · Default team: $5 mechanical/electrical pairs, 10 hours per day each. Holidays include exceptions. Table limited to 500 rows. CSV and PDF include all records.')
  .replace(/Türkiye resmî tatilleri: (\d{4}).*/,'Public holidays in Türkiye: $1. Management may authorize holiday maintenance.')
@@ -10919,7 +10996,7 @@ function prOpen(i){
  field('prList').innerHTML=list.map(({r,k,a,b,kind,value,err})=>'<article><b>'+escH(prMachineName(k))+'</b> · '+escH(kind)+' · '+(r.makineKodu?tpmKayitEtiketi(r.id):escH(r.id))+'<br>Başlangıç '+(a?prLabel(a):'—')+' · Kapanış '+(b&&isFinite(b)?prLabel(b):'—')+(r.makineDonusZamani?' · Makine dönüşü '+escH(fmtDT(r.makineDonusZamani)):'')+(value!=null?'<br><b>'+(money?fmtTL(value)+' TL':fmtDk(value))+'</b>':'')+(err?'<br>⚠ '+escH(err):'')+(r.makineKodu&&tpmTekArizaIslemYetkisi(r)?' <button data-id="'+escH(r.id)+'" onclick="field(\'prDetail\').close();tpmTekArizaDuzenle(this.dataset.id)">Kaydı incele</button>':'')+'</article>').join('')||'Bu seçimde kayıt yok.';
  field('prDetail').showModal();field('prDetail').scrollTop=0;
 }
-function prExport(){if(prCSV.length)indirMetin('Pratik-Raporlar-'+dkey(new Date())+'.csv',csvMetni(prCSV))}
+function prExport(){if(prCSV.length)indirMetin('Pratik-Raporlar-'+dkey(new Date())+'.csv',csvMetni(prCSV.map(row=>row.map(v=>TPMlang.t(v)))))}
 
 function prPrint(){
  if(!prCSV.length)return;
@@ -13475,7 +13552,7 @@ if(document.querySelector('.page-view.active #rx'))window.RX?.draw()
       }
     }catch(error){
       // Önceden gösterilen bir başarı mesajını bağlantı hatasında güncel diye bırakma.
-      if(manual||status()?.textContent?.startsWith('✓ Güncel'))
+      if(manual||/^(?:✓ Güncel|✓ Up to date)/.test(status()?.textContent||''))
         setStatus('Yayın sürümü doğrulanamadı. İnternet bağlantısını veya yayın adresini kontrol edin.',true);
       console.warn('[TPM Sürüm Kontrolü]',error);
     }finally{
