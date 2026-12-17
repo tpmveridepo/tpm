@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0">
-    <title>TPM Makine Bakım V8.1</title>
-    <meta name="tpm-build" content="2026.12.16.5">
+    <title>TPM Machine Maintenance V8.1</title>
+    <meta name="tpm-build" content="2026.12.17.1">
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -501,7 +501,7 @@
         body.mobile-view .sidebar-header > div { min-width:0; width:100%; }
         body.mobile-view .sidebar-header h2 {
             font-size:15px; line-height:1.25; letter-spacing:0;
-            padding-right:122px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+            padding-right:122px; white-space:normal; overflow-wrap:anywhere;
         }
         body.mobile-view .sidebar-header p,
         body.mobile-view #tpm-version-controls,
@@ -1267,8 +1267,70 @@ html[lang=en] .sidebar-menu a{overflow-wrap:anywhere;white-space:normal}
 </style><script>window.TPMlang=(()=>{
 'use strict';
 const translations={
+ "Boşta bildirimi":"Availability notice",
+ "Şu an":"Now",
+ "dk çalışma":"min worked",
+ "dk duruş":"min downtime",
+ "Yarın":"Tomorrow",
+ "Günlük düzeltme":"Daily correction",
+ "Yayımlanmış haftalık plan":"Published weekly plan",
+ "Tek haftalık atama":"Single-week assignment",
+ "Haftalık atama (devam)":"Recurring weekly assignment",
+ "Varsayılan vardiya (yayımlanmamış)":"Default shift (unpublished)",
+ "Düzeltme / mesai tarihi":"Correction / overtime date",
+ "Vardiyamı düzelt":"Correct my shift",
+ "Ek mesai bildir":"Report overtime",
+ "Doğru vardiyam":"Correct shift",
+ "Ek mesai başlangıç / bitiş":"Overtime start / end",
+ "Değişiklik / mesai nedeni":"Reason for change or overtime",
+ "Açıklama giriniz":"Enter a description",
+ "Kaydet ve yöneticiye bildir":"Save and notify manager",
+ "Yönetici çalışma düzeni: Pazartesi–Cuma 07:30 / 17:00. Yöneticiler haftalık bakım vardiya tablosuna dahil edilmez.":"Managers work Monday–Friday, 07:30–17:00 and are excluded from the weekly maintenance schedule.",
+ "Vardiya dışı çalışma kontrolü (son 14 gün)":"Off-shift work review (last 14 days)",
+ "Bunlar otomatik tespit edilen kontrol uyarılarıdır; onaylı fazla mesai sayılmaz.":"Automatically detected entries require review and do not count as approved overtime.",
+ "vardiya dışı. Tarihi/planı kontrol edin.":"outside shift. Check the date and schedule.",
+ "İncelendi":"Reviewed",
+ "Mesai onaylandı":"Overtime approved",
+ "Reddedildi":"Rejected",
+ "PERSONEL ADI SOYADI":"FULL NAME",
+ "Yazdır / PDF olarak kaydet":"Print / Save as PDF",
+ "A4 yatay · 1 sayfa · Yazdırma öncesi haftayı ve vardiya saatlerini kontrol edin.":"A4 landscape · One page · Check dates and shift times before printing.",
+ "KAYDEDİLMEMİŞ DEĞİŞİKLİKLER":"UNSAVED CHANGES",
+ "TPM’DE GEÇERLİ PLAN":"ACTIVE TPM SCHEDULE",
+ "KAYITLI TASLAK":"SAVED DRAFT",
+ "ÖNERİ / HENÜZ YAYINLANMADI":"PROPOSED / UNPUBLISHED",
+ "Tablo seçili haftanın Pazartesi–Pazar düzenlemesinden üretilir. İlk Cumartesi/Pazar önceki haftanın kayıtlarından veya varsayılan vardiya bilgisinden alınır. Vardiyaları değiştirmek için TPM ana ekranını kullanın.":"Based on the selected Monday–Sunday schedule. The first weekend uses the previous week’s records or default shifts. Edit shifts on the main TPM screen.",
+ "YÖNETİM RAPORU":"Management report",
+ "TÜM YILLIK PLAN (EXCEL CSV)":"Annual plan (Excel CSV)",
+ "Vardiya dışı": "Off shift",
+ "Net vardiya": "Net shift time",
+ "Kayıtlı çalışma": "Logged work",
+ "İş bekleme": "Waiting for work",
+ "Kayıtsız": "Unlogged",
+ "Vardiya dışı çalışma": "Work outside shift",
+ "Çakışan kayıt süresi": "Overlapping time",
+ "Açtığı talep": "Requests opened",
+ "Kapattığı iş": "Jobs closed",
+ "Süresi belirsiz": "Unknown duration",
+ "İş isteği": "Work request",
+ "Katıldığı arıza": "Breakdowns attended",
+ "Tekrar eden kayıt": "Repeat records",
+ "İlk müdahaleye kadar · ortalama": "Average time to first response",
+ "Kapalı arızalarda fiilî onarım · ortalama": "Average repair time for closed breakdowns",
+ "Arıza ortalamaları katıldığı kayıtların tamamını kapsar. Kişisel başarı puanı değildir.": "Breakdown averages cover all jobs attended and do not measure individual performance.",
+ "Çalışma ve vardiya devirleri": "Work and shift handovers",
+ "Doluluk": "Utilization",
+ "kişide çakışma. Çakışan süre ilk başlayan işe yazılır.": "staff with overlapping entries. Overlap counts toward the first job started.",
+ "Açık mavi gündüz, koyu mavi gece, açık turuncu mola. Çubuklar fiilî kayıtları gösterir.": "Light blue indicates day, dark blue night and light orange breaks. Bars show actual work records.",
+ "Doluluk, geçen net vardiyadaki kayıtlı çalışma payıdır. Önceki sütunu aynı uzunluktaki önceki dönemin eşit süresini gösterir. Vardiya dışı çalışma ayrıca incelenir.": "Utilization is the share of elapsed net shift time spent on logged work. Previous compares the same elapsed time in the prior period. Work outside shifts is shown separately.",
+ "Faaliyet": "Activity",
+ "Bitiş / kesim": "End / cutoff",
+ "Mesai dışı": "Off duty",
+ "Akşam (pasif)": "Evening (inactive)",
+ "İzinli": "On leave",
+ "Çakışma": "Overlap",
  "🎭 Demo Giriş": "🎭 Demo login",
- "TPM Makina Bakım V8.1": "TPM Equipment Maintenance V8.1",
+ "TPM Makina Bakım V8.1": "TPM Machine Maintenance V8.1",
  "1. Güvenlik Girişi": "1. Secure sign-in",
  "Güvenlik kullanıcı adı": "Security username",
  "Şifre": "Password",
@@ -1287,10 +1349,10 @@ const translations={
  "Personel seçiniz…": "Select staff…",
  "Seç ve Devam Et": "Select and continue",
  "Güvenlik Girişine Dön": "Back to sign-in",
- "TPM Makine Bakım V8.1": "TPM Equipment Maintenance V8.1",
+ "TPM Makine Bakım V8.1": "TPM Machine Maintenance V8.1",
  "Bakım / Arıza / Duruş Takip": "Maintenance / Breakdowns / Downtime",
  "Yüklü program sürümü": "Installed version",
- "Sürüm 2026.12.16.5": "Version 2026.12.16.5",
+ "Sürüm 2026.12.17.1": "Version 2026.12.17.1",
  "↻ Yeni Sürümü Kontrol Et": "↻ Check for updates",
  "Personel seçimi bekleniyor": "Waiting for staff selection",
  "Fabrika, sürüm ve vardiya ayrıntıları": "Plant, version and shift details",
@@ -3203,7 +3265,7 @@ const translations={
  "Seçili dönem · dk": "Selected period · min",
  "Seçili dönemde değer yok.": "No values for the selected period.",
  "Tüm aktif makineler": "All active machines",
- "TPM MAKİNE BAKIM 7.0": "TPM EQUIPMENT MAINTENANCE V8.1",
+ "TPM MAKİNE BAKIM 7.0": "TPM Machine Maintenance V8.1",
  "Yönetim Performans Raporu": "Management performance report",
  "Bakım, arıza ve iş emirlerinden özet · TPM kaynak verileri": "Maintenance, breakdown and work order summary · TPM records",
  "Genel durum": "Overview",
@@ -3832,9 +3894,9 @@ const translations={
  "Yedek parça": "Spare parts",
  "İlk 5 dışında kalan": "Outside the top 5",
  "Toplam bakım maliyeti / cihaz sayısı": "Total maintenance cost / machine count",
- "TPM Makine Bakım": "TPM Equipment Maintenance",
- "TPM Makina Bakım": "TPM Equipment Maintenance",
- "TPM MAKİNE BAKIM": "TPM EQUIPMENT MAINTENANCE",
+ "TPM Makine Bakım": "TPM Machine Maintenance V8.1",
+ "TPM Makina Bakım": "TPM Machine Maintenance V8.1",
+ "TPM MAKİNE BAKIM": "TPM Machine Maintenance V8.1",
  "Tarih ölçütü: arızada başlangıç, L-Plan'da planlanan tarih, İSG/İş Talebi'nde bildirim tarihi.": "Dates use breakdown start, L-Plan schedule or safety / request reporting date.",
  "olarak indirebilirsin.": "as a file.",
  "Brüt duruş, molalar dahil. Aynı makinede çakışan süreler bir kez sayılır.": "Gross downtime includes breaks. Machine overlaps count once.",
@@ -4287,6 +4349,9 @@ function lookup(s){
  return null
 }
 function dynamic(x){
+ x=x.replace(/^(\d+)\. HAFTA BAKIM - ONARIM DEPARTMANI HAFTALIK VARDİYA ÇİZELGESİ$/,'Maintenance department shift schedule · Week $1')
+ .replace(/^(\d+)\. Hafta Bakım Vardiya Çizelgesi$/,'Maintenance shift schedule · Week $1')
+ .replace(/^Personel Yönetimi’ndeki aktif bakım kadrosu esas alınır; çizelgede (\d+) personel bulunur\.$/,'Active maintenance staff listed: $1');
  const count=(n,word)=>n+' '+word+(n==='1'?'':'s');
  x=x.replace(/^(\d+) makinenin toplamı/,(_,n)=>count(n,'machine'))
  .replace(/^Dönemde açılan (\d+) arıza$/,(_,n)=>count(n,'breakdown')+' opened this period')
@@ -4418,7 +4483,7 @@ return {t,en,attach,paint,set,sheet,get lang(){return language},count:table.size
   <div class="login-card"><button type="button" data-lang81="" title="English">EN</button>
     <button type="button" class="btn btn-secondary tpm-demo-corner" onclick="tpmDemoQuickEntry()">🎭 Demo Giriş</button>
     <div style="font-size:32px;text-align:center">⚙️</div>
-    <h2 style="text-align:center;margin:8px 0">TPM Makina Bakım V8.1</h2>
+    <h2 style="text-align:center;margin:8px 0">TPM Machine Maintenance V8.1</h2>
     <section id="tpm-security-step" class="login-step">
       <p style="text-align:center;color:#64748b">1. Güvenlik Girişi</p>
       <form onsubmit="return tpmRejectImplicitLogin(event)">
@@ -4449,7 +4514,7 @@ return {t,en,attach,paint,set,sheet,get lang(){return language},count:table.size
     <div id="sidebar">
         <div class="sidebar-header">
             <div>
-                <h2>TPM Makine Bakım V8.1</h2>
+                <h2>TPM Machine Maintenance V8.1</h2>
                 <p>Bakım / Arıza / Duruş Takip</p>
                 <p id="side-fabrika" style="color:#e2e8f0;font-weight:600;"></p>
                 <div id="tpm-version-controls" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px">
@@ -8686,7 +8751,7 @@ ckOrigin=null;field('ckBox').open=false;
  const formCodes={ariza:'01',kalite:'02',isg:'03','is-talebi':'04',otonom:'05',temizlik:'06'};
  const sheet=k=>{
  const fault=k==='ariza',act=['otonom','temizlik'].includes(k),qa=k==='kalite',safety=k==='isg';
- let s='<header><b>TPM &nbsp; / &nbsp; V8.1</b><strong>'+titles[k]+'</strong></header>';
+ let s='<header><b>TPM Machine Maintenance V8.1</b><strong>'+titles[k]+'</strong></header>';
  s+=bar('01 &nbsp; '+(act?'Çalışma bilgileri':'Bildirim bilgileri'))+
  row(17,act?'Uygulayan personel':'Bildiren personel',(safety||qa?'Tespit':k==='is-talebi'?'Talep':'Başlangıç')+' tarihi ve saati','Vardiya')+
  row(17,'Bölüm / Konum','Makine kodu ve adı'+(fault||act?'':' (varsa)'));
@@ -8712,7 +8777,7 @@ ckOrigin=null;field('ckBox').open=false;
  s+='<footer>'+checks('TPM’ye aktarıldı')+' &nbsp; &nbsp; Kayıt no ____________________ &nbsp; &nbsp; Aktaran ____________________</footer>';
  return '<section>'+s+'<b class="formNo">Form No &nbsp; TPM-FR-'+formCodes[k]+'</b></section>';
  };
- return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>TPM V8.1 — Boş kayıt formu</title><style>
+ return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>TPM Machine Maintenance V8.1 — Boş kayıt formu</title><style>
  @page{size:A4 portrait;margin:11mm}
  *{box-sizing:border-box}body{margin:0;color:#132435;font: bold 9pt/1.25 Arial,sans-serif}
  section{position:relative;min-height:271mm;padding-bottom:8mm;break-after:page}.formNo{position:absolute;right:0;bottom:0;font-size:9pt;letter-spacing:.3pt;color:#193951}section:last-child{break-after:auto}
@@ -10856,7 +10921,7 @@ function output(type){
  if(!list.length)return alert('Bir bölüm seçin.');
  if(type==='pdf'){
  const win=window.open('','_blank');if(!win)return alert('Yazdırma penceresine izin verin.');
- win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+field('rxStyle').textContent+'@page{size:A4;margin:14mm}body{font:12px Arial;color:#18354a}.rx article+article{break-before:page}.rx article{padding-top:12px;border-top:5px solid #107e77}.rx .rxScroll{overflow:visible;max-height:none}.rx table{min-width:0;table-layout:fixed;font-size:11px}.rx td,.rx th{white-space:normal;overflow-wrap:anywhere;padding:7px 3px}.rx tr,.rxBar{break-inside:avoid}.rxBar{print-color-adjust:exact}footer{margin-top:20px;border-top:1px solid #aaa;padding-top:9px}</style></head><body class="rx">'+list.map(([name,d,html],i)=>`<article><b>${E(FABRIKA.ad)}　/　TPM V8.1　·　${E(title)}</b><h2>${E(name)}</h2><p>${E(desc())}</p>${html||table(d,false,true)}<footer>${E(navUser().ad)} · ${new Date().toLocaleString('tr-TR')} · ${id} · Bölüm ${i+1}/${list.length}</footer></article>`).join('')+'</body></html>');
+ win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+field('rxStyle').textContent+'@page{size:A4;margin:14mm}body{font:12px Arial;color:#18354a}.rx article+article{break-before:page}.rx article{padding-top:12px;border-top:5px solid #107e77}.rx .rxScroll{overflow:visible;max-height:none}.rx table{min-width:0;table-layout:fixed;font-size:11px}.rx td,.rx th{white-space:normal;overflow-wrap:anywhere;padding:7px 3px}.rx tr,.rxBar{break-inside:avoid}.rxBar{print-color-adjust:exact}footer{margin-top:20px;border-top:1px solid #aaa;padding-top:9px}</style></head><body class="rx">'+list.map(([name,d,html],i)=>`<article><b>${E(FABRIKA.ad)}　/　TPM Machine Maintenance V8.1　·　${E(title)}</b><h2>${E(name)}</h2><p>${E(desc())}</p>${html||table(d,false,true)}<footer>${E(navUser().ad)} · ${new Date().toLocaleString('tr-TR')} · ${id} · Bölüm ${i+1}/${list.length}</footer></article>`).join('')+'</body></html>');
  win.document.close();TPMlang.attach(win.document);win.focus();win.print();return
  }
  const rows=list.length===1?list[0][1]:list.flatMap(([name,d])=>[[name],...d]);
@@ -12390,8 +12455,8 @@ function pgWeekPrint(){
 function pgWeekDownloadCsv(){
  if(!pgWeekWorkingKey||!pgWeekWorking)return alert('Önce haftayı seçin.');
  const monday=pgDayFromKey(pgWeekWorkingKey),heads=['Personel',...Array.from({length:7},(_,i)=>pgDayKey(pgPlusDays(monday,i)))];
- const quote=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
- const lines=[heads.map(quote).join(';')];
+ const quote=(s,i)=>'"'+String((i?TPMlang.t(s):s)??'').replace(/"/g,'""')+'"';
+ heads[0]=TPMlang.t(heads[0]);const lines=[heads.map(quote).join(';')];
  for(const p of pgWeekPeople()){
   const vals=pgWeekWorking[p.id]||[];
   lines.push([pgWeekDisplayName(p),...Array.from({length:7},(_,i)=>pgShiftText(vals[i]||pgShiftResolve(p,pgPlusDays(monday,i)).kind))].map(quote).join(';'));
@@ -12642,7 +12707,8 @@ function go(id){$('wSheet').close();document.querySelector('.wMax')?.classList.r
 function max(k){$('w'+k).closest('.page-view').classList.toggle('wMax')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))document.querySelector('.wMax')?.classList.remove('wMax')});
 function output(k,print){
- const data=sheets[k];if(!data?.length)return;
+ let data=sheets[k];if(!data?.length)return;
+ if(k==='P'&&TPMlang.lang==='en')data=data.map((row,i)=>row.map((v,j)=>!i||['Faaliyet','Durum','Alan'].includes(data[0][j])?TPMlang.t(v):v));
  const title={M:'Makine Gantt',O:'Operatör Bildirim ve Uyum Analizi',P:'Personel Gantt ve Performans'}[k];
  const safe=data.map(row=>row.map(v=>typeof v==='string'&&/^[=+@-]/.test(v.trim())?"'"+v:v));
  if(!print)return indirMetin('TPM-'+k+'-'+dkey(new Date())+'.csv',csvMetni(safe));
@@ -12955,7 +13021,7 @@ let aiContextHtmlText = '';
           if(pasted.trim())aiContextHtmlText=pasted;
           if(!aiContextHtmlText){aiContextDosyaKontrol();if(!aiContextHtmlText){alert('Önce dosya seçin veya HTML kodunu alana yapıştırıp kontrol edin. Dosya okunuyorsa tekrar paketleme düğmesine basın.');return;}}
           const size=new Blob([aiContextHtmlText]).size;if(size>8*1024*1024){alert('HTML içeriği 8 MB sınırını aşıyor.');return;}
-          const context=`TPM MAKİNA BAKIM V8.1 — PROJE BAĞLAM PAKETİ\nOluşturulma: ${new Date().toLocaleString('tr-TR')}\n\nCANLI UYGULAMA: https://tpmveridepo.github.io/tpm/\nGITHUB DEPOSU: https://github.com/tpmveridepo/tpm\nSUPABASE PROJE URL: https://zqqhnuxjwikkyslxvqvh.supabase.co\nSUPABASE TABLOSU: public.tpm_shared_data\nKAYNAK: ${f?.name||'Metin alanına yapıştırılan HTML'} (${size} byte)\n\nGÜVENLİK: Seçilen/yapıştırılan HTML içinde tarayıcıya açık Supabase publishable/anon anahtarı bulunabilir. Bu paket gizli anahtarları ayrıca eklemez. service_role veya GitHub token'ı HTML içine koymayın.\n\nSON INDEX.HTML DOSYASININ TAM İÇERİĞİ\n${'='.repeat(72)}\n${aiContextHtmlText}\n${'='.repeat(72)}\nSON TALİMAT: Bu HTML'yi mevcut kaynak kabul et. Önce yapıyı ve Supabase entegrasyonunu özetle; ardından sohbet içindeki talebi uygula, değişiklikleri test et ve güncel dosyayı indirilebilir sun. Canlı GitHub'a yayın yaptığını iddia etme; yayın kullanıcı tarafından manuel yapılacaktır.`;
+          const context=`TPM Machine Maintenance V8.1 — PROJE BAĞLAM PAKETİ\nOluşturulma: ${new Date().toLocaleString('tr-TR')}\n\nCANLI UYGULAMA: https://tpmveridepo.github.io/tpm/\nGITHUB DEPOSU: https://github.com/tpmveridepo/tpm\nSUPABASE PROJE URL: https://zqqhnuxjwikkyslxvqvh.supabase.co\nSUPABASE TABLOSU: public.tpm_shared_data\nKAYNAK: ${f?.name||'Metin alanına yapıştırılan HTML'} (${size} byte)\n\nGÜVENLİK: Seçilen/yapıştırılan HTML içinde tarayıcıya açık Supabase publishable/anon anahtarı bulunabilir. Bu paket gizli anahtarları ayrıca eklemez. service_role veya GitHub token'ı HTML içine koymayın.\n\nSON INDEX.HTML DOSYASININ TAM İÇERİĞİ\n${'='.repeat(72)}\n${aiContextHtmlText}\n${'='.repeat(72)}\nSON TALİMAT: Bu HTML'yi mevcut kaynak kabul et. Önce yapıyı ve Supabase entegrasyonunu özetle; ardından sohbet içindeki talebi uygula, değişiklikleri test et ve güncel dosyayı indirilebilir sun. Canlı GitHub'a yayın yaptığını iddia etme; yayın kullanıcı tarafından manuel yapılacaktır.`;
           const blob=new Blob([context],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TPM_V6_Proje_Baglami_'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);const status=document.getElementById('ai-context-status');if(status)status.textContent='Bağlam paketi indirildi. TXT dosyasını yeni ChatGPT sohbetine ekleyin.';
         }
 
@@ -12973,14 +13039,14 @@ let aiContextHtmlText = '';
           if(!/<html[\s>]/i.test(source)||!/<\/html>/i.test(source)||!/<script[\s>]/i.test(source)){if(out)out.textContent='Seçilen içerik tam HTML dosyası gibi görünmüyor. Doğru index.html dosyasını seçin.';return;}
           if(!req){if(out)out.textContent='Önce yapılmasını istediğiniz değişikliği yazın.';return;}
           if(new Blob([source]).size>8*1024*1024){if(out)out.textContent='HTML dosyası 8 MB sınırını aşıyor.';return;}
-          const promptText=`TPM MAKİNA BAKIM V8.1 — DOSYA DÜZENLEME GÖREVİ\n\nKULLANICININ TALEBİ:\n${req}\n\nZORUNLU TALİMATLAR:\n- Bu paketteki SON INDEX.HTML DOSYASININ TAM İÇERİĞİNİ kaynak dosya kabul et.\n- Talebi mevcut dosyanın içine gerçekten uygula; sadece öneri veya örnek kod verme.\n- Mevcut işlevleri, Supabase bağlantısını, Türkçe arayüzü, personel/arıza kayıtlarını ve mobil uyumluluğu koru.\n- İlgisiz kodları yeniden yazma; gerekli en küçük güvenli değişiklikleri yap.\n- JavaScript sözdizimi ve HTML yapısını kontrol et. Gerçek tarayıcıda veya Supabase'te test etmediğin şeyleri test edilmiş gibi sunma.\n- Sonuç olarak TAM ve güncellenmiş index.html dosyasını indirilebilir dosya eki olarak ver. Kod çok uzunsa sohbet mesajına bölmek yerine dosya oluştur.\n- Değişiklik özeti ve yapılan testleri ayrıca bildir. GitHub'a yayın yaptığını iddia etme; yayın kullanıcı tarafından yapılacaktır.\n- HTML içine gizli API anahtarı, parola veya GitHub token'ı ekleme.\n\nPROJE BAĞLAMI:\nCanlı uygulama: https://tpmveridepo.github.io/tpm/\nGitHub: https://github.com/tpmveridepo/tpm\nSupabase proje URL: https://zqqhnuxjwikkyslxvqvh.supabase.co\nSupabase tablo: public.tpm_shared_data\n\nAşağıda mevcut dosyanın TAM kodu yer alır.\n`;
+          const promptText=`TPM Machine Maintenance V8.1 — DOSYA DÜZENLEME GÖREVİ\n\nKULLANICININ TALEBİ:\n${req}\n\nZORUNLU TALİMATLAR:\n- Bu paketteki SON INDEX.HTML DOSYASININ TAM İÇERİĞİNİ kaynak dosya kabul et.\n- Talebi mevcut dosyanın içine gerçekten uygula; sadece öneri veya örnek kod verme.\n- Mevcut işlevleri, Supabase bağlantısını, Türkçe arayüzü, personel/arıza kayıtlarını ve mobil uyumluluğu koru.\n- İlgisiz kodları yeniden yazma; gerekli en küçük güvenli değişiklikleri yap.\n- JavaScript sözdizimi ve HTML yapısını kontrol et. Gerçek tarayıcıda veya Supabase'te test etmediğin şeyleri test edilmiş gibi sunma.\n- Sonuç olarak TAM ve güncellenmiş index.html dosyasını indirilebilir dosya eki olarak ver. Kod çok uzunsa sohbet mesajına bölmek yerine dosya oluştur.\n- Değişiklik özeti ve yapılan testleri ayrıca bildir. GitHub'a yayın yaptığını iddia etme; yayın kullanıcı tarafından yapılacaktır.\n- HTML içine gizli API anahtarı, parola veya GitHub token'ı ekleme.\n\nPROJE BAĞLAMI:\nCanlı uygulama: https://tpmveridepo.github.io/tpm/\nGitHub: https://github.com/tpmveridepo/tpm\nSupabase proje URL: https://zqqhnuxjwikkyslxvqvh.supabase.co\nSupabase tablo: public.tpm_shared_data\n\nAşağıda mevcut dosyanın TAM kodu yer alır.\n`;
           const context=promptText+'\n'+'='.repeat(72)+'\nSON INDEX.HTML DOSYASININ TAM İÇERİĞİ\n'+'='.repeat(72)+'\n'+source+'\n'+'='.repeat(72)+'\n';
           const blob=new Blob([context],{type:'text/plain;charset=utf-8'});
           const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TPM_V6_ChatGPT_Gorev_Paketi_'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
           if(out)out.textContent='Paket indirildi. Bu işlem ücretsizdir ve dosyayı Supabase’e göndermez. Şimdi bu TXT dosyasını ChatGPT sohbetine ekleyin. ChatGPT’den tam, güncellenmiş index.html dosyasını indirilebilir şekilde istemeyi unutmayın.';
         }
 
-                function aiYayinTalepHazirla(){const req=document.getElementById('ai-yayin-istek')?.value.trim();if(!req){alert('Önce yapmak istediğiniz değişikliği yazın.');return;}const out=`TPM Makina Bakım V8.1 — GELİŞTİRME GÖREVİ
+                function aiYayinTalepHazirla(){const req=document.getElementById('ai-yayin-istek')?.value.trim();if(!req){alert('Önce yapmak istediğiniz değişikliği yazın.');return;}const out=`TPM Machine Maintenance V8.1 — GELİŞTİRME GÖREVİ
 Çalışma yöntemi: ChatGPT üzerinden ücretsiz manuel dosya güncelleme
 
 İSTEK:
@@ -13709,7 +13775,7 @@ for(const code of codes)downtimeByMachine.set(code,rxDays(current.rawFaults.filt
     const title=from.toLocaleDateString('tr-TR')+' – '+last.toLocaleDateString('tr-TR');
     const periodLabel=period==='gun'?'Günlük':period==='hafta'?'Haftalık':'Aylık';
     const staffRows=people.length?people.map(x=>'<tr><td>'+escape(short(x.name,30))+'</td><td>'+x.done+' / '+x.assigned+'</td><td>'+(x.rate===null?'—':x.rate+'%')+'</td></tr>').join(''):'<tr><td colspan="3">Atanmış iş kaydı yok.</td></tr>';
-    sheet.innerHTML=`<div class="tpm-gr-head"><div><span class="tpm-gr-brand">TPM MAKİNE BAKIM 7.0</span><h2>Yönetim Performans Raporu</h2><p>Bakım, arıza ve iş emirlerinden özet · TPM kaynak verileri</p></div><div class="tpm-gr-period-label">${escape(periodLabel)}<br>${escape(title)}</div></div>
+    sheet.innerHTML=`<div class="tpm-gr-head"><div><span class="tpm-gr-brand">TPM Machine Maintenance V8.1</span><h2>Yönetim Performans Raporu</h2><p>Bakım, arıza ve iş emirlerinden özet · TPM kaynak verileri</p></div><div class="tpm-gr-period-label">${escape(periodLabel)}<br>${escape(title)}</div></div>
       <div class="tpm-gr-subhead"><h3>Genel durum</h3><span>${escape(chosenMachine)} · ${escape(chosenPerson)}</span></div>
       <div class="tpm-gr-scope"><b>Makine kapsamı:</b> ${escape(machineScope)}${machine?'':' · '+escape(inactiveCount)+' pasif/silinmiş makine hariç'}</div>
       <div class="tpm-gr-metrics">${metric('Kayıtlı arıza sayısı',num(current.faults.length),'Başlangıç tarihi bu dönemde')}${metric('Kayıtlı makine duruşu',num(sumHours)+' sa','Dönemle kesişen duruş')}${metric('Planlı bakım tamamlama',pmRate,current.completed+' / '+current.plans.length+' bakım işi')}${metric('Ort. fiilî müdahale',avgResp,current.response.length+' zaman kaydı')}</div>
@@ -14111,16 +14177,16 @@ function help(context=false){
  if(context&&page()==='yonetim'){const sub=[...document.querySelectorAll('.yonetim-sub')].find(x=>x.offsetWidth)?.id.slice(8);if(images[sub])focus=sub}
  if(!images[focus])focus='';
  const dest=id=>['is-talebi','kalite','isg','otonom','temizlik','crew'].includes(id)?'yeni-ariza':id==='reply'?'kullanici-sorunlari':['makine','personel','veri','fabrika'].includes(id)?'yonetim':id;
- d.open();d.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TPM V8.1 · Yardım Merkezi</title><style>${$('syStyle').textContent}
+ d.open();d.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TPM Machine Maintenance V8.1 · Yardım Merkezi</title><style>${$('syStyle').textContent}
  body{background:#f2f6fa;margin:auto;max-width:990px;padding:18px}.frame{position:relative;margin:auto;max-width:900px}.frame b{position:absolute;border-radius:50%;background:#075cda;color:white;font:bold clamp(11px,2vw,19px) system-ui;border:2px solid white;box-shadow:0 1px 6px #142f5380;transform:translate(-50%,-50%);width:1.65em;height:1.65em;display:grid;place-items:center;pointer-events:none}.zoom .frame{min-width:1150px}.sy .zoom img{min-width:0}.sy .frame img{margin:0}.sy footer{border-top:1px solid #cadbea;padding-top:10px;color:#486276}.sy details>summary{display:list-item}#content article{display:none}#content details[open] article{display:block}#content details[open] summary{position:sticky;top:0;z-index:1}
  @media print{@page{size:A4;margin:13mm}body.sy{padding:0;background:white;color:black;font-size:12pt}.sy nav,.sy button,.sy summary,.zoom,.sy details:not([open]){display:none!important}.sy details,.sy article{border:0;box-shadow:none;padding:0;margin:0!important}.sy details[open]{break-before:page}.sy .frame{width:100%}.sy .tall{width:64%}.sy li{break-inside:avoid}.sy h2{font-size:17pt}.sy .frame b{background:#075cda!important;color:white!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-size:14px}.sy footer{font-size:10pt}}
- </style></head><body class="sy"><nav><div class="sr"><h2>Yardım Merkezi</h2><button type="button" data-lang81="" title="English">EN</button><button id="print" class="blue">Seçili konuları yazdır / PDF</button></div><small>TPM V8.1 · ${ver} · Görseller örnek verilerle hazırlanmıştır. Büyütmek için görsele tıklayın.</small><input class="wide" id="q" placeholder="Nasıl yardımcı olabiliriz? Ör. vardiya devri"><div class="roles">${roles.map((r,i)=>'<button data-role="'+i+'">'+r+'</button>').join('')}</div><div class="sr"><button id="reset">Tüm konular</button><strong id="num"></strong><button id="exit">Kapat</button></div></nav><div id="content"></div><div class="zoom" hidden><button>✕ Küçült</button><div id="big"></div></div></body></html>`);d.close();w.opener=null;
+ </style></head><body class="sy"><nav><div class="sr"><h2>Yardım Merkezi</h2><button type="button" data-lang81="" title="English">EN</button><button id="print" class="blue">Seçili konuları yazdır / PDF</button></div><small>TPM Machine Maintenance V8.1 · ${ver} · Görseller örnek verilerle hazırlanmıştır. Büyütmek için görsele tıklayın.</small><input class="wide" id="q" placeholder="Nasıl yardımcı olabiliriz? Ör. vardiya devri"><div class="roles">${roles.map((r,i)=>'<button data-role="'+i+'">'+r+'</button>').join('')}</div><div class="sr"><button id="reset">Tüm konular</button><strong id="num"></strong><button id="exit">Kapat</button></div></nav><div id="content"></div><div class="zoom" hidden><button>✕ Küçült</button><div id="big"></div></div></body></html>`);d.close();w.opener=null;
  const get=id=>d.getElementById(id);
  function draw(){
  const items=guide.filter(([k,r,t,points,...lines])=>(!focus||k===focus||k==='crew'&&focus==='yeni-ariza'||focus==='yonetim'&&dest(k)==='yonetim'||focus==='kullanici-sorunlari'&&k==='reply')&&(role<0||r.includes(String(role)))&&norm([t,...lines].map(TPMlang.t).join(' ')).includes(norm(get('q').value)));
  get('num').textContent=items.length+' konu';get('print').disabled=!items.length;
  d.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('sel',+b.dataset.role===role));
- get('content').innerHTML=items.map(([k,r,t,points,...lines],i)=>`<details ${!i&&(focus||items.length===1)?'open':''}><summary>${E(t)}</summary><article><h2>${E(t)}</h2><div class="frame ${k==='crew'?'tall':''}"><img class="guidepic" alt="${E(t)}" src="data:image/webp;base64,${images[k]}">${lines.map((_,j)=>'<b style="left:'+points[j*2]+'%;top:'+points[j*2+1]+'%">'+(j+1)+'</b>').join('')}</div><ol>${lines.map(v=>'<li>'+E(v)+'</li>').join('')}</ol><div class="sr"><button data-go="${k}">Ekrana git ↗</button><button class="blue" data-one>Hızlı kılavuz · A4</button></div><footer>TPM V8.1 · ${ver} · KLV-${String(guide.findIndex(x=>x[0]===k)+1).padStart(2,'0')} · Örnek ekran</footer></article></details>`).join('')||'<p>Konu bulunamadı. Tüm konularda aramayı deneyin.</p>'
+ get('content').innerHTML=items.map(([k,r,t,points,...lines],i)=>`<details ${!i&&(focus||items.length===1)?'open':''}><summary>${E(t)}</summary><article><h2>${E(t)}</h2><div class="frame ${k==='crew'?'tall':''}"><img class="guidepic" alt="${E(t)}" src="data:image/webp;base64,${images[k]}">${lines.map((_,j)=>'<b style="left:'+points[j*2]+'%;top:'+points[j*2+1]+'%">'+(j+1)+'</b>').join('')}</div><ol>${lines.map(v=>'<li>'+E(v)+'</li>').join('')}</ol><div class="sr"><button data-go="${k}">Ekrana git ↗</button><button class="blue" data-one>Hızlı kılavuz · A4</button></div><footer>TPM Machine Maintenance V8.1 · ${ver} · KLV-${String(guide.findIndex(x=>x[0]===k)+1).padStart(2,'0')} · Örnek ekran</footer></article></details>`).join('')||'<p>Konu bulunamadı. Tüm konularda aramayı deneyin.</p>'
  }
  async function print(one){
  const nodes=[...d.querySelectorAll('details')],old=nodes.map(n=>n.open);nodes.forEach(n=>n.open=!one||n===one);
@@ -15701,7 +15767,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
  function kpi(title,n,sub,tone='blue'){
    return '<div class="tx-kpi tx-'+e(tone)+'"><small>'+e(title)+'</small><strong>'+e(typeof n==='number'?nf(n):n)+'</strong><span>'+e(sub)+'</span></div>';
  }
- function pageHead(number,title,range,now){return '<div class="tx-page-top"><div><div class="tx-page-num">SAYFA '+number+' / 4 · '+e(range.label)+'</div><h2>'+e(title)+'</h2></div><small>TPM MAKİNE BAKIM • YÖNETİM RAPORU<br>'+e(now.toLocaleString('tr-TR'))+'</small></div>';}
+ function pageHead(number,title,range,now){return '<div class="tx-page-top"><div><div class="tx-page-num">SAYFA '+number+' / 4 · '+e(range.label)+'</div><h2>'+e(title)+'</h2></div><small>TPM Machine Maintenance V8.1 · YÖNETİM RAPORU<br>'+e(now.toLocaleString('tr-TR'))+'</small></div>';}
  function foot(number,notice){return '<footer class="tx-footer">'+e(notice)+' · '+number+'/4 · Bu rapor salt okunur Supabase görüntüsüdür. Yazdırma anında sabitlenir; kimlik bilgileri içermez.</footer>';}
  function build(plans,tasks,now,actor){
    const today=key(now),range=reportRange(now);
@@ -15739,7 +15805,7 @@ document.addEventListener('DOMContentLoaded',tpmArchiveInit);
    const pct=rate.toLocaleString('tr-TR',{maximumFractionDigits:1});
    const capture='Rapor dönemi: '+range.label+' · Hazırlayan: '+actor+' · Kayıtlar rapor anında sunucudan okunmuştur.';
    const pg1='<div class="tx-paper tx-page" data-page="1">'+
-     '<header class="tx-hero"><div><div class="tx-eyebrow">TPM MAKİNE BAKIM · ÜST YÖNETİM</div><h1>Bakım ve Görev Yönetim Özeti</h1><p>Bakım planları · görev kapanışları · kritik performans</p></div><div class="tx-hero-date"><strong>'+e(now.toLocaleString('tr-TR'))+'</strong><span>'+e(range.label)+'</span></div></header>'+ 
+     '<header class="tx-hero"><div><div class="tx-eyebrow">TPM Machine Maintenance V8.1 · ÜST YÖNETİM</div><h1>Bakım ve Görev Yönetim Özeti</h1><p>Bakım planları · görev kapanışları · kritik performans</p></div><div class="tx-hero-date"><strong>'+e(now.toLocaleString('tr-TR'))+'</strong><span>'+e(range.label)+'</span></div></header>'+ 
      '<div class="tx-meta"><span>🔒 Salt okunur · Supabase</span><span>Hazırlayan: '+e(actor)+'</span><span>1 / 4</span></div>'+ 
      '<section><h2>Genel performans göstergeleri</h2><div class="tx-stats tx-quad">'+
      kpi('Toplam bakım planı',inPlans.length,'Planlanan tarih döneminde')+kpi('Tamamlanan plan',finishedPlans.length,plansOnTime.length+' zamanında','green')+kpi('Geciken plan',overduePlans.length,'Halen açık','red')+kpi('Açık bakım planı',openPlans.length,soonPlans.length+' plan ≤7 gün')+
@@ -16694,7 +16760,7 @@ function tpmYpExportCSV(){
  const f=tpmYpFilters(),rows=tpmYpFilteredRows(),months=tpmYpMonthKeys(f).filter(k=>!f.month||k.slice(5)===f.month),
   machines=tpmYpMachines().filter(m=>tpmYpPassMachine(m,f)),rules=tpmYpDayRules(),cfg=tpmYpSettings();
  if(!machines.length)return alert('CSV için makine bulunamadı.');
- const lines=[['TPM MAKİNE BAKIM · TÜM YILLIK PLAN (EXCEL CSV)'],
+ const lines=[['TPM Machine Maintenance V8.1 · TÜM YILLIK PLAN (EXCEL CSV)'],
   ['Dönem',f.year==='all'?'2026–'+(tpmYpUiTargetYear||cfg.targetYear):f.year,'Oluşturulma',new Date().toLocaleString('tr-TR')],
   ['Makine',machines.length,'Bakım',rows.length,'Toplam duruş saat',rows.reduce((s,r)=>s+Number(r.duration||0),0)],
   ['Açıklama','Bir makineye aynı ayda tek bakım; üst periyot alt bakımın yerine geçer. Onaylanan ve iki sorumlusu tanımlanan işler personelin Görevlerim ekranında görünür.'],[],
@@ -16719,7 +16785,7 @@ function tpmYpExportCSV(){
 function tpmYpPrint(paper='A3'){if(!['A3','A2'].includes(paper))return;const rows=tpmYpFilteredRows(),f=tpmYpFilters(),machines=tpmYpMachines().filter(m=>tpmYpPassMachine(m,f));if(!rows.length)return alert('Önce otomatik bakım planı oluşturun.');
  const keys=tpmYpMonthKeys(f);const months=f.month?keys.filter(x=>x.slice(5)===f.month):keys;
  const body=machines.map(m=>{const its=rows.filter(r=>r.machine===m.kodu);return '<tr><td>'+tpmYpEsc(tpmYpMachineName(m))+'</td><td>'+tpmYpEsc(tpmYpBand(m))+'</td><td>'+tpmYpEsc(tpmYpLine(m))+'</td><td>'+tpmYpEsc(tpmYpProduct(m))+'</td>'+months.map(k=>'<td>'+its.filter(r=>r.date.startsWith(k)).map(r=>'<span class="tag '+(r.status==='Onaylandı'?'approved':'')+'">'+tpmYpEsc(tpmYpCellLabel(r))+'</span>').join(' ')+'</td>').join('')+'<td>'+its.length+'</td></tr>'}).join('');
- const text='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>TPM Dinamik Bakım Planı</title><style>@page{size:'+(paper==='A2'?'594mm 420mm':'420mm 297mm')+';margin:9mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#123048}header{background:#12385b;color:#fff;padding:12px 16px;margin-bottom:9px}h1{font-size:19px;margin:4px 0}.summary{display:flex;gap:12px;margin:9px 0}.summary div{flex:1;background:#eef5fd;border:1px solid #c7d9e8;padding:7px;font-size:13px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8px}th,td{border:1px solid #b5cbdc;padding:3px;text-align:center;overflow-wrap:anywhere}th{background:#dae9f9;color:#12385b}th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}th:nth-child(1){width:6%}th:nth-child(2){width:7%}th:nth-child(3){width:8%}th:nth-child(4){width:12%}thead{display:table-header-group}tr{break-inside:avoid}tbody tr:nth-child(odd){background:#f6fafe}.tag{display:inline-block;background:#fde68a;border-radius:3px;padding:2px}.approved{background:#a7f3d0}footer{margin-top:9px;color:#526579}.controls{text-align:center;padding:8px}@media print{.controls{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'+(paper==='A2'?'table{font-size:9px}':'')+'</style></head><body><div class="controls"><button onclick="window.print()">Yazdır / PDF Kaydet</button> · '+paper+' yatay, tüm makine satırları tek yazdırma işinde (gerekirse birkaç sayfa)</div><header>TPM MAKİNE BAKIM<h1>Dinamik Bakım Planı · '+tpmYpEsc(f.year==='all'?'2026–'+(tpmYpUiTargetYear||tpmYpSettings().targetYear):f.year)+'</h1>Montaj ve baskı · Aylık / 3A / 6A / Yıllık · Üretim duruş taslağı</header><div class="summary"><div>Makine: <b>'+machines.length+'</b></div><div>Bakım: <b>'+rows.length+'</b></div><div>Toplam duruş: <b>'+rows.reduce((sum,r)=>sum+Number(r.duration||0),0).toFixed(1)+' saat</b></div><div>Oluşturulma: '+new Date().toLocaleString('tr-TR')+'</div></div><div style="margin:6px 0;font-size:9px"><b>Tatiller:</b> '+tpmYpEsc(tpmYpHolidayYears().map(y=>y+' ('+tpmYpHolidaySource(y)+')').join(' · '))+'</div><table><thead><tr><th>Makine</th><th>Bölüm</th><th>Hat</th><th>Ürün</th>'+months.map(k=>{const h=Object.entries(tpmYpHolidaysForYear(k.slice(0,4))).filter(([d])=>d.startsWith(k));return '<th>'+tpmYpEsc(tpmYpFormatMonth(k))+(h.length?'<br><small>🎌 '+h.length+' tatil</small>':'')+'</th>'}).join('')+'<th>Adet</th></tr></thead><tbody>'+body+'</tbody></table><footer>Ay başlıkları YY.A (26.11, 27.1, 27.2); hücre 3A · 11.11 = 11 Kasım 3 aylık bakım. Üst periyot alt bakım yerine geçer; aynı makine/ay tek duruş. Günlük rutin görevler bu planda değildir. Bir bakım duruşu en fazla 10 saat; 1 mekanik + 1 elektrik ekipte aynı anda tek makine bakımı yapılabilir. Bu taslak üretim duruş onayı yerine geçmez. Türkiye ulusal tatilleri sabit takvimden, dinî bayramlar 2026–2035 yılı bazlı Türkçe takvimden gelir; 2036 sonrası dinî tarihler tahminidir ve resmî kaynaktan teyit edilmelidir. Kaynak: TPM ortak bakım planı (eşitleme tamamlanmış olmalıdır).</footer></body></html>';
+ const text='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>TPM Dinamik Bakım Planı</title><style>@page{size:'+(paper==='A2'?'594mm 420mm':'420mm 297mm')+';margin:9mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#123048}header{background:#12385b;color:#fff;padding:12px 16px;margin-bottom:9px}h1{font-size:19px;margin:4px 0}.summary{display:flex;gap:12px;margin:9px 0}.summary div{flex:1;background:#eef5fd;border:1px solid #c7d9e8;padding:7px;font-size:13px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8px}th,td{border:1px solid #b5cbdc;padding:3px;text-align:center;overflow-wrap:anywhere}th{background:#dae9f9;color:#12385b}th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}th:nth-child(1){width:6%}th:nth-child(2){width:7%}th:nth-child(3){width:8%}th:nth-child(4){width:12%}thead{display:table-header-group}tr{break-inside:avoid}tbody tr:nth-child(odd){background:#f6fafe}.tag{display:inline-block;background:#fde68a;border-radius:3px;padding:2px}.approved{background:#a7f3d0}footer{margin-top:9px;color:#526579}.controls{text-align:center;padding:8px}@media print{.controls{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'+(paper==='A2'?'table{font-size:9px}':'')+'</style></head><body><div class="controls"><button onclick="window.print()">Yazdır / PDF Kaydet</button> · '+paper+' yatay, tüm makine satırları tek yazdırma işinde (gerekirse birkaç sayfa)</div><header>TPM Machine Maintenance V8.1<h1>Dinamik Bakım Planı · '+tpmYpEsc(f.year==='all'?'2026–'+(tpmYpUiTargetYear||tpmYpSettings().targetYear):f.year)+'</h1>Montaj ve baskı · Aylık / 3A / 6A / Yıllık · Üretim duruş taslağı</header><div class="summary"><div>Makine: <b>'+machines.length+'</b></div><div>Bakım: <b>'+rows.length+'</b></div><div>Toplam duruş: <b>'+rows.reduce((sum,r)=>sum+Number(r.duration||0),0).toFixed(1)+' saat</b></div><div>Oluşturulma: '+new Date().toLocaleString('tr-TR')+'</div></div><div style="margin:6px 0;font-size:9px"><b>Tatiller:</b> '+tpmYpEsc(tpmYpHolidayYears().map(y=>y+' ('+tpmYpHolidaySource(y)+')').join(' · '))+'</div><table><thead><tr><th>Makine</th><th>Bölüm</th><th>Hat</th><th>Ürün</th>'+months.map(k=>{const h=Object.entries(tpmYpHolidaysForYear(k.slice(0,4))).filter(([d])=>d.startsWith(k));return '<th>'+tpmYpEsc(tpmYpFormatMonth(k))+(h.length?'<br><small>🎌 '+h.length+' tatil</small>':'')+'</th>'}).join('')+'<th>Adet</th></tr></thead><tbody>'+body+'</tbody></table><footer>Ay başlıkları YY.A (26.11, 27.1, 27.2); hücre 3A · 11.11 = 11 Kasım 3 aylık bakım. Üst periyot alt bakım yerine geçer; aynı makine/ay tek duruş. Günlük rutin görevler bu planda değildir. Bir bakım duruşu en fazla 10 saat; 1 mekanik + 1 elektrik ekipte aynı anda tek makine bakımı yapılabilir. Bu taslak üretim duruş onayı yerine geçmez. Türkiye ulusal tatilleri sabit takvimden, dinî bayramlar 2026–2035 yılı bazlı Türkçe takvimden gelir; 2036 sonrası dinî tarihler tahminidir ve resmî kaynaktan teyit edilmelidir. Kaynak: TPM ortak bakım planı (eşitleme tamamlanmış olmalıdır).</footer></body></html>';
  const w=window.open('','_blank');if(!w){const url=URL.createObjectURL(new Blob([text],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='TPM-'+paper+'-Dinamik-Bakim.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);return alert('Açılır pencere engellendi, yazdırılabilir HTML indirildi.')}w.document.open();w.document.write(text);w.document.close();TPMlang.attach(w.document)
 }
 </script>
