@@ -102,7 +102,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.5.6</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.5.6 R1</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -221,7 +221,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.5.6 · ${demo?'Ön izleme':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.5.6 R1 · ${demo?'Ön izleme':'Salt okunur'}</div>`
  finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
@@ -409,24 +409,45 @@ function ui85(title,body){
 function revoke85(){
  dismiss851();wa851=false;hide();data=[];list=[];scope=[];selected=[];fires=[];series=[];exRows=[];bins84.clear();cfg={};rates84=[];published=known='';personal85=false
  if(read85()===token)clear851()
- token='';ui85('Erişim kapalı','<p>Bu cihaz için Focus HMI’dan yeni davet isteyin.</p>')
+ token='';form85('Bu cihazın erişimi kapalı. Yeni bir davet isteyin.')
 }
-function form85(){
- ui85('Cihazı etkinleştir',`<p>Yöneticinizin gönderdiği davet bağlantısını buraya yapıştırın.</p><input type="text" id="paste85" aria-label="Davet bağlantısı" placeholder="Davet bağlantısı" autocomplete="off"><button class="btn primary" onclick="parse85()">Bu telefonu etkinleştir</button><p id="hint85"></p>`)
+function form85(note=''){
+ invite85=''
+ ui85('Telefonla giriş',`<p id="hint85" role="status"></p><button class="btn primary" onclick="checkDevice856()">Kayıtlı erişimimi kontrol et</button><p>Yeni davetiniz varsa WhatsApp’taki bağlantıya dokunun. Kod yazmanız gerekmez.</p><button class="btn" onclick="copyInvite856()">Kopyaladığım daveti aç</button><p>Eski davet yalnızca bir kez kullanılır. Yeni davet için yöneticinize başvurun.</p>`)
+ $('hint85').textContent=note||'Bu tarayıcıda kayıtlı erişim bulunamadı.'
 }
-function parse85(){
- const t=$('paste85').value.trim().split('#i=').pop()
- if(!/^[a-f0-9]{36}$/.test(t)){$('hint85').textContent='Davet bağlantısını eksiksiz yapıştırın.';return}
- invite85=t;claim85()
+async function checkDevice856(){
+ try{
+  const key=await load851()
+  if(!hex85(key))return form85('Bu tarayıcıda kayıt yok. İlk kullandığınız tarayıcıyı açın veya yeni davet isteyin.')
+  saved85=key;personal85=true;token=key;openPanel()
+ }catch{form85('Kayıt okunamadı. Normal Chrome veya Safari penceresinde tekrar deneyin.')}
+}
+async function copyInvite856(){
+ let text=''
+ try{text=await navigator.clipboard.readText()}
+ catch{return form85('Panoya erişilemedi. WhatsApp’ta yeni davet bağlantısına dokunun.')}
+ const found=text.match(/(?:^|\s)https:\/\/tpmveridepo\.github\.io\/tpm\/atlas\/#i=([a-f0-9]{36})(?=$|[\s.,!])/g)||[]
+ if(found.length!==1)return form85('WhatsApp’taki yeni davet bağlantısını kopyalayıp tekrar deneyin.')
+ invite85=found[0].split('#i=')[1];welcome85()
 }
 const how85=()=>ios85?'Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle” ve “Ekle” seçeneklerine dokunun.':'Chrome’da sağ üstteki ⋮ menüsünden “Ana ekrana ekle” ve ardından “Yükle” veya “Ekle” seçeneğini seçin.'
 function welcome85(){
- ui85('Hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>Önce simgeyi ekleyin. Sonra Boyut Plastik simgesine dokunup davet bağlantısını bir kez yapıştırın.</p><button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Yalnız bu tarayıcıyı etkinleştir':'Bu telefonu etkinleştir'}</button><p>Tek kullanımlık davet · 15 dakika geçerli</p>`)
+ ui85('Hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>Önce simgeyi ekleyin. Sonra Boyut Plastik simgesine dokunup “Kopyaladığım daveti aç” seçeneğine dokunun.</p><button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Yalnız bu tarayıcıyı etkinleştir':'Bu telefonu etkinleştir'}</button><p>Tek kullanımlık davet · 48 saat geçerli</p>`)
 }
 async function claim85(){
  const code=invite85
  if(!/^[a-f0-9]{36}$/.test(code))return form85()
- if(hex85(read85())){ui85('Cihaz zaten etkin','<p>Bu tarayıcıda kayıtlı erişim var. Yeni davet kullanılmadı.</p><button class="btn primary" onclick="location.replace(location.pathname+\'?app=1\')">Raporları aç</button>');return}
+ if(hex85(read85())){
+  ui85('Erişim kontrol ediliyor','<p>Yeni davet henüz kullanılmadı.</p>')
+  try{
+   const old=read85()
+   const res=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas85_view',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json',apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX'},body:JSON.stringify({token:old,known:''})})
+   if(res.ok){token=old;personal85=true;invite85='';return success85()}
+   if(![401,403].includes(res.status))throw Error()
+   await vault851('delete');saved85=''
+  }catch{return ui85('Erişim doğrulanamadı','<p>Davetiniz kullanılmadı. İnternet bağlantınızı kontrol edin.</p><button class="btn primary" onclick="claim85()">Tekrar dene</button>')}
+ }
  ui85('Etkinleştiriliyor','<p>Lütfen bekleyin…</p>')
  let key=''
  try{
@@ -435,7 +456,7 @@ async function claim85(){
  }catch{ui85('Kayıt yapılamadı','<p>Bağlantıyı gizli sekme dışında Chrome veya Safari ile açın.</p>');return}
  try{
   let r=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas85_claim',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json',apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX'},body:JSON.stringify({code,credential:key}),signal:AbortSignal.timeout(15000)})
-  if(!r.ok){if([401,403].includes(r.status)){clear851();ui85('Davet geçersiz','<p>Bağlantı kullanılmış, iptal edilmiş veya süresi dolmuş olabilir. Yeni davet isteyin.</p><button class="btn" onclick="form85()">Yeni davet gir</button>');return}throw Error()}
+  if(!r.ok){if([401,403].includes(r.status)){clear851();ui85('Davet geçersiz','<p>Bağlantı kullanılmış, iptal edilmiş veya süresi dolmuş olabilir. Yeni davet isteyin.</p><button class="btn" onclick="form85()">Giriş seçenekleri</button>');return}throw Error()}
   invite85='';token=key;personal85=true;success85()
  }catch{ui85('Bağlantıyı kontrol edin','<p>Aktivasyon sonucu alınamadı. Önce kayıtlı erişimi kontrol edin.</p><button class="btn" onclick="location.replace(location.pathname+\'?app=1\')">Kontrol et</button>')}
 }
@@ -446,8 +467,8 @@ async function installApp85(){
  let hint=$('steps85')
  if(ios85&&invite85){
   let url=location.origin+location.pathname+'#i='+invite85
-  try{await navigator.clipboard.writeText(url);hint.textContent='Davet kopyalandı. '+how85()+' Boyut Plastik simgesine dokunup bağlantıyı yapıştırın.'}
-  catch{hint.textContent=how85()+' Daveti WhatsApp’tan kopyalayıp Boyut Plastik simgesinden açılan ekrana yapıştırın.'}return
+  try{await navigator.clipboard.writeText(url);hint.textContent='Davet kopyalandı. '+how85()+' Boyut Plastik simgesine dokunup “Kopyaladığım daveti aç” seçeneğini kullanın.'}
+  catch{hint.textContent=how85()+' Daveti WhatsApp’tan kopyalayıp Boyut Plastik simgesinden “Kopyaladığım daveti aç” seçeneğini kullanın.'}return
  }
  if(install85){try{let p=install85;install85=null;await p.prompt();if((await p.userChoice).outcome==='accepted'){hint.textContent='Yükleme onaylandı.';return}}catch{}}
  hint.textContent=how85()
@@ -455,7 +476,7 @@ async function installApp85(){
 function boot85(){
  if(token.startsWith('i=')){
   invite85=token.slice(2);token='';history.replaceState(null,'',location.pathname+'?app=1')
-  if(!/^[0-9a-f]{36}$/.test(invite85))return form85()
+  if(!/^[0-9a-f]{36}$/.test(invite85))return form85('Davet eksik. WhatsApp’taki bağlantıya tekrar dokunun.')
   return welcome85()
  }
  if(!token&&hex85(read85())){personal85=true;token=read85()}
