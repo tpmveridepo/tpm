@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "scope": "./",
+  "start_url": "./?app=1",
+  "name": "ATLAS · Boyut Plastik",
+  "short_name": "ATLAS",
+  "lang": "tr",
+  "display": "standalone",
+  "theme_color": "#091929",
+  "background_color": "#eff4f7",
+  "icons": [
+    {
+      "src": "./atlas192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./atlas512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
