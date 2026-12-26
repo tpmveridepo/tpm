@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091929"><link rel="manifest" href="./atlas.webmanifest"><link rel="apple-touch-icon" href="./atlas192.png"><link rel="icon" href="./atlas192.png"><meta name="apple-mobile-web-app-title" content="ATLAS"><title>Boyut Plastik · Üretim ve Bakım</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091929"><link rel="manifest" href="./atlas.webmanifest"><link rel="apple-touch-icon" href="./atlas192.png"><link rel="icon" href="./atlas192.png"><meta name="apple-mobile-web-app-title" content="Boyut Plastik"><title>Boyut Plastik · Üretim ve Bakım</title>
 <meta name="referrer" content="no-referrer"><style>*{box-sizing:border-box}body{margin:0;color:#10273b;background:#eff4f7;font:15px Atlas,Arial,sans-serif;--teal:#007a70;--navy:#091a2d;--line:#dfe7ed;--muted:#53697e}body.home{background:radial-gradient(ellipse at 85% 24%,#123951,transparent 52%),linear-gradient(125deg,#0a1e33,#071423);color:white}
 button,select,a{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{background:none;border:none;padding:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #faaa4f;outline-offset:3px}svg{display:block}h1,h2,h3,p{margin:0}b,strong,h1,h2,h3,button{font-weight:700}small{font-size:12px}button,a{transition:transform .2s,background .2s}a{text-decoration:none}
 .wrap{max-width:1160px;margin:auto;width:90%}.flex,.line,.brand,.tag,nav,.cta,.clock{display:flex;align-items:center;gap:10px}.line,nav,.cta{justify-content:space-between}.icon{width:20px;height:20px;flex:none}header{background:#091a2d;color:white;border-bottom:1px solid #ffffff20}.home header{background:transparent}nav{height:78px}.brand{letter-spacing:3px;font-size:23px}.brand svg{width:38px;height:34px}.brand span{font-weight:400;font-size:12px;color:#adbfce;letter-spacing:.3px;border-left:1px solid #516174;padding:4px 0 4px 20px;margin-left:9px}.tag{font-size:12px;gap:7px;font-weight:bold;white-space:nowrap}.preview{color:#ffd699;border:1px solid #ffc26a50;border-radius:20px;background:#d7881914;padding:7px 13px}.dot{background:currentColor;width:7px;height:7px;border-radius:50%;display:inline-block}.home main{min-height:calc(100svh - 79px);display:flex;flex-direction:column;justify-content:center}
@@ -37,8 +37,8 @@ dialog p{margin:14px 0}.record{overflow-wrap:anywhere}dialog code{user-select:al
 <dialog id=box><div class="row head"><h2 id=heading>Mesaj ön izlemesi</h2><button onclick="closeBox()" aria-label="Kapat">✕</button></div>
 <div class=pad><div class=row><b id=line></b><b class=kg id=sum></b></div>
 <div id=text class=chat></div><textarea hidden id=edit aria-label="Mesajı düzenle"></textarea>
-<div id=buttons class=row><button id=change>Düzenle</button><button class=purple id=ai>✦ Atlas.AI önerisi</button></div>
-<div id=extra hidden class=purple><b>Atlas.AI · Kayıtlara göre öneri</b><p id=suggest></p><button id=add>+ Mesaja ekle</button></div></div>
+<div id=buttons class=row><button id=change>Düzenle</button><button class=purple id=ai>✦ Akıllı öneri</button></div>
+<div id=extra hidden class=purple><b>Kayıtlara göre öneri</b><p id=suggest></p><button id=add>+ Mesaja ekle</button></div></div>
 <div class=foot><button id=copy851 style="margin-bottom:5px">Mesajı kopyala</button><button class=green id=send>WhatsApp’ta aç ↗</button><small>Göndermeden önce WhatsApp’ta alıcıyı seçin.</small></div></dialog>
 <style>
 #modal:has(#stream),#box{width:min(480px,96vw);max-width:96vw;padding:0;max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
@@ -102,7 +102,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>ATLAS 8.5.1 WEB</b> · Tasarım <strong>AYAN</strong></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.5.2</b></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -118,7 +118,7 @@ const demo=false
 const iso=d=>new Date(base+d*86400000).toISOString().slice(0,10),dateNum=v=>dayOf(v+'T07:00:00'),total=r=>r.reduce((s,o)=>s+o.g,0),good=r=>r.filter(x=>!x.p),scrap=r=>r.filter(x=>x.p),stats=r=>[total(good(r)),total(scrap(r)),good(r).reduce((s,o)=>s+o.count,0),scrap(r).reduce((s,o)=>s+o.count,0)],opt=(a,k)=>a.map((v,i)=>`<option value="${i}" ${k===i?'selected':''}>${v}</option>`).join(''),fmt=t=>t.slice(8,10)+'.'+t.slice(5,7)+' '+t.slice(11),Q=x=>x==null?'—':qty(x)
 let day=-1,shift=0,machine=-1,report=false,percent=false,scope=[],fires=[],series=[],sortBy=0
 const $=s=>document.getElementById(s)
-document.body.className='';app.className='wrap dash';goback.textContent='ATLAS 8.5.1';document.body.insertAdjacentHTML('beforeend','<dialog id="modal"></dialog><div id="tip" class="tip" hidden></div>')
+document.body.className='';app.className='wrap dash';goback.textContent='Boyut Plastik';document.body.insertAdjacentHTML('beforeend','<dialog id="modal"></dialog><div id="tip" class="tip" hidden></div>')
 const modal=$('modal'),tip=$('tip'),states=['Üretim planlı','Sipariş yok','Planlı bakım','Planlı kapalı','Arıza • hedef korunur'],active=s=>s===0||s===4
 function resetView(){ext=false;day=demo?end-1:end;shift=0;machine=-1;report=false;draw();scrollTo(0,0)}
 function setDay(d){if(d>=first&&d<=end)day=d;draw()}
@@ -221,7 +221,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> ATLAS 8.5.1 WEB · Hakan AYAN · ${demo?'Ön izleme':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.5.2 · ${demo?'Ön izleme':'Salt okunur'}</div>`
  finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
@@ -273,7 +273,7 @@ function preview(i,j){
  else if(!active3[i]&&day<end||day===end&&lastHour%24>=12&&hour(a[0][1])%24<12) $('text').textContent=$('text').textContent.replace('Merhaba,','Merhaba, geçmiş vardiya kayıtlarını inceliyoruz.')
  let pair=a.find((r,k)=>k&&Date.parse(a[k-1][1].replace(' ','T')+'Z')-Date.parse(r[1].replace(' ','T')+'Z')<=3600000);
  $('suggest').textContent=pair?'Bir saat içinde tartılan '+a[a.indexOf(pair)-1][3]+' ve '+pair[3]+' kodlu paketler aynı iş emrine mi ait?':many?'En yüksek fire miktarı '+weight3([a.reduce((x,y)=>x[2]>y[2]?x:y)])+'. Bu paketin üretimi sırasında ürün veya kalıp değişimi oldu mu?':'Bu paket tek bir üretimden mi geldi, yoksa farklı üretimlerin fireleri birlikte mi tartıldı?';
- $('copy851').textContent='Mesajı kopyala';$('text').scrollTop=0;final=false;$('heading').textContent='Mesaj ön izlemesi';$('edit').hidden=true;$('text').hidden=false;$('extra').hidden=true;$('buttons').hidden=false;$('buttons').style.display='flex';$('change').textContent='Düzenle';$('ai').disabled=false;$('ai').textContent='✦ Atlas.AI önerisi';$('send').textContent='WhatsApp’ta aç ↗';$('box').showModal();$('box').scrollTop=0
+ $('copy851').textContent='Mesajı kopyala';$('text').scrollTop=0;final=false;$('heading').textContent='Mesaj ön izlemesi';$('edit').hidden=true;$('text').hidden=false;$('extra').hidden=true;$('buttons').hidden=false;$('buttons').style.display='flex';$('change').textContent='Düzenle';$('ai').disabled=false;$('ai').textContent='✦ Akıllı öneri';$('send').textContent='WhatsApp’ta aç ↗';$('box').showModal();$('box').scrollTop=0
 }
 function fresh851(){return !offline&&age+(Date.now()-received)/1000<=90}
 function closeBox(){$('box').close()}
@@ -386,9 +386,9 @@ async function init851(){
  boot85()
 }
 function ui85(title,body){
- document.body.className='';goback.textContent='ATLAS 8.5.1';statusEl.textContent='Kişisel erişim'
+ document.body.className='';goback.textContent='Boyut Plastik';statusEl.textContent='Kişisel erişim'
  app.className='wrap dash';view='setup'
- app.innerHTML=`<section class="panel setup85"><img src="./atlas192.png" alt="ATLAS" width="80" height="80"><h1>${title}</h1>${body}</section>`
+ app.innerHTML=`<section class="panel setup85"><img src="./atlas192.png" alt="Boyut Plastik" width="80" height="80"><h1>${title}</h1>${body}</section>`
 }
 function revoke85(){
  dismiss851();wa851=false;hide();data=[];list=[];scope=[];selected=[];fires=[];series=[];exRows=[];bins84.clear();cfg={};rates84=[];published=known='';personal85=false
@@ -405,7 +405,7 @@ function parse85(){
 }
 const how85=()=>ios85?'Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle” ve “Ekle” seçeneklerine dokunun.':'Chrome’da sağ üstteki ⋮ menüsünden “Ana ekrana ekle” ve ardından “Yükle” veya “Ekle” seçeneğini seçin.'
 function welcome85(){
- ui85('ATLAS’a hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>Önce simgeyi ekleyin. Sonra ATLAS’ı açıp davet bağlantısını bir kez yapıştırın.</p><button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Yalnız bu tarayıcıyı etkinleştir':'Bu telefonu etkinleştir'}</button><p>Tek kullanımlık davet · 15 dakika geçerli</p>`)
+ ui85('Hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>Önce simgeyi ekleyin. Sonra Boyut Plastik simgesine dokunup davet bağlantısını bir kez yapıştırın.</p><button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Yalnız bu tarayıcıyı etkinleştir':'Bu telefonu etkinleştir'}</button><p>Tek kullanımlık davet · 15 dakika geçerli</p>`)
 }
 async function claim85(){
  const code=invite85
@@ -424,14 +424,14 @@ async function claim85(){
  }catch{ui85('Bağlantıyı kontrol edin','<p>Aktivasyon sonucu alınamadı. Önce kayıtlı erişimi kontrol edin.</p><button class="btn" onclick="location.replace(location.pathname+\'?app=1\')">Kontrol et</button>')}
 }
 function success85(){hide();
- ui85('Cihaz etkin',`<p>ATLAS · Boyut Plastik</p>${stand85?'':'<button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>'}<p>Telefonunuzun ana ekranında <b>ATLAS</b> simgesini bulun. Bundan sonra raporları açmak için bu simgeye dokunun.</p><button class="btn" onclick="openPanel()">Raporları aç</button>`)
+ ui85('Cihaz etkin',`<p>Boyut Plastik</p>${stand85?'':'<button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>'}<p>Telefonunuzun ana ekranında <b>Boyut Plastik</b> simgesini bulun. Bundan sonra raporları açmak için bu simgeye dokunun.</p><button class="btn" onclick="openPanel()">Raporları aç</button>`)
 }
 async function installApp85(){
  let hint=$('steps85')
  if(ios85&&invite85){
   let url=location.origin+location.pathname+'#i='+invite85
-  try{await navigator.clipboard.writeText(url);hint.textContent='Davet kopyalandı. '+how85()+' ATLAS simgesine dokunup bağlantıyı yapıştırın.'}
-  catch{hint.textContent=how85()+' Daveti WhatsApp’tan kopyalayıp ATLAS simgesinden açılan ekrana yapıştırın.'}return
+  try{await navigator.clipboard.writeText(url);hint.textContent='Davet kopyalandı. '+how85()+' Boyut Plastik simgesine dokunup bağlantıyı yapıştırın.'}
+  catch{hint.textContent=how85()+' Daveti WhatsApp’tan kopyalayıp Boyut Plastik simgesinden açılan ekrana yapıştırın.'}return
  }
  if(install85){try{let p=install85;install85=null;await p.prompt();if((await p.userChoice).outcome==='accepted'){hint.textContent='Yükleme onaylandı.';return}}catch{}}
  hint.textContent=how85()
