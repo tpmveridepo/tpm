@@ -56,13 +56,13 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>ATLAS 8.1 WEB · Rev.04</b> · Tasarım <strong>Hakan AYAN</strong></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>ATLAS 8.2 WEB · Rev.06</b> · Tasarım <strong>AYAN</strong></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function sum(rows){return rows.reduce((z,r)=>z.map((v,j)=>v+r[j+2]),[0,0,0,0,0])}
 function pair4(i,popup=true){
 lastPair=i
-const [x,y]=pairValues[i]||[0,0],change=y&&x?(x>y?'+':'')+pctOf(x-y,y):'—',title=hh(i+offset)+'.00–'+hh(i+1+offset)+'.00'
-const fields=[['Seçili gün',x?qty(x):'Kayıt yok'],['Önceki gün',y?qty(y):'Kayıt yok'],['Fark',x&&y?(x>y?'+':'')+qty(x-y):'—'],['Değişim',change]]
+const [x,y]=pairValues[i]||[null,null],change=y&&x!==null?(x>y?'+':'')+pctOf(x-y,y):'—',title=hh(i+offset)+'.00–'+hh(i+1+offset)+'.00'
+const fields=[['Seçili gün',x!==null?qty(x):'Kayıt yok'],['Önceki gün',y!==null?qty(y):'Kayıt yok'],['Fark',x!==null&&y!==null?(x>y?'+':'')+qty(x-y):'—'],['Değişim',change]]
 const el=document.getElementById('pairtext'),pop=document.getElementById('pairpop')
 el.innerHTML='<b>'+title+'</b> '+fields.map(([s,v])=>'<span>'+s+' <b>'+v+'</b></span>').join(' ')
 pop.innerHTML='<b>'+title+'</b>'+fields.map(([s,v])=>'<div>'+s+'<strong>'+v+'</strong></div>').join('')
@@ -88,10 +88,10 @@ let token=location.hash.slice(1),view='panel',rows=[],known='',published='',last
 const base=Date.UTC(2020,0,1,7),hour=t=>Math.floor((Date.parse(t+'Z')-base)/3600000),dayOf=t=>Math.floor(hour(t)/24),label=d=>new Date(base+d*86400000).toLocaleDateString('tr-TR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}),pad=i=>String(i).padStart(2,'0')
 function msg(t,desc){document.body.className='';goback.innerHTML='Ana sayfa';app.className='wrap dash';app.innerHTML='<section class="panel"><h2>'+t+'</h2><p>'+desc+'</p><button class="btn" onclick="sync()">Yenile</button></section>'}
 function openPanel(){view='panel';if(published)draw();else{msg('Tartım yayını bekleniyor','Bağlantı kontrol ediliyor.');sync()}}
-function state(){let a=age+(Date.now()-received)/1000,stale=offline||a>90||a< -60;statusEl.textContent=offline?'Bağlantı yok':!published?'Yayın bekleniyor':stale?'Eski yayın':'Güncel';statusEl.style.background=stale||!published?'#593716':'#075951';statusEl.style.color='white';let el=document.getElementById('last');if(el)el.textContent=(stale?'Son bilinen kayıt · ':'')+'Yayın '+published.replace('T',' ')+' · Log '+lastlog.replace('T',' ')}
+function state(){let a=age+(Date.now()-received)/1000,stale=offline||a>90||a<0;statusEl.textContent=offline?'Bağlantı yok':!published?'Yayın bekleniyor':stale?'Yayın gecikiyor':'Canlı';statusEl.style.background=stale||!published?'#593716':'#075951';statusEl.style.color='white';let el=document.getElementById('last');if(el)el.textContent=(stale?'Son bilinen kayıt · ':'')+'Yayın '+published.replace('T',' ')+' · Son log '+lastlog.replace('T',' ')}
 async function sync(){
 if(busy)return
-if(!/^[a-f0-9]{64}$/.test(token)){statusEl.textContent='Özel erişim';if(view==='panel')msg('İzleme bağlantısı gerekli','Size verilen kişisel bağlantıyı tam olarak açın.');return}
+if(!/^[a-f0-9]{64}$/.test(token)){statusEl.textContent='Özel erişim';if(view==='panel')msg('İzleme bağlantısı gerekli','Boyut Plastik ortak izleme bağlantısını eksiksiz açın.');return}
 busy=true;let c=new AbortController(),timer=setTimeout(()=>c.abort(),15000)
 try{
 let r=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas81_view',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal:c.signal,headers:{apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX','Content-Type':'application/json'},body:JSON.stringify({token,known})})
@@ -101,8 +101,8 @@ let x=await r.json();offline=false
 if(x.waiting){known=published='';rows=[];if(view==='panel')msg('İlk tartım yayını bekleniyor','Sunucuya bağlanıldı. Fabrikadan henüz veri gelmedi.');state();return}
 if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(x.published)||!Number.isFinite(x.age))throw Error('time')
 let changed=known!==x.fingerprint||hour(x.published)!==hour(published)
-if(changed&&x.items)rows=x.items
-known=x.fingerprint;published=x.published;lastlog=x.lastlog;age=x.age;received=Date.now()
+if(known!==x.fingerprint&&!Array.isArray(x.items))throw Error('data');if(changed&&x.items)rows=x.items
+known=x.fingerprint;published=x.published;lastlog=x.lastlog;age=Number.isFinite(x.delivery_age)?Math.max(0,x.delivery_age):Math.max(0,x.age);received=Date.now()
 if(view==='panel'&&changed)draw();state()
 }catch(e){offline=true;if(!published&&view==='panel')msg('Bağlantı kurulamadı','İnternet ve servis erişimini kontrol edin. Otomatik tekrar denenecek.');state()}
 finally{busy=false;clearTimeout(timer)}
@@ -116,7 +116,7 @@ if(d<first||d>today)d=today
 let lo=shift===2?12:0,hi=shift===1?12:24,now=hour(published)-24*d,cutoff=Math.min(hi,now),idx=Array.from({length:hi-lo},(_,i)=>i+lo)
 offset=lo;let cur=rows.filter(r=>r[1]>=d*24+lo&&r[1]<d*24+hi),mine=cur.filter(r=>machine<0||r[0]===machine),prior=rows.filter(r=>(machine<0||r[0]===machine)&&r[1]>=(d-1)*24+lo&&r[1]<(d-1)*24+cutoff),v=sum(mine),has=v[2]+v[3],p=sum(prior),closed=sum(mine.filter(r=>r[1]<d*24+cutoff)),delta=closed[0]-p[0],ok=d>first&&cutoff>lo&&p[0]>0&&closed[0]>0
 const list=names.map((n,i)=>{let z=sum(cur.filter(r=>r[0]===i)),k=z[2]+z[3];return [n,k?z[0]:null,k?z[1]:null,k?z[1]/(z[0]+z[1]):null,k||null,i]}).sort((a,b)=>a[sort]===b[sort]?a[5]-b[5]:a[sort]===null?1:b[sort]===null?-1:dir*(a[sort]>b[sort]?1:-1))
-let ticks=idx.map(i=>[sum(mine.filter(r=>r[1]===24*d+i))[0],sum(prior.filter(r=>r[1]===24*(d-1)+i))[0]]),peak=Math.max(1,...ticks.flat()),headers=['Hat','Bobin kg','Fire kg','Fire payı','Paket']
+const units=z=>z[2]+z[3]?z[0]:null;let ticks=idx.map(i=>[units(sum(mine.filter(r=>r[1]===24*d+i))),units(sum(rows.filter(r=>(machine<0||r[0]===machine)&&r[1]===24*(d-1)+i)))]),peak=Math.max(1,...ticks.flat()),headers=['Hat','Bobin kg','Fire kg','Fire payı','Paket']
 let items=idx.map(i=>sum(mine.filter(r=>r[1]===24*d+i))),max=Math.max(1,...items.map(z=>z[0]+z[1]))
 app.innerHTML=`<div class="line title"><div><h1>${names[machine]||'Yönetim özeti'}</h1><p>${label(d)} · Türkiye saati · ${['07.00 – ertesi 07.00','07.00 – 19.00','19.00 – ertesi 07.00'][shift]}</p></div>
 <div class="flex filters"><select aria-label="Makine" onchange="machine=+this.value;draw()">${['Tüm makineler',...names].map((n,i)=>'<option value="'+(i-1)+'" '+(machine===i-1?'selected':'')+'>'+n+'</option>').join('')}</select>
@@ -128,11 +128,11 @@ app.innerHTML=`<div class="line title"><div><h1>${names[machine]||'Yönetim öze
 <div class="kpis">${card('Sağlam bobin',has?qty(v[0]):'—',v[2]+' adet')+card('Tartılan fire',has?qty(v[1]):'—',v[3]+' adet','#a2510b')+card('Fire payı',ratio(v),'Toplam tartım içinde','#365993')+card('Önceki güne göre',ok?(delta>0?'+':'')+pctOf(delta,p[0]):'—',ok?qty(delta)+' · Tam saatler':'Karşılaştırma yok',delta<0?'#ab5213':'#007569')}</div>
 <section class="panel"><div class="line"><h2>${report?'Saatlik tartımlar':'Sağlam bobin · kg'}</h2><div class="flex legend"><span><b style="color:#00887d">●</b>${report?'Bobin':'Seçili gün'}</span><span>${report?'<b style="color:#d98723">●</b>Fire':'<b style="color:#92aec8">●</b>Önceki gün'}</span>${report?'<button class="btn" onclick="pct=!pct;draw()">'+(pct?'kg göster':'% göster')+'</button>':''}</div></div>
 ${report?`<div class="pairbox"><div class="chart full">${items.map((z,i)=>{let m=pct?z[0]+z[1]||1:max;return '<button class="col" onmouseenter="pick('+i+')" onfocus="pick('+i+')" onclick="pick('+i+')"><i style="height:'+z[1]/m*93+'%"></i><i style="height:'+z[0]/m*93+'%"></i><span>'+hh(idx[i])+'</span></button>'}).join('')}</div><div class="read" id="read"></div></div>`:pairChart(ticks,peak)}
-<p class="muted">${report?'Fire payı = fire / toplam tartım.':'Karşılaştırma aynı aralıktaki tamamlanan saatleri kapsar. Eksik kayıtlar sonucu etkileyebilir.'}</p></section>
+<p class="muted">${report?'Vardiya tartım saatine göre belirlenir. Fire payı = fire / toplam tartım.':'Özet farkı tamamlanan saatleri kapsar. Grafik iki günün saatlik tartımlarını gösterir. Eksik kayıtlar sonucu etkileyebilir.'}</p></section>
 <section class="panel"><div class="line"><h2>Hat karşılaştırması</h2><button class="btn" onclick="machine=-1;draw()">Tüm makineler</button></div>
 <div class="mobSort">Sırala<select onchange="selectSort(+this.value)">${headers.map((n,i)=>'<option value="'+i+'" '+(sort===i?'selected':'')+'>'+n+'</option>').join('')}</select><button class="btn" onclick="selectSort(sort)">${dir>0?'↑':'↓'}</button></div>
 <div class="sheet"><table class="table"><thead><tr>${headers.map((n,i)=>'<th><button onclick="selectSort('+i+')">'+n+(sort===i?(dir>0?' ↑':' ↓'):'')+'</button></th>').join('')}</tr></thead><tbody>${list.map(([n,x,y,q,k,i])=>`<tr><td><button onclick="jump(${i})">${n}</button></td><td>${k?kg(x):'—'}</td><td>${k?kg(y):'—'}</td><td>${k?'%'+num(q*100):'—'}</td><td>${k||'—'}</td></tr>`).join('')}</tbody></table></div></section>
-<div class="line sub"><button onclick="home()">Ana sayfa</button> ATLAS 8.1 WEB · Rev.04 · Hakan AYAN</div>`
+<div class="line sub"><button onclick="home()">Ana sayfa</button> ATLAS 8.2 WEB · Rev.06 · AYAN</div>`
 finish4();state()
 window.pick=i=>{let z=items[i];document.getElementById('read').textContent=hh(idx[i])+'.00 · '+(z[2]+z[3]?'Bobin '+qty(z[0])+' · Fire '+qty(z[1])+' · Fire payı '+ratio(z):'Kayıt yok')}
 let j=Math.max(0,Math.min(hi-lo-1,cutoff-lo-1));if(report)window.pick(j);else pair4(j,false)
