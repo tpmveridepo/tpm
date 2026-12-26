@@ -66,7 +66,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>ATLAS 8.3 WEB</b> · Tasarım <strong>AYAN</strong></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>ATLAS 8.3.1 WEB</b> · Tasarım <strong>AYAN</strong></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -82,7 +82,7 @@ const demo=false
 const iso=d=>new Date(base+d*86400000).toISOString().slice(0,10),dateNum=v=>dayOf(v+'T07:00:00'),total=r=>r.reduce((s,o)=>s+o.g,0),good=r=>r.filter(x=>!x.p),scrap=r=>r.filter(x=>x.p),stats=r=>[total(good(r)),total(scrap(r)),good(r).reduce((s,o)=>s+o.count,0),scrap(r).reduce((s,o)=>s+o.count,0)],opt=(a,k)=>a.map((v,i)=>`<option value="${i}" ${k===i?'selected':''}>${v}</option>`).join(''),fmt=t=>t.slice(8,10)+'.'+t.slice(5,7)+' '+t.slice(11),Q=x=>x==null?'—':qty(x)
 let day=-1,shift=0,machine=-1,report=false,percent=false,scope=[],fires=[],series=[],sortBy=0
 const $=s=>document.getElementById(s)
-document.body.className='';app.className='wrap dash';goback.textContent='ATLAS 8.3';document.body.insertAdjacentHTML('beforeend','<dialog id="modal"></dialog><div id="tip" class="tip" hidden></div>')
+document.body.className='';app.className='wrap dash';goback.textContent='ATLAS 8.3.1';document.body.insertAdjacentHTML('beforeend','<dialog id="modal"></dialog><div id="tip" class="tip" hidden></div>')
 const modal=$('modal'),tip=$('tip'),states=['Üretim planlı','Sipariş yok','Planlı bakım','Planlı kapalı','Arıza • hedef korunur'],active=s=>s===0||s===4
 function resetView(){day=demo?end-1:end;shift=0;machine=-1;report=false;draw();scrollTo(0,0)}
 function setDay(d){if(d>=first&&d<=end)day=d;draw()}
@@ -134,17 +134,22 @@ const dateText=o=>new Date(o.t.slice(0,10)+'T12:00:00Z').toLocaleDateString('tr-
 function draft(i){
  let o=selected[i]
  modal.innerHTML=head('Fire açıklaması iste')+`<p>${names[o.m]} · ${qty(o.g)} · Paket ${o.p}</p><label for="draft">WhatsApp mesajı · Düzenleyebilirsiniz</label><textarea id="draft" maxlength="1250"></textarea><div class="line"><button class="btn" onclick="details(lastMachine)">← Kayıtlar</button><button class="btn" onclick="copyText()">Kopyala</button><button class="wa" onclick="sendDraft()">WhatsApp’ı aç ↗</button></div><p id="help">Alıcıyı WhatsApp’ta seçip mesajı kontrol edin. Yanıtları Focus HMI’da ilgili pakete kaydedebilirsiniz.</p>`
- $('draft').value=`${demo?'[ÖN İZLEME] ':''}Boyut Plastik · Fire incelemesi
-${names[o.m]} · ${qty(o.g)}
-Tartım · ${dateText(o)} · V${o.i<12?1:2}
-Üretim günü · ${label(o.d)}
-Paket kodu · ${o.p}
-Hareket no · ${o.h}
-Fire nedeni · ${o.reason}
-Sorumlu vardiya · ${o.team}
-Açıklama · ${o.note||'Henüz girilmedi'}
+ let fields=[o.reason!=='İnceleniyor'?'Fire nedeni · '+o.reason:'',o.team!=='Belirtilmedi'?'Sorumlu vardiya · '+o.team:'',o.note?'Vardiya açıklaması · '+o.note:''].filter(Boolean)
+ $('draft').value=`*Boyut Plastik | Fire incelemesi*
+*${names[o.m]} · ${qty(o.g)}*
+📦 Paket · ${o.p}
+🔢 Hareket no · ${o.h}
+🕒 Tartım · ${dateText(o)} · V${o.i<12?1:2}
+📅 Üretim günü · ${label(o.d)}
+${fields.length?'\n'+fields.join('\n')+'\n':''}
+Merhaba, bu pakete ait fireyi inceleyip aşağıdaki bilgileri paylaşır mısınız?
 
-Merhaba, bu paket için ürün kodunu, fire nedenini, üretimi yapan vardiyayı ve tekrarını önlemek için alınan önlemi paylaşır mısınız? Geç tartım varsa lütfen belirtin. Teşekkürler.`
+• Ürün kodu
+• ${o.reason==='İnceleniyor'?'Fire nedeni':'Belirlenen nedenin teyidi'}
+• ${o.team==='Belirtilmedi'?'Üretimi yapan vardiya':'Üretim vardiyasının teyidi'} ve varsa geç tartım bilgisi
+• Tekrarını önlemek için alınan önlem
+
+Teşekkürler.`
  modal.scrollTop=0
 }
 function sendDraft(){let t=$('draft').value.trim();if(t)window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener,noreferrer')}
@@ -184,7 +189,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> ATLAS 8.3 WEB · Hakan AYAN · ${demo?'Ön izleme':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> ATLAS 8.3.1 WEB · Hakan AYAN · ${demo?'Ön izleme':'Salt okunur'}</div>`
  finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
