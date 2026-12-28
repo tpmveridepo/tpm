@@ -118,7 +118,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.0</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.1</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -220,7 +220,7 @@ function board87(){
  }
  let unassigned=total(fires.filter(o=>(machine<0||o.m===machine)&&!cats87[o.cat]));let pending=total(fires.filter(o=>(machine<0||o.m===machine)&&o.cat===9))
  let info=pending?'<div class="await">Neden bekleyen '+qty(pending)+' sarı toplama dahil edilmedi. Fark hesaplandığında bu miktar tanımsız farkın içinde kalır.</div>':''
- return '<section class="panel board87"><div class="line"><h2>Vardiya dengesi · kg</h2>'+(machine<0?'Tüm makineler':'<span>'+names[machine]+' · <b id="speed84">—</b> kg/h</span>')+'</div>' +explain87()+info+table(day)+(day>first?table(day-1):'')+'<p class="fine">V1 07.00–19.00 · V2 19.00–07.00 · Yüzde, hammadde girişine göre hesaplanır. Tanımsız fark = giriş − sağlam bobin − dokuz nedene bağlanan fire. Nedeni bekleyen tartımlar bu farkın içindedir. Negatif sonuçta tartım saatini kontrol edin.</p><p class="fine">'+(machine<0?'Toplu fark için 17 hattın ölçümü gerekir. Hat bazında görmek için makine seçin.':'* Kısmi ölçüm · ≈ Tahmin · Eksik dönemde fark hesaplanmaz. Devam eden saat için TV_BOX’ta ilgili hat açık olmalıdır.')+'</p></section>'
+ return '<section class="panel board87"><div class="line"><h2>Vardiya dengesi · kg</h2>'+(machine<0?'Tüm makineler':'<span>'+names[machine]+' · <b id="speed84">—</b> kg/h</span>')+'</div>' +explain87()+info+table(day)+(day>first?table(day-1):'')+'<p class="fine">V1 07.00–19.00 · V2 19.00–07.00 · Yüzde, hammadde girişine göre hesaplanır. Tanımsız fark = giriş − sağlam bobin − dokuz nedene bağlanan fire. Nedeni bekleyen tartımlar bu farkın içindedir. Negatif sonuçta tartım saatini kontrol edin.</p><p class="fine">'+(machine<0?'Toplu fark için 17 hattın ölçümü gerekir. Hat bazında görmek için makine seçin.':'* Kısmi ölçüm · ≈ Tahmin · Eksik dönemde fark hesaplanmaz. Güncel vardiya, ölçümü açık hatlarda otomatik güncellenir.')+'</p></section>'
 }
 function explain87(){
  let a=line87(day,shift===0?2:shift-1)
@@ -236,7 +236,7 @@ async function rpc88(op,arg){
   return '1:'+iso(end+1)+':'+(demoGoals88[k]||'0:manual:empty')
  }
  if(!personal85||!token)throw Error()
- let r=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas88_goal',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX','Content-Type':'application/json'},body:JSON.stringify({secret:token,op,arg})})
+ let r=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas88_goal',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX','Content-Type':'application/json'},signal:timeout87(),body:JSON.stringify({secret:token,op,arg})})
  if(!r.ok)throw Error()
  return await r.json()
 }
@@ -296,7 +296,7 @@ function draw(){
 `
  app.innerHTML=top84+`
  <div class="offstrip"><div><b>● Hammadde ve tartım</b>　·　PLC ve TARTI_PC<small id="last">${demo?'Örnek plan ve açıklama · 8–26 Aralık 2026':''}</small></div><button class="btn primary" onclick="details(machine)">${wa851?'Fire kayıtları · WhatsApp ↗':'Fire kayıtları ↗'}</button>${demo?'':'<button class="btn" onclick="sync()">Yenile</button>'}${personal85&&!stand85?'<button class="btn" onclick="success85()">Ana ekrana ekle</button>':''}</div>
- ${personal85?'<div style="margin:10px 0"><button class="btn" onclick="goal88(machine<0?4:machine)">Hedef yönetimi · ATLAS.AI</button></div>':''}
+ ${personal85&&allowed881?'<div style="margin:10px 0"><button class="btn" onclick="goal88(machine<0?4:machine)">Hedef yönetimi · ATLAS.AI</button></div>':''}
  ${board87()}
  <div class="summary">${machine<0?'Tartım bulunan hat '+all.filter(o=>o.r.length).length+' / 17':names[machine]+' · '+(getPlan(day,machine).state.map((s,i)=>'V'+(i+1)+' '+states[s]).join(' · '))}　·　Tartım saati esas alınır　·　Sadece kayıtlı paketler</div>
  ${message?`<div class="warn">${message}</div>`:''}
@@ -310,7 +310,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.0 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.1 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
  document.querySelectorAll(".scroll87").forEach((el,i)=>el.scrollLeft=scroll87[i]||0);finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
@@ -418,6 +418,20 @@ viewer856()
 function msg(t,desc){document.body.className='';goback.innerHTML='Ana sayfa';app.className='wrap dash';app.innerHTML='<section class="panel"><h2>'+t+'</h2><p>'+desc+'</p><button class="btn" onclick="sync()">Yenile</button></section>'}
 function openPanel(){document.body.className='';app.className='wrap dash';goback.textContent='Ana sayfa';view='panel';if(!token)return form85();if(published)draw();else{msg('Tartım yayını bekleniyor','Bağlantı kontrol ediliyor.');sync()}}
 function state(){let a=age+(Date.now()-received)/1000,stale=offline||a>90||a<0;let el84=$('speed84');if(el84){let r=machine<0?(rates84.find(v=>v[2])||rates84[0]):rates84.find(v=>v[0]===machine);el84.textContent=!stale&&day===end&&Number.isFinite(r?.[1])?num(r[1]/100):'—'}statusEl.textContent=offline?'Bağlantı yok':!published?'Yayın bekleniyor':stale?'Yayın gecikiyor':'Canlı';statusEl.style.background=stale||!published?'#593716':'#075951';statusEl.style.color='white';let el=document.getElementById('last');if(el)el.textContent=(stale?'Son bilinen kayıt · ':'')+'Yayın '+published.replace('T',' ')+' · Son log '+lastlog.replace('T',' ')}
+let allowed881=false,until881=0
+async function rights881(){
+ if(!personal85||!token||view!=='panel'||Date.now()<until881)return
+ until881=Date.now()+45000
+ const key=token
+ let ok=false
+ try{ok=/^[01]:/.test(await rpc88('get','4'))}catch{}
+ if(key!==token||view!=='panel')return
+ if(allowed881!==ok){
+  allowed881=ok
+  if(!ok&&$('mode88'))modal.close()
+  if(published)draw()
+ }
+}
 async function sync(){
 if(busy)return
 if(!/^[a-f0-9]{64}$/.test(token)){statusEl.textContent='Özel erişim';if(view==='panel')msg('İzleme bağlantısı gerekli','Boyut Plastik ortak izleme bağlantısını eksiksiz açın.');return}
@@ -435,7 +449,7 @@ known=x.fingerprint;published=x.published;lastlog=x.lastlog;age=Number.isFinite(
 if(view==='panel'&&(changed||rightsChanged)){
  draw()
  if(modal.open&&$('query')&&!$('box').open&&!$('query').value&&!modal.querySelector('details[open],button[aria-expanded=true]'))render3(opened851)
-}if(view!=='setup')state()
+}if(view!=='setup')state();rights881()
 }catch(e){offline=true;if(!published&&view==='panel')msg('Bağlantı kurulamadı','İnternet ve servis erişimini kontrol edin. Otomatik tekrar denenecek.');state()}
 finally{busy=false;clearTimeout(timer)}
 }
@@ -499,7 +513,7 @@ function ui85(title,body){
  app.className='wrap dash';view='setup'
  app.innerHTML=`<section class="panel setup85"><img src="./boyut-plastik-192.png" alt="Boyut Plastik" width="80" height="80"><h1>${title}</h1>${body}</section>`
 }
-function revoke85(){
+function revoke85(){allowed881=false;until881=0;
  dismiss851();wa851=false;hide();data=[];list=[];scope=[];selected=[];fires=[];series=[];exRows=[];bins84.clear();cfg={};rates84=[];published=known='';personal85=false
  if(read85()===token)clear851()
  token='';form85('Bu cihazın erişimi kapalı. Yeni bir davet isteyin.')
