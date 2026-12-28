@@ -118,7 +118,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.2</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.3</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -262,21 +262,37 @@ async function goal88(m){
  if(!node.isConnected)return
  let [rec,a,b,q]=suggest88(m),old=getPlan(dateNum(d),m).goal
  if(!/^\d{4}-\d\d-\d\d$/.test(d))throw Error()
- modal.innerHTML=head('Hedef yönetimi')+`<select id="line88" style="width:100%" onchange="goal88(+this.value)">${opt(names,m)}</select><p>${d.split('-').reverse().join('.')} · 07.00 – ertesi 07.00</p>
- <div class="summary87"><b>ATLAS.AI · ${rec?rec+' kg':'Yetersiz geçmiş'}</b><br>Son 14 gün · V1 ${a} vardiya · V2 ${b} vardiya<br>${rec?'V1 referansı '+num(q[0])+' kg · V2 referansı '+num(q[1])+' kg':'Her vardiyadan en az 5 uygun örnek gerekir.'}</div>
- <p>Planlanan günlük hedef · ${old||'—'} kg</p><label>Hedef modu<select id="mode88" style="width:100%"><option value="manual">Manuel</option><option value="suggest" ${rec?'':'disabled'}>AI önerisini kullan</option>${ai==='1'?'<option value="auto">AI otomatik · her gün</option>':''}</select></label>
- <label>Günlük sağlam bobin (kg)<input style="width:100%;font-size:18px;padding:12px" id="goalval88" type="number" min="1" max="1000000" step="1" value="${+g||old||rec||''}"></label>
- <p class="fine">Manuel seçim otomasyonu kapatır. Otomatik mod sonraki günleri TV_BOX’ta hesaplar. Geçmiş yetersizse mevcut hedef korunur. Başlamış vardiya değişmez.</p>
- <button class="btn primary" id="save88">Hedefi kaydet</button> <button class="btn" onclick="goal88(${m})">Durumu yenile</button><p role="status" id="msg88"></p>`
- let inp=$('goalval88'),mode=$('mode88'),msg=$('msg88'),save=$('save88')
- if([...mode.options].some(o=>o.value===z&&!o.disabled))mode.value=z
- function notify(s){msg.textContent=s==='pending'?'TV_BOX onayı bekleniyor.':s==='applied'?(demo?'Önizlemede uygulandı.':'TV_BOX tarafından kaydedildi.'):'Henüz web talebi yok.'}
+ const planNext=getPlan(dateNum(d),m),prior=getPlan(end,m).goal,autoOK=ai==='1'
+ modal.innerHTML=head('Yarının hedefi')+`<label>Makine<select id="line88" style="width:100%;font-size:18px" onchange="goal88(+this.value)">${opt(names,m)}</select></label>
+ <p>${d.split('-').reverse().join('.')} · 07.00 – ertesi 07.00</p>
+ <div id="modes883" style="display:flex;gap:8px;margin:12px 0">${autoOK?'<button class="btn" style="flex:1;font-size:18px" id="auto883">Otomatik</button>':''}<button class="btn" style="flex:1;font-size:18px" id="manual883">Manuel</button></div>
+ <p id="what883"></p><label><b>Günlük sağlam bobin (kg)</b><input style="width:100%;box-sizing:border-box;font-size:24px;padding:12px;margin:8px 0" id="goalval88" inputmode="numeric" type="number" min="1" max="1000000" step="1"></label>
+ <div class="summary87" id="split883"></div><p id="why883"></p>
+ <button class="btn primary" style="width:100%;font-size:18px" id="save88">Hedefi kaydet</button>
+ <p role="status" id="msg88"></p><button class="btn" onclick="goal88(${m})">Durumu yenile</button><p class="fine">Bugünkü hedef değişmez. Vardiya planı Focus HMI üzerinden düzenlenir.</p>`
+ let inp=$('goalval88'),mode={value:'manual'},msg=$('msg88'),save=$('save88')
+ function notify(s){msg.textContent=s==='pending'?'TV_BOX onayı bekleniyor.':s==='applied'?'Son web talebi TV_BOX tarafından kaydedildi.':''}
  notify(status)
- mode.onchange=()=>{if(mode.value!=='manual')inp.value=rec||old||inp.value;inp.readOnly=mode.value==='suggest'}
+ function split(){let g=Number(inp.value);$('split883').textContent=Number.isInteger(g)&&g>0&&g<=1000000?planNext.state.map((v,i)=>'V'+(i+1)+' · '+(active(v)?num(g/2)+' kg':'Kapalı')).join('     /     '):'1 ile 1.000.000 arasında tam sayı girin.'}
+ let manual=+g||old||''
+ function pick(z){
+ const auto=autoOK&&z==='auto'
+ mode.value=auto?'auto':'manual'
+ for(const id of ['manual','auto']){let el=$(id+'883');if(el){el.classList.toggle('primary',mode.value===id);el.setAttribute('aria-pressed',String(mode.value===id))}}
+ const val=auto?rec||old||prior||'':manual
+ inp.value=val;inp.readOnly=!!(auto&&val);inp.style.background=inp.readOnly?'#e6f6f2':'white'
+ $('what883').textContent=auto?'ATLAS.AI her gün yeni hedef hazırlar.':autoOK?'Yarın için kilogramı siz yazın. Kaydedince otomatik seçim kapanır.':'Yarın için kilogramı siz yazın. Otomatik mod için ayrıca yetki gerekir.'
+ $('why883').textContent=auto?(rec?'Son 14 günde V1 için '+a+', V2 için '+b+' uygun vardiya kullanıldı.':val?'Geçmiş yetersiz. Mevcut hedef korunuyor.':'Her vardiyadan 5 uygun kayıt oluşana kadar başlangıç hedefi girin.'):'Örneğin 3.000 kg için 3000 yazın.'
+ split()
+ }
+ inp.oninput=()=>{if(mode.value==='manual')manual=inp.value;split()}
+ $('manual883').onclick=()=>pick('manual')
+ if(autoOK)$('auto883').onclick=()=>pick('auto')
+ pick(z)
  save.onclick=async()=>{
  let val=Number(inp.value)
  if(!Number.isInteger(val)||val<1||val>1000000){msg.textContent='1 ile 1.000.000 arasında tam sayı girin.';return}
- if(!confirm(names[m]+' · '+d+' · '+val+' kg · '+mode.selectedOptions[0].text+' kaydedilsin mi?'))return
+ if(!confirm(names[m]+' · '+d+' · '+val+' kg · '+(mode.value==='auto'?'Otomatik':'Manuel')+' kaydedilsin mi?'))return
  save.disabled=true
  try{notify((await rpc88('set',[m,val,mode.value,d].join(':'))).split(':')[4])}catch{msg.textContent='Kayıt doğrulanamadı. Yetkiyi ve tarihi kontrol edip durumu yenileyin.'}finally{save.disabled=false}
  }
@@ -310,7 +326,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.2 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.3 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
  document.querySelectorAll(".scroll87").forEach((el,i)=>el.scrollLeft=scroll87[i]||0);finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
@@ -428,7 +444,7 @@ async function rights881(){
  if(key!==token||view!=='panel')return
  if(allowed881!==ok){
   allowed881=ok
-  if(!ok&&$('mode88'))modal.close()
+  if(!ok&&$('modes883'))modal.close()
   if(published)draw()
  }
 }
