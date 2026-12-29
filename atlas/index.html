@@ -55,7 +55,7 @@ dialog p{margin:14px 0}.record{overflow-wrap:anywhere}dialog code{user-select:al
 <div id=text class=chat></div><textarea hidden id=edit aria-label="Mesajı düzenle"></textarea>
 <div id=buttons class=row><button id=change>Düzenle</button><button class=purple id=ai>✦ Atlas.AI · Akıllı öneri</button></div>
 <div id=extra hidden class=purple><b>Kayıtlara göre kural tabanlı öneri</b><p id=suggest></p><button id=add>+ Mesaja ekle</button></div></div>
-<div class=foot><button id=copy851 style="margin-bottom:5px">Mesajı kopyala</button><button class=green id=send>WhatsApp’ta aç ↗</button><small>Göndermeden önce WhatsApp’ta alıcıyı seçin.</small></div></dialog>
+<div class=foot><button id=copy851 style="margin-bottom:5px">Mesajı kopyala</button><button id=share17 hidden style="margin-bottom:6px">Paylaş…</button><button class=green id=send>WhatsApp’ta aç ↗</button><small>Göndermeden önce WhatsApp’ta alıcıyı seçin.</small></div></dialog>
 <style>
 #modal:has(#stream),#box{width:min(480px,96vw);max-width:96vw;padding:0;max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
 #box,#modal:has(#stream){font:15px/1.45 Arial,sans-serif;color:#112f46}
@@ -118,7 +118,7 @@ function home(){view='home';document.body.className='home';goback.innerHTML='';a
 </div>
 <div class="choices"><button class="tile" onclick="openPanel()"><div class="line"><div class="big">${icon('monitor')}</div><span class="tag badge">${icon('eye')} Salt okunur</span></div><h2>Makine verilerini izle</h2><p>Hatların üretim, bobin ve fire miktarlarını vardiya bazında karşılaştırın.</p><div class="cta">Üretim panelini aç ${icon('arrow')}</div></button>
 <button class="tile maint" onclick="window.open('https://tpmveridepo.github.io/tpm/','_blank','noopener,noreferrer')"><div class="line"><div class="big">${icon('tool')}</div><span class="tag badge">${icon('lock')} Şifreli giriş</span></div><h2>Bakım modülüne gir</h2><p>Planlı bakımları, arıza kayıtlarını ve iş emirlerini TPM üzerinden yönetin.</p><div class="cta">TPM V8.1’e geç ${icon('external')}</div></button></div>
-<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.3</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
+<div class="line low"><span class="flex">${icon('info')} Salt okunur · Tartım yayını</span><span class="credit"><b>Boyut Plastik · 8.8.17</b><br><span style="font-size:11px;color:#b9cad8">Atlas bir AYAN yazılımdır.</span></span></div>`;scrollTo(0,0)}
 const num=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),kg=n=>num(n/1000),ratio=v=>v[0]+v[1]?'%'+num(100*v[1]/(v[0]+v[1])):'—',hh=i=>String((i+7)%24).padStart(2,'0')
 function finish4(){
 document.querySelectorAll('.sheet table').forEach(t=>{
@@ -149,7 +149,9 @@ let data=[],list=[],cfg={},first=0,end=0,lastHour=0,has83=false
 let rates84=[],bins84=new Map()
 function hydrate(x){
  if(x.items){
- stamp87=x.published;shifts87=(x.extra?.shift87||[]).filter(z=>Array.isArray(z)&&typeof z[5]==='string');issues87=x.items.filter(z=>z[6]>0).map(([m,h])=>({m,d:Math.floor(h/24),i:h%24}))
+ clock17=typeof x.extra?.clock17==='string'?x.extra.clock17:''
+ states17=Array.isArray(x.extra?.states17)?x.extra.states17.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isInteger(r[1])):[]
+ stamp87=clock17||x.published;shifts87=(x.extra?.shift87||[]).filter(z=>Array.isArray(z)&&typeof z[5]==='string');issues87=x.items.filter(z=>z[6]>0).map(([m,h])=>({m,d:Math.floor(h/24),i:h%24}))
  rates84=(x.extra?.rates84||[]).filter(r=>Array.isArray(r)&&names[r[0]])
  bins84=new Map((x.extra?.hours84||[]).filter(r=>Array.isArray(r)&&Number.isSafeInteger(r[2])&&r[2]>=0).map(([m,h,v])=>[m+'_'+h,v]))
  data=[];for(let [m,h,u,f,c,b] of x.items){
@@ -192,7 +194,7 @@ function performance(m,lo,cut,hi){
 
 let smart=false,ext=false,exRows=[]
 const cats87=['Renk ayar firesi','Ayar firesi','Hatalı üretim firesi','Tıraş firesi','Elektrik-mekanik arıza firesi','Bakım / Temizlik','Deneme firesi','Elektrik kesinti firesi','Diğer fireler']
-let shifts87=[],issues87=[],stamp87=''
+let states17=[],clock17='';let shifts87=[],issues87=[],stamp87=''
 function line87(d,v,m=machine){
  const l=v===1?12:0,h=v===0?12:24,match=o=>o.d===d&&(m<0||o.m===m)&&o.i>=l&&o.i<h
  const a=data.filter(match),pack=list.filter(match),[g,f,n,b]=stats(a),c=cats87.map((_,j)=>total(pack.filter(p=>p.cat===j))),known=c.reduce((s,x)=>s+x,0)
@@ -206,24 +208,33 @@ function line87(d,v,m=machine){
  }
  if(m<0&&!rates84.every(z=>z[2])||m<0&&new Set(rates84.map(z=>z[0])).size!==17)any=false
  let valid=ok&&any&&n>0&&d>first&&!issue,delta=valid?x-g:null,linked=pack.length===b&&total(pack)===f&&pack.every(o=>o.cat!==-1),rem=valid&&linked?delta-known:null
- let state=early?'Bekliyor':issue?'Tartım kontrol':!any?'Yalnız tartım':!ok||d===first?'Eksik süre':!n?'Bobin yok':!linked?'Paket kontrol':rem<0?'Fark kontrol':known<f?'Neden bekliyor':est?'Tahmini':d*24+h>lastHour?'Sürüyor':'Tamam'
- if(!any&&!a.length)state='Bekliyor';if(!early&&a.length&&f>known&&linked&&state==='Yalnız tartım')state='Neden bekliyor'
+ let state=early?'Başlamadı':issue?'Tartım kontrol':!any?'Yalnız tartım':!ok||d===first?'Eksik süre':!n?'Bobin yok':!linked?'Paket kontrol':rem<0?'Fark kontrol':known<f?'Neden bekliyor':est?'Tahmini':d*24+h>lastHour?'Sürüyor':'Tamam'
+ if(!early&&!issue&&!any&&!a.length)state='Kayıt yok'
+ if(!early&&!issue&&m>=0&&d===end&&v===(lastHour%24<12?0:1)&&!any&&!a.length)state='Veri yok'
+ if(!early&&!issue&&a.length&&f>known&&linked&&state==='Yalnız tartım')state='Neden bekliyor'
+ const current=m>=0&&d===end&&v===(lastHour%24<12?0:1)
+ if(current&&!issue&&!any&&rates84.some(r=>r[0]===m&&!r[2]))state='Hesap kapalı'
  let mark=est?'≈ ':''
- return [n||'—',any&&ok?mark+kg(x):'—',n?kg(g):'—',valid?mark+kg(delta):'—',valid&&x?mark+pctOf(delta,x):'—',...c.map(y=>linked&&y?kg(y):'—'),b>0?kg(f):'—',rem==null?'—':mark+kg(rem),v===2?'':state]
+ return [n||'—',any&&ok?mark+kg(x):any&&m>=0?(est?'≈ ':'')+kg(x)+' *':'—',n?kg(g):'—',valid?mark+kg(delta):'—',valid&&x?mark+pctOf(delta,x):'—',...c.map(y=>linked&&y?kg(y):'—'),b>0?kg(f):'—',rem==null?'—':mark+kg(rem),v===2?'':state]
 }
 function board87(){
  let labels=['Bobin adet','Ekstrüdere giren hammadde','Tartılan sağlam bobin','Giren-çıkan fark','Giren-çıkan fark (%)',...cats87.map((x,j)=>j===2?'Hatalı ürün firesi':j===4?'Elek. ve mek. arıza firesi':x),'Tartılan tüm fire','Tanımsız fark (hesaplanan)','Durum']
  let speed=rates84.find(z=>z[0]===machine)
  let table=d=>{
  let rows=[0,1,2].map(v=>line87(d,v).map((x,i)=>i===4?x:String(x).replace(/,00(?= |$)/g,""))),cl=i=>i===14?'sum87':i===15?'left87':i>=5&&i<14?'cat87':''
+ if(d===end&&machine>=0){
+   const row=rows[lastHour%24<12?0:1]
+   row[16]+='<small class="live17"></small>'
+ }
  return '<div class="scroll87"><table class="wide87"><thead><tr><th>'+iso(d).split('-').reverse().join('.')+'</th>'+labels.map((t,i)=>'<th class="'+cl(i)+'">'+t+(i!==0&&i!==4&&i!==16?' (kg)':'')+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,v)=>'<tr class="'+(shift===(v+1)%3?'sel87':'')+'"><th>'+['V1','V2','Toplam'][v]+'</th>'+row.map((x,i)=>'<td class="'+cl(i)+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><table class="mob87"><thead><tr><th>'+iso(d).split('-').reverse().join('.')+'</th><th>V1</th><th>V2</th><th>Toplam</th></tr></thead><tbody>'+labels.map((t,i)=>'<tr class="'+cl(i)+'"><th>'+t+'</th>'+rows.map((r,v)=>'<td class="'+(shift===(v+1)%3?'sel87':'')+'">'+r[i]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
  }
  let unassigned=total(fires.filter(o=>(machine<0||o.m===machine)&&!cats87[o.cat]));let pending=total(fires.filter(o=>(machine<0||o.m===machine)&&o.cat===9))
  let info=unassigned?'<div class="await">Neden bekleyen '+qty(unassigned)+' sarı toplama dahildir. Fark hesaplandığında bu miktar tanımsız farkın içinde kalır.</div>':''
- return '<section class="panel board87"><div class="line"><h2>Vardiya dengesi · kg</h2>'+(machine<0?'Tüm makineler':'<span>'+names[machine]+' · <b id="speed84">—</b> kg/h</span>')+'</div>' +explain87()+info+table(day)+(day>first?table(day-1):'')+'<p class="fine">V1 07.00–19.00 · V2 19.00–07.00 · Yüzde, hammadde girişine göre hesaplanır. Tanımsız fark = giriş − sağlam bobin − dokuz nedene bağlanan fire. Nedeni bekleyen tartımlar bu farkın içindedir. Negatif sonuçta tartım saatini kontrol edin.</p><p class="fine">'+(machine<0?'Toplu fark için 17 hattın ölçümü gerekir. Hat bazında görmek için makine seçin.':'Eksik ölçümde giriş gizlenir · ≈ Tahmin · Eksik dönemde fark hesaplanmaz. Güncel vardiya, ölçümü açık hatlarda otomatik güncellenir.')+'</p></section>'
+ return '<section class="panel board87"><div class="line"><h2>Vardiya dengesi · kg</h2>'+(machine<0?'Tüm makineler':'<span>'+names[machine]+' · <b id="speed84">—</b> kg/h <b id="health17"></b></span>')+'</div>' +explain87()+info+table(day)+(day>first?table(day-1):'')+'<p class="fine">V1 07.00–19.00 · V2 19.00–07.00 · Yüzde, hammadde girişine göre hesaplanır. Tanımsız fark = giriş − sağlam bobin − dokuz nedene bağlanan fire. Nedeni bekleyen tartımlar bu farkın içindedir. Negatif sonuçta tartım saatini kontrol edin.</p><p class="fine">'+(machine<0?'Toplu fark için 17 hattın ölçümü gerekir. Hat bazında görmek için makine seçin.':'* Kısmi giriş · ≈ Tahmin · Eksik ölçümde fark hesaplanmaz. Güncel vardiya, ölçümü açık hatlarda otomatik güncellenir.')+'</p></section>'
 }
 function explain87(){
  let a=line87(day,shift===0?2:shift-1)
+ if(String(a[1]).endsWith(' *'))return '<div class="summary87">Kısmi giriş <b>'+a[1]+' kg</b> · Ölçüm süresi eksik olduğu için fark hesaplanmadı.</div>'
  if(a[15]==='—')return '<div class="summary87">Giriş veya tartım doğrulanamadığı için fark gösterilmiyor. Kayıtlı tartımlar korunuyor.</div>'
  let sum=total(fires.filter(o=>(machine<0||o.m===machine)&&cats87[o.cat]))
  return '<div class="summary87">'+a[1]+' kg giriş − '+a[2]+' kg sağlam = <strong>'+a[3]+' kg fark</strong> &nbsp; · &nbsp; '+a[3]+' kg fark − '+qty(sum)+' sınıflandırılmış fire = <b>'+a[15]+' kg tanımsız fark</b></div>'
@@ -300,7 +311,7 @@ async function goal88(m){
 }
 
 function draw(){
- let scroll87=Array.from(document.querySelectorAll(".scroll87"),el=>el.scrollLeft);hide();let lo=shift===2?12:0,hi=shift===1?12:24,cut=Math.max(lo,Math.min(hi,lastHour-day*24)),now=day===end,notyet=now&&shift===2&&cut===12,within=o=>o.i>=lo&&o.i<hi,match=o=>machine<0||o.m===machine
+ let scroll87=Array.from(document.querySelectorAll(".scroll87"),el=>el.scrollLeft);hide();let lo=shift===2?12:0,hi=shift===1?12:24,cut=Math.max(lo,Math.min(hi,lastHour-day*24)),now=day===end,notyet=now&&shift===2&&lastHour%24<12,within=o=>o.i>=lo&&o.i<hi,match=o=>machine<0||o.m===machine
  scope=data.filter(o=>o.d===day&&within(o));let mine=scope.filter(match),v=stats(mine),has=mine.length,prior=data.filter(o=>o.d===day-1&&within(o)&&match(o)),prev=total(good(prior.filter(o=>o.i<cut))),cur=total(good(mine.filter(o=>o.i<cut))),diff=cur-prev,ok=prev&&cur&&day>first+1
  fires=list.filter(o=>o.d===day&&within(o))
  let all=names.map((_,m)=>performance(m,lo,cut,hi)),focus=all.filter(o=>match(o)),valid=focus.filter(o=>o.t>0),covered=valid.filter(o=>o.ratio!=null&&!o.conflict),target=valid.reduce((s,o)=>s+o.t,0),actual=covered.reduce((s,o)=>s+o.x,0),ready=target&&!focus.some(o=>o.conflict||(!o.p.goal&&o.r.length))&&valid.length===covered.length&&day!==first,conf=focus.some(o=>o.conflict)
@@ -308,10 +319,11 @@ function draw(){
  series=Array.from({length:hi-lo},(_,i)=>{let h=i+lo,r=mine.filter(o=>o.i===h),b=prior.filter(o=>o.i===h),t=focus.reduce((s,o)=>s+(active(o.p.state[+(h>=12)])?o.p.goal*1000/24:0),0);return {h,v:stats(r),p:b.length?total(good(b)):null,t,exists:r.length,eligibleHour:focus.every(o=>!o.conflict&&(!o.r.some(a=>a.i===h)||o.p.goal)),targetActual:total(good(r.filter(o=>{let p=getPlan(day,o.m);return p.goal&&active(p.state[+(h>=12)])})))}})
  let peak=Math.max(1,...series.map(o=>bins84.get(machine+"_"+(day*24+o.h))||0),...series.map(o=>report?o.v[0]+o.v[1]:Math.max(o.v[0],o.p||0,o.t))),unit=10**Math.floor(Math.log10(peak));peak=Math.ceil(peak/unit*2)*unit/2
  let message=notyet?'V2 henüz başlamadı. Saat 19.00’da başlayacak.':!has?'Seçilen dönem için tartım kaydı yok. Makinenin durduğu sonucuna varılamaz.':day===first?'İlk gün kısmi kayıt içeriyor. Hedef değerlendirilmedi.':conf?'Planlı kapalı zamanda tartım var. Geç tartım olasılığını inceleyin.':''
- let top84=`<div class="line title"><div><h1>${ext?"Ekstrüder üretimi ve sağlam bobin karşılaştırması":names[machine]||(report?'Operatör tartımları':'Yönetim özeti')}</h1><p>${label(day)} · ${['07.00 – ertesi 07.00','V1 · 07.00 – 19.00','V2 · 19.00 – ertesi 07.00'][shift]}</p></div><div class="flex filters"><select aria-label="Makine" id="machine" onchange="machine=+this.value-1;draw()">${opt(['Tüm makineler',...names],machine+1)}</select><input class="date" aria-label="Üretim günü" type="date" value="${iso(day)}" min="${iso(first)}" max="${iso(end)}" onchange="setDay(dateNum(this.value))"><div class="switch">${['24 saat','V1','V2'].map((s,i)=>`<button class="${i===shift?'sel':''}" onclick="shift=${i};draw()">${s}</button>`).join('')}</div></div></div>
+ let top84=`<div class="line title"><div><h1>${ext?"Ekstrüdere giren hammadde ve sağlam bobin":names[machine]||(report?'Operatör tartımları':'Yönetim özeti')}</h1><p>${label(day)} · ${['07.00 – ertesi 07.00','V1 · 07.00 – 19.00','V2 · 19.00 – ertesi 07.00'][shift]}</p></div><div class="flex filters"><select aria-label="Makine" id="machine" onchange="machine=+this.value-1;draw()">${opt(['Tüm makineler',...names],machine+1)}</select><input class="date" aria-label="Üretim günü" type="date" value="${iso(day)}" min="${iso(first)}" max="${iso(end)}" onchange="setDay(dateNum(this.value))"><div class="switch">${['24 saat','V1','V2'].map((s,i)=>`<button class="${i===shift?'sel':''}" onclick="shift=${i};draw()">${s}</button>`).join('')}</div></div></div>
 `
  app.innerHTML=top84+`
  <div class="offstrip"><div><b>● Hammadde ve tartım</b>　·　PLC ve TARTI_PC<small id="last">${demo?'Örnek plan ve açıklama · 8–26 Aralık 2026':''}</small></div><button class="btn primary" onclick="details(machine)">${wa851?'Fire kayıtları · WhatsApp ↗':'Fire kayıtları ↗'}</button>${demo?'':'<button class="btn" onclick="sync()">Yenile</button>'}${personal85&&!stand85?'<button class="btn" onclick="success85()">Ana ekrana ekle</button>':''}</div>
+ <div class="panel" style="padding:10px 14px;margin:10px 0;font-size:14px" id="access17">${access17()}</div>
  ${personal85&&allowed881?'<div style="margin:10px 0"><button class="btn" onclick="goal88(machine<0?4:machine)">Hedef yönetimi · ATLAS.AI</button></div>':''}
  ${board87()}
  <div class="summary">${machine<0?'Tartım bulunan hat '+all.filter(o=>o.r.length).length+' / 17':names[machine]+' · '+(getPlan(day,machine).state.map((s,i)=>'V'+(i+1)+' '+states[s]).join(' · '))}　·　Tartım saati esas alınır　·　Sadece kayıtlı paketler</div>
@@ -326,7 +338,7 @@ function draw(){
  <p class="fine">Tüm hatlar · Makine adına dokunarak filtreleyin. Fire adedi paket listesini açar. Kupa, dönem hedefini geçen hatları gösterir.</p>
  <div class="sheet"><table class="table"><thead><tr>${['Makine','Sağlam kg','Fire kg','Fire payı','Hedef kg','Başarı','Durum','Plan'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
  ${all.sort((a,b)=>sortBy?b.v[sortBy-1]-a.v[sortBy-1]:a.m-b.m).map(o=>`<tr><td><button class="mname" onclick="machine=${o.m};draw();scrollTo(0,0)">${names[o.m]}</button></td><td>${o.r.length?kg(o.v[0]):'—'}</td><td>${o.v[3]?`<button class="code" ${fireAttrs(o.m)}>${kg(o.v[1])} · ${o.v[3]} adet</button>`:o.r.length?'0,00':'—'}</td><td>${ratio(o.v)}</td><td>${o.t?kg(o.t):'—'}</td><td>${o.ratio==null||o.conflict||day===first?'—':pctOf(o.x,o.t)}</td><td>${day===first?'Kısmi gün':o.status}</td><td><button class="mname" onclick="plan(${o.m})">Planı gör</button></td></tr>`).join('')}</tbody></table></div></section>
- <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.3 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
+ <div class="line sub"><button onclick="resetView()">Tüm makineler</button> Boyut Plastik · 8.8.17 · ${demo?'Ön izleme':personal85?'Kişisel erişim':'Salt okunur'}</div>`
  document.querySelectorAll(".scroll87").forEach((el,i)=>el.scrollLeft=scroll87[i]||0);finish4();pick(Math.max(0,cut-lo-1));if(!demo)state()
 }
 function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=exists?v[0]:null,b=h+day*24>lastHour?'Henüz başlamadı':exists?qty(a):'Tartım yok',content=[['Sağlam bobin',b],...(report?[['Fire',exists?qty(v[1]):'—'],['Fire payı',ratio(v)]]:[['Dün',Q(p)],['Değişim',p&&exists?(a>=p?'+':'−')+pctOf(Math.abs(a-p),p):'—'],['Hedef',t?qty(t):'—'],['Gerçekleşme',t&&exists&&day!==first&&h+day*24<lastHour&&eligibleHour?pctOf(targetActual,t):'—']])],time=hh(h)+'.00 – '+hh(h+1)+'.00'
@@ -339,6 +351,11 @@ function pick(i,e){let {h,v,p,t,exists,targetActual,eligibleHour}=series[i],a=ex
 }
 const weight3=a=>qty(a.reduce((s,r)=>s+r[2],0)),time=r=>fmt(r[1])+' · V'+(hour(r[1])%24<12?1:2)
 let opened851=-1,groups=[],active3=[],final=false
+function access17(){
+ if(!personal85)return 'Ortak izleme · Salt okunur. WhatsApp için kendi cihazınızda kişisel erişimi açın. <a class="btn" href="./?app=1" rel="noreferrer">Kişisel giriş</a>'
+ if(!wa851)return 'Kişisel erişim · Bu oturum için WhatsApp izni alınamadı. <button class="btn" onclick="sync()">İzni kontrol et</button>'
+ return 'Kişisel erişim · WhatsApp açık. Fire kayıtlarından paket seçerek mesaj hazırlayabilirsiniz.'
+}
 function details(m){
  opened851=m;
  hide()
@@ -365,12 +382,12 @@ function render3(m){
  output+=`<article><div class=row><b>${names[k]} <span class=count>${g.length} paket</span></b><b class=kg>${weight3(g)}</b></div>
  <small>Son tartım · ${fmt(g[0][1])} ${near>1?'<span class=warn3>1 saatte '+near+' kayıt</span>':''}</small>
  <div class="row actions"><button class=fold onclick="expand(this,${i})" aria-expanded=false>Paketleri gör ⌄</button>${wa851?`<button class=green onclick="preview(${i})">Mesajı ön izle ↗</button>`:''}</div>
- <div id="group${i}" hidden>${g.map((r,j)=>`<div class=pack><div class=row><b>${time(r)} · ${weight3([r])}</b>${wa851?`<button onclick="preview(${i},${j})">Bu paketi sor</button>`:''}</div>Paket ${r[3]} · Hareket ${r[4]}<br>${esc(r[5].reason)} · ${esc(r[5].team==='Belirtilmedi'?'Üretim vardiyası teyit bekliyor':r[5].team)}<br>${esc(r[5].note)}</div>`).join('')}</div></article>`
+ <div id="group${i}" hidden>${g.map((r,j)=>`<div class=pack><div class=row><b>${time(r)} · ${weight3([r])}</b>${wa851?`<button onclick="preview(${i},${j})">Bu paketi sor</button>`:''}</div>Paket ${r[3]} · Hareket ${r[4]}<br>${esc(r[5].reason)} · ${esc(r[5].team==='Belirtilmedi'?'V'+(hour(r[1])%24<12?1:2)+' (Tartım saatine göre)':'Üretim vardiyası · '+r[5].team)}<br>${esc(r[5].note)}</div>`).join('')}</div></article>`
  }
  if(fold)output+='</details>'
  }
  if(day===end&&now===1&&!shift&&day>first)output+='<button class="btn" style="width:100%" onclick="modal.close();day--;shift=2;draw();details('+m+')">Önceki gece vardiyasını aç · V2</button>'
- $('stream').innerHTML=output+'<small style="padding:14px">Vardiya tartım saatine göredir. Geç tartımda üretim vardiyası farklı olabilir.</small>'
+ $('stream').innerHTML='<p style="margin:10px 14px;font-size:14px">'+access17()+'</p>'+output+'<small style="padding:14px">Gruplama tartım saatine göredir. Girilmiş üretim vardiyası ayrıca gösterilir.</small>'
 }
 function expand(el,i){let v=$('group'+i);v.hidden=!v.hidden;el.textContent=v.hidden?'Paketleri gör ⌄':'Paketleri gizle ⌃';el.setAttribute('aria-expanded',String(!v.hidden))}
 function preview(i,j){
@@ -407,11 +424,17 @@ $('copy851').onclick=async()=>{
  const val=getDraft851();if(!val)return
  try{await navigator.clipboard.writeText(val);$('copy851').textContent='Kopyalandı'}catch{$('change').click();$('edit').select()}
 }
+$('share17').hidden=typeof navigator.share!=='function'
+$('share17').onclick=async()=>{
+ const text=getDraft851();if(!text)return
+ try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')$('share17').textContent='Paylaşım açılamadı · Mesajı kopyalayın'}
+}
 $('send').onclick=()=>{
  const val=getDraft851();if(!val)return
  const url='https://wa.me/?text='+encodeURIComponent(val)
  if(url.length>1950){$('copy851').textContent='Uzun mesajı kopyalayıp WhatsApp’a yapıştırın';return}
- window.open(url,'_blank','noopener,noreferrer')
+ if(ios85)location.assign(url)
+ else window.open(url,'_blank','noopener,noreferrer')
 }
 
 let token=location.hash.slice(1),view='panel',rows=[],known='',published='',lastlog='',age=0,received=0,busy=false,offline=false
@@ -425,7 +448,7 @@ function viewer856(){
  else return
  if(!/^[a-zA-Z0-9ÇĞİÖŞÜçğıöşü ._-]{1,50}$/.test(name))name=''
  const label=document.getElementById('viewer856')
- label.textContent=name?'Seçilen kullanıcı · '+name:'Adsız izleme'
+ label.textContent=name?'Ortak izleme · '+name+' · Salt okunur':'Ortak izleme · Salt okunur'
  label.hidden=false
  try{history.replaceState({viewer856:name},'',location.pathname+'#'+token)}catch{}
 }
@@ -433,7 +456,13 @@ viewer856()
 
 function msg(t,desc){document.body.className='';goback.innerHTML='Ana sayfa';app.className='wrap dash';app.innerHTML='<section class="panel"><h2>'+t+'</h2><p>'+desc+'</p><button class="btn" onclick="sync()">Yenile</button></section>'}
 function openPanel(){document.body.className='';app.className='wrap dash';goback.textContent='Ana sayfa';view='panel';if(!token)return form85();if(published)draw();else{msg('Tartım yayını bekleniyor','Bağlantı kontrol ediliyor.');sync()}}
-function state(){let a=age+(Date.now()-received)/1000,stale=offline||a>90||a<0;let el84=$('speed84');if(el84){let r=machine<0?(rates84.find(v=>v[2])||rates84[0]):rates84.find(v=>v[0]===machine);el84.textContent=!stale&&day===end&&Number.isFinite(r?.[1])?num(r[1]/100):'—'}statusEl.textContent=offline?'Bağlantı yok':!published?'Yayın bekleniyor':stale?'Yayın gecikiyor':'Canlı';statusEl.style.background=stale||!published?'#593716':'#075951';statusEl.style.color='white';let el=document.getElementById('last');if(el)el.textContent=(stale?'Son bilinen kayıt · ':'')+'Yayın '+published.replace('T',' ')+' · Son log '+lastlog.replace('T',' ')}
+function state(){let a=age+(Date.now()-received)/1000,stale=offline||a>90||a<0;let health=$('health17')
+ if(health){
+  let q=states17.find(r=>r[0]===machine)?.[1]
+  health.textContent=day!==end?'':stale?'· Güncel veri yok':q===-2?'· Bağlantı hatası':q===0?'· Duruyor':q===1?'· Çalışıyor':q===-4?'· Geçersiz ölçüm':''
+ }
+ document.querySelectorAll('.live17').forEach(el=>{el.textContent=health&&health.textContent?' '+health.textContent:''})
+ let el84=$('speed84');if(el84){let r=machine<0?(rates84.find(v=>v[2])||rates84[0]):rates84.find(v=>v[0]===machine);el84.textContent=!stale&&day===end&&Number.isFinite(r?.[1])?num(r[1]/100):'—'}statusEl.textContent=offline?'Bağlantı yok':!published?'Yayın bekleniyor':stale?'Yayın gecikiyor':'Canlı';statusEl.style.background=stale||!published?'#593716':'#075951';statusEl.style.color='white';let el=document.getElementById('last');if(el)el.textContent=(stale?'Son bilinen kayıt · ':'')+'Yayın '+published.replace('T',' ')+' · Son log '+lastlog.replace('T',' ')}
 let allowed881=false,until881=0
 async function rights881(){
  if(!personal85||!token||view!=='panel'||Date.now()<until881)return
@@ -556,7 +585,7 @@ async function copyInvite856(manual=false){
 }
 const how85=()=>ios85?'Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle” ve “Ekle” seçeneklerine dokunun.':'Chrome’da sağ üstteki ⋮ menüsünden “Ana ekrana ekle” ve ardından “Yükle” veya “Ekle” seçeneğini seçin.'
 function welcome85(){
- ui85('Hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>1. Safari’de aşağıdaki düğmeyle daveti kopyalayın.<br>2. Paylaş → Ana Ekrana Ekle → Web Uygulaması Olarak Aç → Ekle.<br>3. Boyut Plastik simgesinden “Kopyaladığım daveti aç” seçeneğine dokunun. Yapıştırmaya izin verin.</p><button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p><details><summary>Sadece Safari’de kullanacağım</summary><p>Bu seçenek daveti burada kullanır. Simge için yeni davet gerekebilir.</p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Yalnız bu tarayıcıyı etkinleştir':'Bu telefonu etkinleştir'}</button>${ios85&&!stand85?'</details>':''}<p>Tek kullanımlık davet · 48 saat geçerli</p>`)
+ ui85('Hoş geldiniz',`<p>Boyut Plastik · Üretim ve Bakım</p>${ios85&&!stand85?'<p>1. Safari’de aşağıdaki düğmeyle daveti kopyalayın.<br>2. Paylaş → Ana Ekrana Ekle → Web Uygulaması Olarak Aç → Ekle.<br>3. Boyut Plastik simgesinden “Kopyaladığım daveti aç” seçeneğine dokunun. Yapıştırmaya izin verin.</p><button class="btn primary" onclick="installApp85()">Daveti kopyala</button><p id="steps85"></p><details><summary>Safari’de kullan · Kısayol gerekmez</summary><p>Bu seçenek daveti burada kullanır. Simge için yeni davet gerekebilir.</p>':''}<button class="btn primary" onclick="claim85()">${ios85&&!stand85?'Safari’de etkinleştir':'Bu telefonu etkinleştir'}</button>${ios85&&!stand85?'</details>':''}<p>Tek kullanımlık davet · 48 saat geçerli</p>`)
 }
 function timeout87(){let c=new AbortController();setTimeout(()=>c.abort(),15000);return c.signal}
 async function claim85(){
@@ -567,7 +596,7 @@ async function claim85(){
   try{
    const old=read85()
    const res=await fetch('https://zqqhnuxjwikkyslxvqvh.supabase.co/rest/v1/rpc/atlas85_view',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:timeout87(),headers:{'Content-Type':'application/json',apikey:'sb_publishable_Pi1-Ef2CrOy2E7YFZ-3B2g_XA4IUWAX'},body:JSON.stringify({token:old,known:''})})
-   if(res.ok){token=old;personal85=true;invite85='';return success85()}
+   if(res.ok){token=old;personal85=true;invite85='';return ui85('Kayıtlı erişim bulundu','<p>Mevcut kişisel oturumunuz korunuyor. Yeni davet kullanılmadı. Farklı bir kullanıcı için kendi cihazını kullanın.</p><button class="btn primary" onclick="openPanel()">Kayıtlı erişimle aç</button>')}
    if(![401,403].includes(res.status))throw Error()
    await vault851('delete');saved85=''
   }catch{return ui85('Erişim doğrulanamadı','<p>Davetiniz kullanılmadı. İnternet bağlantınızı kontrol edin.</p><button class="btn primary" onclick="claim85()">Tekrar dene</button>')}
@@ -584,8 +613,10 @@ async function claim85(){
   invite85='';token=key;personal85=true;success85()
  }catch{ui85('Bağlantıyı kontrol edin','<p>Aktivasyon sonucu alınamadı. Önce kayıtlı erişimi kontrol edin.</p><button class="btn" onclick="location.replace(location.pathname+\'?app=1\')">Kontrol et</button>')}
 }
-function success85(){hide();
- ui85('Cihaz etkin',`<p>Boyut Plastik</p>${stand85||ios85?'':'<button class="btn primary" onclick="installApp85()">Ana ekrana eklemek için buraya tıkla</button><p id="steps85"></p>'}<p>${ios85&&!stand85?'Raporlarınızı bu Safari tarayıcısında açın.':'Telefonunuzun ana ekranında Boyut Plastik simgesini bulun. Bundan sonra raporları bu simgeden açabilirsiniz.'}</p><button class="btn" onclick="openPanel()">Raporları aç</button>`)
+function success85(){
+ if(ios85&&!stand85)return ui85('Safari erişimi etkin','<p>Bu tarayıcıda raporları ve izin verilen WhatsApp işlemlerini kullanabilirsiniz. Kısayol gerekmez.</p><button class="btn primary" onclick="openPanel()">Raporları aç</button><details><summary>Ana ekrana eklemek istiyorum</summary><p>'+how85()+' Simgeyi açınca önce kayıtlı erişimi kontrol edin. Kayıt bulunmazsa Safari kullanmaya devam edin veya simge için ayrı davet isteyin.</p></details>');
+ hide();
+ ui85('Cihaz etkin',`<p>Boyut Plastik</p>${stand85||ios85?'':'<button class="btn primary" onclick="installApp85()">Ana ekrana ekle</button><p id="steps85"></p>'}<p>${ios85&&!stand85?'Raporlarınızı bu Safari tarayıcısında açın.':'Telefonunuzun ana ekranında Boyut Plastik simgesini bulun. Bundan sonra raporları bu simgeden açabilirsiniz.'}</p><button class="btn" onclick="openPanel()">Raporları aç</button>`)
 }
 async function installApp85(){
  let hint=$('steps85')
